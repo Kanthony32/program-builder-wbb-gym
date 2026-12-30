@@ -21856,67 +21856,198 @@ function onKey(e){
 </script>
 <script>
 (()=>{
-const T=['7a','10a','1p','4p','7p'],A={lift:'Weights',cond:'Conditioning',study:'Study hall',class:'Class',tutor:'Tutoring',prac:'Practice',skill:'Skill work',film:'Film',rec:'Recovery',meal:'Lunch / meal',walk:'Walk to class',meet:'1-on-1',recruit:'Recruiting',calls:'Phones',boost:'Sponsors / boosters',off:'Off'};
-const OUT=['recruit','calls','boost'],SOCIAL=['lift','cond','study','prac','rec','meal'];
-let tab='staff',pick='',sel=new Set(),open='';
-const G=()=>window.PB&&PB.G,$=s=>document.querySelector(s);
+const BLOCKS=[{t:'8–10 AM',l:'Morning'},{t:'10–12 PM',l:'Midday'},{t:'1–3 PM',l:'Afternoon',lock:1},{t:'3–5 PM',l:'Late'}];
+const PRACTICE={task:'Practice',target:'All Staff / Team Practice'};
+const PHASES=['Preseason','Non-Conference','Conference','Tournament'];
+const TEMPLATES={
+  Preseason:['Weights','Study Hall','Practice','Conditioning'],
+  'Non-Conference':['Weights','Film','Practice','Recovery'],
+  Conference:['Film','Weights','Practice','Extra Shots'],
+  Tournament:['Recovery','Film','Practice','Walk To Class']
+};
+const PALETTE={
+  'With a Player':['Individual Workout','Extra Shots After Practice','Watch Film Together','Eat With Her / Lunch','Send To Tutoring','Walk Her To Class','Walk To Class','Take To Lunch'],
+  'With The Team':['Run Study Hall','Team Dinner At Your House','Join Team Lift','Recovery Session','Coffee With Captains','Staff Meeting','Team Film','Team Conditioning'],
+  'Program and Sponsors':['Call A Sponsor','Lunch With A Booster','Hand Out Tickets On Campus','Media Appearance'],
+  Recruiting:['Work The Phones','Home Visit','Go Watch A Recruit Play','Call Every Parent','Handwritten Notes']
+};
+const ACTS=['Weights','Study Hall','Conditioning','Recovery','Individual Workout','Film','Tutoring','Walk To Class','Lunch','Extra Shots','Rest','With Coach','Team Lift','Team Bonding','Off','Practice'];
+const SOCIAL=new Set(['Eat With Her / Lunch','Lunch','Team Dinner At Your House','Recovery Session','Recovery','Team Film','Film','Watch Film Together','Run Study Hall','Study Hall','Team Bonding','Coffee With Captains','Team Lift']);
+const MEAL=new Set(['Eat With Her / Lunch','Lunch','Team Dinner At Your House']);
+const GROW={Weights:.012,Conditioning:.012,'Individual Workout':.02,Film:.015,'Extra Shots':.02,'Team Lift':.01,'Team Conditioning':.01,'Extra Shots After Practice':.02};
+const G=()=>window.PB&&PB.G;
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
-const D=()=>{const g=G();g.pg=g.pg||{};return g.pg.dayboard=g.pg.dayboard||{staff:{},plan:{},bond:{},rooms:{},ran:''}};
-const R=()=>G().roster;
-const staff=()=>[{id:'hc',name:'Head coach (you)'},...((G().pg||{}).assts||[])];
-const GR={team:['Whole team',()=>true],g:['Guards',p=>/G/.test(p.pos)],w:['Wings',p=>/W/.test(p.pos)],b:['Bigs',p=>/^(F|C)/.test(p.pos)],top:['Heavy minutes',p=>[...R()].sort((a,b)=>b.ovr-a.ovr).slice(0,7).includes(p)],bench:['Bench',p=>!GR.top[1](p)]};
-const who=t=>GR[t]?R().filter(GR[t][1]):R().filter(p=>p.id===t);
-const plan=id=>D().plan[id]=D().plan[id]||['','','','',''];
-const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${E(k)}"${k===v?' selected':''}>${E(l)}</option>`).join('');
-const targets=()=>({...Object.fromEntries(Object.entries(GR).map(([k,v])=>[k,v[0]])),...Object.fromEntries(R().map(p=>[p.id,p.name]))});
-function put(s,i,v){const row=D().staff[s]=D().staff[s]||[];row[i]=v;if(v&&!OUT.includes(v.a)&&v.a!=='off')who(v.t).forEach(p=>plan(p.id)[i]=v.a);}
-const pk=(a,b)=>[a.id,b.id].sort().join('|');
-const score=(a,b)=>Math.min(100,hash(pk(a,b))%61+(a.cls===b.cls?15:0)+(GR.g[1](a)===GR.g[1](b)?8:0)+(D().bond[pk(a,b)]||0));
-const friends=p=>R().filter(q=>q!==p).sort((a,b)=>score(p,b)-score(p,a)).slice(0,3);
-function roommate(p){const r=D().rooms,ids=R().map(x=>x.id);
- if(!ids.includes(r[p.id])){const free=R().filter(x=>!ids.includes(r[x.id])).sort((a,b)=>String(a.cls).localeCompare(b.cls)||hash(a.id)-hash(b.id));for(let i=0;i+1<free.length;i+=2){r[free[i].id]=free[i+1].id;r[free[i+1].id]=free[i].id;}}
- return R().find(x=>x.id===r[p.id]);}
-function staffView(){return `<p>Drag an activity onto a block, or tap it and then tap blocks. Then pick who it is with.</p><div class="pal">${Object.entries(A).map(([k,l])=>`<button draggable="true" data-pal="${k}" class="${pick===k?'on':''}">${l}</button>`).join('')}<button data-pal="x" class="${pick==='x'?'on':''}">✕ Erase</button></div>
-<div class="scroll"><table><tr><th>Staff · hours</th>${T.map(t=>`<th>${t}</th>`).join('')}</tr>${staff().map(s=>{const row=D().staff[s.id]||[],h=row.filter(v=>v&&v.a!=='off').length*2;return `<tr><th>${E(s.name)}<small class="${h>8?'bad':''}">${h}/8h</small></th>${T.map((_,i)=>{const v=row[i];return `<td data-cell="${E(s.id)}:${i}">${v?`<b draggable="true" data-from="${E(s.id)}:${i}">${A[v.a]}</b>${OUT.includes(v.a)||v.a==='off'?'':`<select data-target="${E(s.id)}:${i}">${opts(targets(),v.t)}</select>`}`:'+'}</td>`}).join('')}</tr>`}).join('')}</table></div>`}
-function playerView(){return `<div class="pal"><button data-pre>Load preseason day</button>${Object.entries(GR).map(([k,v])=>`<button data-grp="${k}">${v[0]}</button>`).join('')}<button data-grp="none">Clear picks</button></div>
-<div class="pal">Set ${sel.size} picked: <select id="bt">${T.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select><select id="ba">${opts(A,'lift')}</select><button data-bulk>Apply</button></div>
-<div class="scroll"><table><tr><th>Player</th>${T.map(t=>`<th>${t}</th>`).join('')}</tr>${R().map(p=>`<tr><th><input type="checkbox" data-sel="${E(p.id)}"${sel.has(p.id)?' checked':''}><button data-open="${E(p.id)}">${E(p.name)}</button><small>${E(p.pos)} · ${E(p.cls)}${p.injured?' · hurt':''}</small></th>${T.map((_,i)=>{const w=staff().filter(s=>{const v=(D().staff[s.id]||[])[i];return v&&!OUT.includes(v.a)&&who(v.t).includes(p)});return `<td><select data-p="${E(p.id)}:${i}">${opts({'':'—',...A},plan(p.id)[i])}</select><small>${w.map(s=>E(s.id==='hc'?'You':s.name.split(' ').pop())).join(', ')}</small></td>`}).join('')}</tr>${open===p.id?`<tr><td colspan="6">${card(p)}</td></tr>`:''}`).join('')}</table></div>`}
-function card(p){const r=roommate(p);return `<b>${E(p.name)}</b> · morale ${Math.round(p.morale??70)}<br>Roommate: ${r?E(r.name):'single room'}<br>Closest: ${friends(p).map(q=>`${E(q.name)} (${Math.round(score(p,q))})`).join(', ')}<div class="pal">Send <select id="ws">${staff().map(s=>`<option value="${E(s.id)}">${E(s.name)}</option>`).join('')}</select><select id="wa">${opts(A,'meal')}</select>at <select id="wt">${T.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select><button data-send="${E(p.id)}">Assign</button></div>`}
-function roomView(){const r=R(),pairs=r.flatMap((a,i)=>r.slice(i+1).map(b=>[a,b,score(a,b)])),avg=l=>l.length?Math.round(l.reduce((n,x)=>n+x[2],0)/l.length):0,all=avg(pairs),list=l=>l.map(([a,b,s])=>`<li>${E(a.name)} + ${E(b.name)} (${Math.round(s)})</li>`).join('')||'<li>None yet</li>';
-return `<h3>Team chemistry ${Math.round(G().chemistry)}/100 · average bond ${all}</h3><h4>Class groups</h4><ul>${['SR','JR','SO','FR'].map(c=>{const n=r.filter(p=>p.cls===c),v=avg(pairs.filter(x=>x[0].cls===c&&x[1].cls===c));return n.length>1?`<li>${c} (${n.length}): ${v}${v>all+8?' — a clique':''}</li>`:''}).join('')}</ul><h4>Tightest friendships</h4><ul>${list(pairs.filter(x=>x[2]>=65).sort((a,b)=>b[2]-a[2]).slice(0,6))}</ul><h4>Strained</h4><ul>${list(pairs.filter(x=>x[2]<=18).sort((a,b)=>a[2]-b[2]).slice(0,6))}</ul>`}
-function runDay(){const g=G(),d=D(),key=[g.season,g.week,g.pg.cal&&g.pg.cal.day].join(':');if(d.ran===key)return alert('This day has already been run.');d.ran=key;
- const M={meal:2,meet:2,walk:1,rec:1},X={skill:.03,prac:.03,film:.02,lift:.01,cond:.01};
- R().forEach(p=>plan(p.id).forEach(a=>{p.morale=Math.max(0,Math.min(100,(p.morale??70)+(M[a]||0)));p.xp=(p.xp||0)+(X[a]||0);}));
- let shared=0;T.forEach((_,i)=>SOCIAL.forEach(a=>{const l=R().filter(p=>plan(p.id)[i]===a);l.forEach((x,n)=>l.slice(n+1).forEach(y=>{d.bond[pk(x,y)]=Math.min(40,(d.bond[pk(x,y)]||0)+.5);shared++;}));}));
- g.chemistry=Math.min(100,g.chemistry+Math.min(1.5,shared/200));done();alert('Day run. Morale, growth and friendships updated.');}
-function done(){if(typeof save==='function')save();draw();}
-function draw(){const b=$('#dbd');if(!b||b.hidden)return;const y=b.scrollTop;b.innerHTML=`<header>${[['staff','Staff grid'],['players','Player schedules'],['room','Locker room']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}<button data-run>Run day</button><button data-close>Close</button></header>${tab==='staff'?staffView():tab==='players'?playerView():roomView()}`;b.scrollTop=y;}
-document.head.insertAdjacentHTML('beforeend',`<style>#dbd{position:fixed;inset:0;z-index:9999;overflow:auto;background:#0f141d;color:#b9bec7;padding:12px;font:14px system-ui}#dbd[hidden]{display:none}#dbd button,#dbd select{background:#1b2331;color:#c4c9d1;border:1px solid #344054;border-radius:8px;padding:6px 8px;margin:2px;max-width:100%}#dbd .on{border-color:#e3b94f;color:#e3b94f}#dbd .scroll{overflow-x:auto}#dbd table{border-collapse:collapse;min-width:720px;width:100%}#dbd th,#dbd td{border:1px solid #273041;padding:6px;text-align:left;vertical-align:top}#dbd small{display:block;opacity:.75}#dbd .bad{color:#ff8b7a}#dbo{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9998;background:#e3b94f;color:#111;border:0;border-radius:99px;padding:12px 16px;font-weight:700}</style>`);
+const hash=s=>[...String(s)].reduce((h,c)=>(h*33+c.charCodeAt(0))>>>0,7);
+const roster=()=>(G().roster||[]).filter(p=>p&&p.id);
+const coachName=()=>{const g=G();return (g.pg&&g.pg.me&&g.pg.me.name)||g.manager||'Head coach';};
+const roleName=r=>({rec:'Recruiting coordinator',off:'Offensive coordinator',def:'Defensive coordinator'}[r]||r||'Assistant');
+const staff=()=>{const g=G();return [{id:'hc',name:coachName(),role:'Head coach'},...((g.pg&&g.pg.assts)||[]).map(a=>({id:a.id,name:a.name,role:roleName(a.role)}))];};
+const cls=p=>String(p.cls||'').toUpperCase();
+const isGuard=p=>/^(PG|G|Wing)$/i.test(p.pos||'');
+const isPost=p=>/^(F|C)$/i.test(p.pos||'');
+const D=()=>{const g=G();g.pg=g.pg||{};const d=g.pg.dayboard=g.pg.dayboard||{};d.staff=d.staff||{};d.plan=d.plan||{};d.bond=d.bond||{};d.rooms=d.rooms||{};d.phase=d.phase||phaseGuess();return d;};
+function phaseGuess(){const w=(G()&&G().week)||1;return w<=4?'Preseason':w<=10?'Non-Conference':w<=26?'Conference':'Tournament';}
+const blankStaff=()=>BLOCKS.map((_,i)=>i===2?{...PRACTICE}:null);
+function staffRow(id){const d=D();if(!d.staff[id])d.staff[id]=blankStaff();d.staff[id][2]={...PRACTICE};return d.staff[id];}
+function blankPlan(){const t=TEMPLATES[D().phase]||TEMPLATES.Preseason;return t.map((a,i)=>i===2?{activity:'Practice',assignedTo:'All Staff / Team Practice'}:{activity:a,assignedTo:'Self / Team'});}
+function plan(id){const d=D();if(!d.plan[id])d.plan[id]=blankPlan();d.plan[id][2]={activity:'Practice',assignedTo:'All Staff / Team Practice'};return d.plan[id];}
+const hours=id=>staffRow(id).filter(x=>x&&x.task&&x.task!=='Off').length*2;
+const money=n=>{n=Math.round(+n||0);const s=Math.abs(n).toLocaleString();return (n<0?'−':'')+'$'+s;};
+const pk=(a,b)=>[a,b].sort().join('|');
+const score=(a,b)=>Math.min(99,hash(pk(a.id,b.id))%46+(cls(a)===cls(b)?18:0)+(isGuard(a)===isGuard(b)?8:0)+Math.round((D().bond[pk(a.id,b.id)]||0)));
+function friends(p){return roster().filter(q=>q.id!==p.id).map(q=>({q,s:score(p,q),why:cls(p)===cls(q)?'Same class':isGuard(p)&&isGuard(q)?'Guard workouts':'Shared work'})).sort((a,b)=>b.s-a.s).slice(0,3);}
+function roommate(p){const d=D(),r=roster();
+  if(!r.some(x=>x.id===d.rooms[p.id])){const free=r.filter(x=>!d.rooms[x.id]).sort((a,b)=>cls(a).localeCompare(cls(b))||hash(a.id)-hash(b.id));
+    for(let i=0;i+1<free.length;i+=2){d.rooms[free[i].id]=free[i+1].id;d.rooms[free[i+1].id]=free[i].id;}}
+  return r.find(x=>x.id===d.rooms[p.id]);}
+const GROUPS=['Whole Team','Guards','Posts','Freshmen','Seniors','High-Minute Players'];
+function who(target){const r=roster();
+  if(!target||target==='Whole Team'||target==='Self / Team'||target==='All Staff / Team Practice')return r;
+  if(target==='Guards')return r.filter(isGuard);
+  if(target==='Posts')return r.filter(isPost);
+  if(target==='Freshmen')return r.filter(p=>cls(p)==='FR');
+  if(target==='Seniors')return r.filter(p=>cls(p)==='SR');
+  if(target==='High-Minute Players')return [...r].sort((a,b)=>(b.ovr||0)-(a.ovr||0)).slice(0,7);
+  const one=r.find(p=>p.name===target);return one?[one]:[];}
+const dayName=()=>['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][((G().pg&&G().pg.cal&&G().pg.cal.day)||0)%7];
+let openId='',pick='',target='Whole Team',modal=null,summary=false,note='',sel=new Set(),y=0;
+function say(s){note=s;draw();setTimeout(()=>{if(note===s){note='';draw();}},3400);}
+function persist(){try{if(typeof save==='function')save();}catch(e){}}
+function done(){persist();draw();}
+function loadPhase(name){D().phase=name;roster().forEach(p=>{const t=TEMPLATES[name];D().plan[p.id]=t.map((a,i)=>i===2?{activity:'Practice',assignedTo:'All Staff / Team Practice'}:{activity:a,assignedTo:'Self / Team'});});say(name+' is on every schedule. 1–3 stays Practice.');}
+function preset(){const tasks=['Watch Film Together','Work The Phones','Join Team Lift','Call A Sponsor','Coffee With Captains'];const tg=['Guards','Whole Team','Posts','Seniors','Freshmen'];
+  staff().forEach((s,i)=>{const row=blankStaff();row[0]={task:tasks[i%tasks.length],target:tg[i%tg.length]};row[1]={task:i%2?'Run Study Hall':'Handwritten Notes',target:i%2?'Freshmen':'Whole Team'};row[3]={task:'Recovery Session',target:'Whole Team'};D().staff[s.id]=row;});
+  loadPhase(D().phase);}
+function clearStaff(){staff().forEach(s=>{D().staff[s.id]=blankStaff();});say('Staff grid cleared. Practice stays.');}
+function duplicate(){const rows=staff().map(s=>staffRow(s.id).map(x=>x?{...x}:null));staff().forEach((s,i)=>{if(!i)return;D().staff[s.id]=rows[0].map((x,b)=>b===2?{...PRACTICE}:x?{...x,task:rows[i%rows.length][b]&&rows[i%rows.length][b].task||x.task}:null);});say('Today’s shape copied across the staff.');}
+function applyTo(id,group){const src=plan(id).map(x=>({...x}));let list=roster();
+  if(group==='Guards')list=list.filter(isGuard);else if(group==='Posts')list=list.filter(isPost);else if(group==='Freshmen')list=list.filter(p=>cls(p)==='FR');else if(group==='Selected')list=list.filter(p=>sel.has(p.id));
+  if(!list.length)return say('Nobody in that group.');
+  list.forEach(p=>{D().plan[p.id]=src.map(x=>({...x}));});say('Copied onto '+list.length+' '+(group==='Selected'?'selected players':group.toLowerCase())+'.');}
+function lock(){const g=G(),d=D(),key=[g.season,g.week,(g.pg&&g.pg.cal&&g.pg.cal.day)||0].join(':');
+  if(d.ran===key){summary=false;return say('This day is already locked.');}
+  d.ran=key;let shared=0,alone=0;
+  roster().forEach(p=>{const row=plan(p.id);const rest=row.every(x=>x.activity==='Rest'||x.activity==='Off');if(rest){alone++;p.morale=Math.max(0,(p.morale??70)-1);}
+    row.forEach(slot=>{const a=slot.activity;if(MEAL.has(a)||a==='Recovery'||a==='Recovery Session')p.morale=Math.min(100,(p.morale??70)+2);else if(a==='With Coach'||a==='Walk To Class'||a==='Walk Her To Class')p.morale=Math.min(100,(p.morale??70)+1);if(GROW[a])p.xp=(p.xp||0)+(GROW[a]||0);});});
+  BLOCKS.forEach((_,i)=>{const groups={};roster().forEach(p=>{const a=plan(p.id)[i].activity;if(SOCIAL.has(a))(groups[a]=groups[a]||[]).push(p);});
+    Object.values(groups).forEach(list=>list.forEach((x,n)=>list.slice(n+1).forEach(y=>{d.bond[pk(x.id,y.id)]=Math.min(40,(d.bond[pk(x.id,y.id)]||0)+.6);shared++;})));});
+  staff().forEach(s=>staffRow(s.id).forEach(cell=>{if(!cell||cell.task==='Practice')return;who(cell.target).forEach(p=>{if(SOCIAL.has(cell.task)||/Walk|Lunch|Film|Eat/.test(cell.task))p.morale=Math.min(100,(p.morale??70)+1);});}));
+  g.chemistry=Math.min(100,Math.round(((g.chemistry||70)+Math.min(1.5,shared/160))*10)/10);
+  summary=false;persist();say(dayName()+' locked.'+(alone?' '+alone+' player'+(alone>1?'s':'')+' spent the day alone.':' Morale, growth and bonds moved.'));}
+function cliques(){const r=roster(),pairs=(list)=>list.flatMap((a,i)=>list.slice(i+1).map(b=>score(a,b))),avg=l=>l.length?Math.round(l.reduce((n,x)=>n+x,0)/l.length):0;
+  const out=[];['SR','JR','SO','FR'].forEach(c=>{const n=r.filter(p=>cls(p)===c);if(n.length<2)return;const b=avg(pairs(n));out.push({name:(c==='SR'?'Seniors':c==='JR'?'Juniors':c==='SO'?'Sophomores':'Freshmen')+' clique',members:n.map(p=>p.name),bond:b,label:b>=80?'Strong':b>=68?'Medium':'Growing',color:b>=80?'#e8b93e':b>=68?'#5aa2ff':'#37c6a8',builds:c==='FR'?'Study hall • Recovery':'Eat together • Film together'});});
+  const g=r.filter(isGuard).slice(0,4);if(g.length>2){const b=avg(pairs(g));out.push({name:'Guards bond',members:g.map(p=>p.name),bond:b,label:b>=80?'Strong':b>=68?'Medium':'Growing',color:'#ff8a5c',builds:'Guard workouts • Film'});}
+  return out;}
+const opt=(list,v)=>list.map(x=>`<option${x===v?' selected':''}>${E(x)}</option>`).join('');
+function shell(){const g=G(),d=D(),r=roster(),used=staff().reduce((n,s)=>n+hours(s.id),0),cap=staff().length*8,rating=r.length?Math.round(r.reduce((n,p)=>n+(p.ovr||0),0)/r.length):0;
+  const chem=Math.round(g.chemistry||0);
+  return `<header class="dc-top"><div><div class="kicker">Daily Command · Staff day planner</div><h1>${E(g.school||'Program')} <span>Day Planner</span></h1><p>${E(d.phase)} · ${dayName()} · Week ${g.week||1} · 8-hour day</p></div><button class="gold" data-lock>Lock day</button></header>
+  <div class="stats">${[['Team rating',rating],['Budget',money(g.budget)],['Chemistry',chem],['Prestige','★'.repeat(g.prestige||0)],['Day length','8 hrs'],['Staff hours',used+' / '+cap]].map(([k,v])=>`<div class="stat"><span>${k}</span><b>${E(v)}</b></div>`).join('')}</div>
+  <section><div class="sec-h"><div><h2>Staff day</h2><p>Head coach and assistants get the same tasks. Drag a task onto a block, or tap a block. 1–3 PM is always practice.</p></div><div class="row"><button data-preset>Load example</button><button data-dup>Duplicate day</button><button data-clear>Clear staff</button></div></div>
+  <div class="pal">${Object.entries(PALETTE).map(([gname,tasks])=>`<div class="grp"><b>${E(gname)}</b>${tasks.map(t=>`<button draggable="true" data-task="${E(t)}" class="${pick===t?'on':''}">${E(t)}</button>`).join('')}</div>`).join('')}<label>Put it on <select data-target>${opt(GROUPS.concat(r.map(p=>p.name)),target)}</select></label></div>
+  <div class="scroll"><table><tr><th>Staff</th>${BLOCKS.map(b=>`<th>${b.t}<small>${b.l}${b.lock?' · locked':''}</small></th>`).join('')}</tr>
+  ${staff().map(s=>{const row=staffRow(s.id),h=hours(s.id);return `<tr><th>${E(s.name)}<small>${E(s.role)}</small><small class="${h>8?'bad':''}">${h}/8 hrs</small></th>${row.map((cell,i)=>`<td data-cell="${E(s.id)}:${i}" class="${i===2?'lock':''}">${i===2?`<b>Practice</b><small>All staff · always</small>`:cell?`<b>${E(cell.task)}</b><small>${E(cell.target)}</small><button data-x="${E(s.id)}:${i}" aria-label="Clear">✕</button>`:`<span>Tap or drop</span>`}</td>`).join('')}</tr>`;}).join('')}
+  </table></div></section>
+  <section><h2>Player schedules</h2><p>Practice at 1–3 cannot be moved. Copy one player’s day onto a group.</p>
+  ${r.map(p=>{const row=plan(p.id),on=openId===p.id,fr=friends(p),rm=roommate(p),dot=(p.morale??70)>=80?'#37c6a8':(p.morale??70)>=70?'#e8b93e':'#ff8a5c';
+    return `<article class="pcard"><button class="prow" data-open="${E(p.id)}"><input type="checkbox" data-sel="${E(p.id)}" ${sel.has(p.id)?'checked':''} aria-label="Select ${E(p.name)}"><span><b>${E(p.name)}</b><small>${E(p.pos)} · ${E(p.cls)} · morale ${Math.round(p.morale??70)}</small></span><i style="background:${dot}"></i><em>${on?'▴':'▾'}</em></button>
+    ${on?`<div class="pbody"><div class="slots">${row.map((slot,i)=>`<div class="${i===2?'lock':''}"><small>${BLOCKS[i].t}</small>${i===2?`<b>Practice</b><small>Always</small>`:`<select data-act="${E(p.id)}:${i}">${opt(ACTS,slot.activity)}</select>`}</div>`).join('')}</div>
+    <div class="row"> <button class="gold sm" data-savep="${E(p.id)}">Save ${E(p.name.split(' ')[0])}</button><span>Copy onto</span><button data-copy="${E(p.id)}:Guards">Guards</button><button data-copy="${E(p.id)}:Posts">Posts</button><button data-copy="${E(p.id)}:Freshmen">Freshmen</button><button data-copy="${E(p.id)}:Selected">Selected (${sel.size})</button></div>
+    <div class="snap"><b>Relationship</b><div class="trio"><div><small>Closest</small>${fr.map((f,i)=>`<div>${i+1}. ${E(f.q.name)} <b>${f.s}</b><small>${f.why}</small></div>`).join('')||'<div>No teammates yet</div>'}</div><div><small>Roommate and class</small><div>Roommate: <b>${rm?E(rm.name):'Single room'}</b></div><div>Class: <b>${E(p.cls||'—')}</b></div><div>With the team: <b>${chem}</b></div></div><div><small>How the bond moves</small><div>Shared meals, film and recovery raise it. A day of Rest alone lowers morale.</div></div></div></div>`:''}</article>`;}).join('')}
+  </section>
+  <section><h2>Who is close to who</h2><p>Chemistry ${chem}/100. Shared blocks today add to the bond when you lock the day.</p>
+  <div class="cliques">${cliques().map(c=>`<article><div class="row"><b>${E(c.name)}</b><span class="tag" style="color:${c.color};border-color:${c.color}">${c.label}</span></div><small>${c.members.map(E).join(' · ')}</small><div class="bar"><i style="width:${c.bond}%;background:${c.color}"></i></div><small>${c.bond}/100 · ${c.builds}</small></article>`).join('')||'<p>Need a roster before the locker room has anything to say.</p>'}</div></section>
+  <section><div class="row"><h2>Week</h2><div class="row">${PHASES.map(ph=>`<button data-phase="${E(ph)}" class="${d.phase===ph?'on':''}">${E(ph)}</button>`).join('')}</div></div>
+  <div class="week">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((dname,i)=>{const today=((G().pg&&G().pg.cal&&G().pg.cal.day)||0)%7===i;const sample=r[0]?plan(r[0].id):blankPlan();return `<article class="${today?'today':''}"><b>${dname}</b><small>${today?'Today · '+E(d.phase):E(d.phase)}</small>${BLOCKS.map((b,n)=>`<div><span>${b.t.split(' ')[0]}</span><b>${E(today&&r[0]?sample[n].activity:(TEMPLATES[d.phase]||TEMPLATES.Preseason)[n])}</b></div>`).join('')}</article>`;}).join('')}</div>
+  <p class="fine">A phase rewrites every player’s day except the 1–3 practice block. Lock day writes morale, a little growth, and friendship once for this calendar day.</p></section>
+  ${summary?`<div class="shade" data-shade><div class="modal" role="dialog" aria-label="Day summary"><div class="row"><div><h2>${dayName()}</h2><p>Review it, then lock.</p></div><button data-xsum aria-label="Close">✕</button></div>
+    <p class="locknote">1–3 PM practice is already on every card.</p>
+    <div class="stats">${[['Staff hours',used+' / '+cap],['Players',r.length+' / '+r.length],['Chemistry',chem]].map(([k,v])=>`<div class="stat"><span>${k}</span><b>${E(v)}</b></div>`).join('')}</div>
+    <h3>Staff</h3>${staff().map(s=>staffRow(s.id).map((cell,i)=>cell&&i!==2?`<div class="line"><span>${E(s.name)} · ${BLOCKS[i].t}</span><b>${E(cell.task)} · ${E(cell.target)}</b></div>`:'').join('')).join('')||'<p>No staff tasks outside practice.</p>'}
+    <div class="row" style="margin-top:14px"><button class="gold" data-confirm>Confirm lock</button><button data-xsum>Keep editing</button></div></div></div>`:''}
+  ${note?`<div class="toast">${E(note)}</div>`:''}`;
+}
+function draw(){const b=document.getElementById('dbd');if(!b||b.hidden)return;const sc=b.querySelector('.dc');y=sc?sc.scrollTop:y;b.innerHTML=`<div class="dc">${shell()}<button class="close" data-close>Close</button></div>`;const n=b.querySelector('.dc');if(n)n.scrollTop=y;}
+document.head.insertAdjacentHTML('beforeend',`<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@650;800&family=Public+Sans:wght@400;600;700&display=swap');
+#dbo{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:80;background:#e8b93e;color:#111;border:0;border-radius:99px;padding:12px 16px;font:700 14px/1 "Public Sans",system-ui}
+#dbd{position:fixed;inset:0;z-index:90;background:#060a14;color:#f2f4f8;overflow:auto}
+#dbd[hidden]{display:none}
+#dbd .dc{--gold:#e8b93e;--muted:#9aa8c2;--line:#22304f;--card:#121d35;max-width:1100px;margin:0 auto;padding:16px 14px 48px;font:15px/1.4 "Public Sans",system-ui}
+#dbd h1,#dbd h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;line-height:.95;margin:0}
+#dbd h1{font-size:clamp(32px,6vw,52px)} #dbd h1 span{color:var(--gold)}
+#dbd h2{font-size:28px;margin:22px 0 4px}
+#dbd p,#dbd small{color:var(--muted)} #dbd .kicker{color:var(--gold);letter-spacing:.16em;font-size:11px;font-weight:700}
+#dbd .dc-top,#dbd .sec-h,#dbd .row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:space-between}
+#dbd button,#dbd select{background:#111c33;color:#f2f4f8;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:600 13px/1.2 "Public Sans",system-ui}
+#dbd button.gold{background:var(--gold);color:#111;border-color:var(--gold)}
+#dbd button.on{border-color:var(--gold);color:var(--gold)}
+#dbd .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+@media(min-width:800px){#dbd .stats{grid-template-columns:repeat(6,1fr)}}
+#dbd .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+#dbd .stat span{display:block;color:var(--muted);font-size:11px} #dbd .stat b{font-family:"Barlow Condensed",sans-serif;font-size:26px}
+#dbd .pal{display:grid;gap:8px;margin:12px 0}
+@media(min-width:900px){#dbd .pal{grid-template-columns:repeat(4,1fr)}}
+#dbd .grp{background:#0d1528;border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px}
+#dbd .grp b{width:100%;font-size:12px;color:var(--gold)}
+#dbd .scroll{overflow-x:auto} #dbd table{border-collapse:collapse;min-width:760px;width:100%}
+#dbd th,#dbd td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;background:#0d1528}
+#dbd td{min-width:140px;position:relative} #dbd td.lock{background:#1a2c1a}
+#dbd td span{color:var(--muted);font-size:12px} #dbd td button{position:absolute;top:6px;right:6px;padding:2px 6px}
+#dbd .bad{color:#ff5d6a}
+#dbd .pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:8px 0;overflow:hidden}
+#dbd .prow{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:0;border-radius:0;background:transparent}
+#dbd .prow span{flex:1;min-width:0} #dbd .prow small{display:block} #dbd .prow i{width:10px;height:10px;border-radius:99px}
+#dbd .pbody{padding:0 12px 12px} #dbd .slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:800px){#dbd .slots{grid-template-columns:repeat(4,1fr)}}
+#dbd .slots div{background:#0a1120;border:1px solid var(--line);border-radius:12px;padding:8px}
+#dbd .slots select,#dbd .pal select{width:100%;border-radius:10px}
+#dbd .snap{margin-top:10px;background:#0d1528;border:1px solid var(--line);border-radius:12px;padding:10px}
+#dbd .trio{display:grid;gap:8px} @media(min-width:800px){#dbd .trio{grid-template-columns:1.2fr 1fr 1fr}}
+#dbd .cliques{display:grid;gap:8px} @media(min-width:800px){#dbd .cliques{grid-template-columns:1fr 1fr}}
+#dbd .cliques article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+#dbd .bar{height:8px;background:#1a2438;border-radius:99px;overflow:hidden;margin:8px 0} #dbd .bar i{display:block;height:100%}
+#dbd .tag{border:1px solid;border-radius:99px;padding:2px 8px;font-size:11px}
+#dbd .week{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:800px){#dbd .week{grid-template-columns:repeat(7,1fr)}}
+#dbd .week article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;font-size:12px}
+#dbd .week .today{border-color:var(--gold)} #dbd .week div{display:flex;justify-content:space-between;gap:4px}
+#dbd .fine{font-size:12px} #dbd .close{position:sticky;bottom:12px;float:right}
+#dbd .shade{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px;z-index:2}
+#dbd .modal{background:#121d35;border:1px solid var(--line);border-radius:18px;padding:16px;width:min(640px,100%);max-height:86vh;overflow:auto}
+#dbd .line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+#dbd .locknote{background:#1a2c1a;border:1px solid var(--line);border-radius:12px;padding:10px;color:#d7efe4}
+#dbd .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--gold);color:#111;font-weight:700;border-radius:99px;padding:10px 14px;z-index:5;max-width:92vw}
+</style>`);
 document.body.insertAdjacentHTML('beforeend','<button id="dbo">Day Planner</button><div id="dbd" hidden></div>');
-$('#dbo').onclick=()=>{if(!G())return alert('Open a career first.');$('#dbd').hidden=false;draw();};
-const b=$('#dbd'),cell=s=>{const [id,i]=s.split(':');return [id,+i]},get=(s,i)=>(D().staff[s]||[])[i];
-function place(c,a){const [s,i]=cell(c);put(s,i,a==='x'?null:{a,t:(get(s,i)||{}).t||'team'});done();}
-b.addEventListener('click',e=>{e.stopPropagation();const q=s=>e.target.closest(s);let x;
- if(q('select,input'))return;
- if(x=q('[data-tab]'))tab=x.dataset.tab;else if(q('[data-close]'))return b.hidden=true;else if(q('[data-run]'))return runDay();
- else if(x=q('[data-pal]'))pick=x.dataset.pal;else if((x=q('[data-cell]'))&&pick)return place(x.dataset.cell,pick);
- else if(x=q('[data-grp]'))sel=new Set(x.dataset.grp==='none'?[]:who(x.dataset.grp).map(p=>p.id));
- else if(q('[data-bulk]')){sel.forEach(id=>plan(id)[+$('#bt').value]=$('#ba').value);return done();}
- else if(q('[data-pre]')){R().forEach(p=>D().plan[p.id]=[p.injured?'rec':'lift','class','study',p.injured?'rec':'cond','off']);return done();}
- else if(x=q('[data-open]'))open=open===x.dataset.open?'':x.dataset.open;
- else if(x=q('[data-send]')){put($('#ws').value,+$('#wt').value,{a:$('#wa').value,t:x.dataset.send});return done();}
- draw();});
-b.addEventListener('change',e=>{e.stopPropagation();const t=e.target,d=t.dataset;
- if(d.p){const [id,i]=cell(d.p);plan(id)[i]=t.value;done();}
- else if(d.target){const [s,i]=cell(d.target);put(s,i,{...get(s,i),t:t.value});done();}
- else if(d.sel){t.checked?sel.add(d.sel):sel.delete(d.sel);draw();}});
-b.addEventListener('dragstart',e=>{const d=e.target.dataset||{};e.dataTransfer.setData('text',d.from?'m|'+d.from:'p|'+d.pal);});
-b.addEventListener('dragover',e=>{if(e.target.closest('[data-cell]'))e.preventDefault();});
-b.addEventListener('drop',e=>{const c=e.target.closest('[data-cell]');if(!c)return;e.preventDefault();const [k,v]=e.dataTransfer.getData('text').split('|');if(k==='p')return place(c.dataset.cell,v);
- const [s,i]=cell(v),[s2,i2]=cell(c.dataset.cell),m=get(s,i),o=get(s2,i2);put(s,i,o);put(s2,i2,m);done();});
+document.getElementById('dbo').onclick=e=>{e.stopPropagation();if(!G()||!roster().length){alert('Open a career first.');return;}document.getElementById('dbd').hidden=false;draw();};
+const root=document.getElementById('dbd');
+root.addEventListener('click',e=>{e.stopPropagation();const q=s=>e.target.closest(s);let x;
+  if(e.target.closest('select,input'))return;
+  if(q('[data-close]'))return root.hidden=true;
+  if(q('[data-lock]')){summary=true;return draw();}
+  if(q('[data-xsum]')){summary=false;return draw();}
+  if(q('[data-confirm]'))return lock();
+  if(q('[data-preset]'))return preset();
+  if(q('[data-dup]'))return duplicate();
+  if(q('[data-clear]'))return clearStaff();
+  if(x=q('[data-phase]'))return loadPhase(x.dataset.phase);
+  if(x=q('[data-task]')){pick=x.dataset.task;return draw();}
+  if(x=q('[data-x]')){const [id,i]=x.dataset.x.split(':');const row=staffRow(id);row[+i]=null;return done();}
+  if(x=q('[data-cell]')){if(!pick)return;const [id,i]=x.dataset.cell.split(':');if(+i===2)return;staffRow(id)[+i]={task:pick,target};pick='';return done();}
+  if(x=q('[data-open]')){openId=openId===x.dataset.open?'':x.dataset.open;return draw();}
+  if(x=q('[data-copy]')){const [id,g]=x.dataset.copy.split(':');return applyTo(id,g);}
+  if(q('[data-savep]'))return done();
+});
+root.addEventListener('change',e=>{e.stopPropagation();const t=e.target,d=t.dataset;
+  if(d.target!==undefined&&t.matches('[data-target]')){target=t.value;return;}
+  if(d.act){const [id,i]=d.act.split(':');if(+i===2)return;plan(id)[+i].activity=t.value;return done();}
+  if(d.sel){t.checked?sel.add(d.sel):sel.delete(d.sel);draw();}
+});
+root.addEventListener('dragstart',e=>{const t=e.target.closest('[data-task]');if(!t)return;e.dataTransfer.setData('text',t.dataset.task);});
+root.addEventListener('dragover',e=>{if(e.target.closest('[data-cell]'))e.preventDefault();});
+root.addEventListener('drop',e=>{const cell=e.target.closest('[data-cell]');if(!cell)return;e.preventDefault();const [id,i]=cell.dataset.cell.split(':');if(+i===2)return;staffRow(id)[+i]={task:e.dataTransfer.getData('text'),target};done();});
 })();
-
 </script>
 </body>
 </html>
