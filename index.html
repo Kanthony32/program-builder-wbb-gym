@@ -12782,10 +12782,11 @@ function menu(g){
   return out;
 }
 function people(g){
-  const x=ctx(g),out=[],seen=new Set(),add=(p,w)=>{if(p&&!seen.has(p.id)&&out.length<4){seen.add(p.id);out.push({id:p.id,name:p.name,why:w});}};
+  const x=ctx(g),out=[],seen=new Set(),add=(p,w)=>{if(p&&!seen.has(p.id)){seen.add(p.id);out.push({id:p.id,name:p.name,why:w});}};
   if(x.behind&&sw(x.behind)<68)add(x.behind,`study time ${Math.round(sw(x.behind))}`);
   if(x.low&&(x.low.morale??70)<66)add(x.low,`morale ${Math.round(x.low.morale)}`);
   add(x.young,'most room to grow');add(x.ro.find(p=>p.injured),'hurt');add(x.star,'your best player');add(x.second,'carries a lot');add(x.role,'end of the rotation');
+  for(const p of g.roster||[])add(p,'on the roster');
   return out;
 }
 const whom=g=>{const c=P(g).cal;return man(g,c.who)||man(g,(people(g)[0]||{}).id)||null;};
@@ -18299,6 +18300,12 @@ function downloadSave(){
   render();
 }
 function onInput(e){
+  if(e.target&&e.target.id==='day-find'){
+    dayFind=e.target.value;render();
+    const b=document.getElementById('day-find');
+    if(b){b.focus();const n=b.value.length;try{b.setSelectionRange(n,n);}catch(err){}}
+    return;
+  }
   if(e.target&&e.target.id==='team-find'){
     teamFind=e.target.value;render();
     const b=document.getElementById('team-find');
@@ -18343,6 +18350,8 @@ function onChange(e){
       else if(k==='depth')Coach.setDepth(G,el.value);
       else if(k==='roster-axis'){rosterAxis=el.value;render();return;}
       else if(k==='media-by'){mediaBy=el.value;render();return;}
+      else if(k==='day-grp'){dayGrp=el.value;render();return;}
+      else if(k==='day-plan'){rosterSet(el.dataset.id,el.value||'');render();return;}
       else if(k==='line-role'){
         const id=el.dataset.id,want=el.value,on=(G.lineup||[]).includes(id),p=G.roster.find(x=>x.id===id);
         if(want==='start'&&!on){const r=Core.setStarter(G,id);if(!r.ok)throw Error(r.reason);}
@@ -19836,7 +19845,7 @@ function creatorHTML(){
 const DAY_BTN=(k,a,c)=>{const full=a.max&&(c.n[k]||0)>=a.max;return `<button data-act="day" data-key="${k}" ${full?'disabled':''}><b>${esc(a.label)}</b><small>${full?`${a.max} of ${a.max} this week`:esc(DAY_NOTE[k]||a.note)}</small></button>`;};
 const DAY_NOTE={practice:'Both ends sharper. Heavier legs.',film:'Leaves a scouting note for game day.',recover:'Fresh legs for everyone.',recruit:'Two more action points, and the week\'s calls.',team:'Morale and chemistry.',skill:'Your four youngest get extra work.'};
 /* one list out of two sources: the living items (a player at the door, a recruit's text) and the inbox */
-let mailSel='',mailFilter='open',dayTab='mail';
+let mailSel='',mailFilter='open',dayTab='mail',dayDesk='staff',dayFind='',dayGrp='All',dayCircle='';
 const LEG_T=k=>k==='ad'?'ad':k.startsWith('r:')?'recruit':k.startsWith('s:')?'staff':'player';
 const LEG_S=(k,it)=>k==='ad'?'Ten minutes, please':k.startsWith('r:')?(q=>q&&q.party?`About her: ${((Talk.PARTY[q.party]||{})[q.scenarioId]||{l:'a question'}).l.toLowerCase().replace(/^nil/,'NIL')}`:q&&Talk.TOPICS[q.scenarioId]?`A question: ${Talk.TOPICS[q.scenarioId].l.toLowerCase().replace(/^nil$/,'NIL')}`:'A question for you')((G.questions||[]).find(q=>q.id===it.pid)):k.startsWith('p:')?'She wants to see you':k.startsWith('hurt')?'In the training room':k.startsWith('low')?'She has gone quiet':k.startsWith('tired')?'Heavy legs':it.kind==='smooth'?'About my last note':'Scouting note';
 function messages(){
@@ -19973,7 +19982,7 @@ function practiceTab(c){
     ${asst?'':`<p class="hint">${inst?`Practice is installing <b>${esc(Match.PLAYS[inst].name)}</b>${sets[inst]===1?', one more session to go':''}.`:'Practice can also install a new set.'} <button class="linkb" data-act="tab" data-tab="tactics">${inst?'Change it':'Pick a set'}</button></p>`}`;
 }
 function timeTab(){
-  const m=Inbox.menu(G),left=Inbox.left(G),c=PGS().cal,who=Inbox.whom(G),ppl=Inbox.people(G),rm=Prog.roomOf(G),asst=G.career==='asst';
+  const m=Inbox.daybook(G),left=Inbox.left(G),c=PGS().cal,who=Inbox.whom(G),ppl=Inbox.people(G),rm=Prog.roomOf(G),asst=G.career==='asst';
   const ask=Prog.dueAsk(G),free=ask&&who&&ask.id===who.id,met=who&&rm.met&&rm.met[who.id],pr=G.pg.presser&&G.pg.presser.status==='open';
   const btn=w=>`<button data-act="work" data-key="${w.k}" ${w.off?'disabled':''}><b>${esc(w.l)}${w.did?' <i class="tick">✓</i>':''}</b><small>${w.off&&w.off!=='Your day is full'?`<em>${esc(w.off.replace(/\.$/,''))}.</em> `:''}${esc(w.n)}</small></button>`;
   const grp=g=>m.filter(w=>w.g===g).map(btn).join('');
@@ -19991,7 +20000,7 @@ const TRACKS={guards:[['pull','Pull-ups'],['read','Ball-screen reads'],['handle'
 function cmdOf(){
   const pg=PGS(),prev=pg.cmd||{};
   if(!pg.cmd||pg.cmd.season!==G.season||pg.cmd.week!==G.week||pg.cmd.day!==pg.cal.day){
-    pg.cmd={season:G.season,week:G.week,day:pg.cal.day,goal:prev.goal||'spacing',segs:[null,null,null,null,null],guards:prev.guards||'none',wings:prev.wings||'none',bigs:prev.bigs||'none',lift:prev.lift||'team',study:prev.study||'off',staff:{rec:'calls',off:'install',def:'scout'},staffSet:{},did:{},locked:false,note:''};
+    pg.cmd={season:G.season,week:G.week,day:pg.cal.day,goal:prev.goal||'spacing',segs:[null,null,null,null,null],guards:prev.guards||'none',wings:prev.wings||'none',bigs:prev.bigs||'none',lift:prev.lift||'team',study:prev.study||'off',staff:{rec:'calls',off:'install',def:'scout'},staffSet:{},did:{},plan:{},planRan:false,locked:false,note:''};
   }
   return pg.cmd;
 }
@@ -20062,63 +20071,119 @@ function cmdStaff(role,key){
   const lab={calls:'is on the phones',nil:'is calling companies',install:'is installing',scout:'is in film',lift:'is running the lift',hall:'is in study hall',visit:'is on a home visit'}[key]||'is set';
   Core.log(G,`${a.name} ${lab}.`);return `${a.name} ${lab}.`;
 }
+const PDAY=[['lift','Lift'],['study','Study hall'],['solo','Individual'],['rest','Rest'],['you','With you — uses your hours'],['meet','Sit down — uses your hours']];
+function rosterSet(id,kind){
+  const s=cmdOf();
+  if(s.planRan)throw Error('The roster already ran today.');
+  s.plan=s.plan||{};
+  if(!kind){delete s.plan[id];return '';}
+  if(!PDAY.some(([k])=>k===kind))throw Error('Pick what she does.');
+  s.plan[id]=kind;
+  return '';
+}
+function rosterPreset(kind){
+  const s=cmdOf();
+  if(s.planRan)throw Error('The roster already ran today.');
+  s.plan={};
+  const r=[...(G.roster||[])].sort((a,b)=>(b.ovr||0)-(a.ovr||0));
+  r.forEach((p,i)=>{
+    if(p.injured||kind==='rest')s.plan[p.id]='rest';
+    else if(kind==='game')s.plan[p.id]=i<7?'solo':'rest';
+    else s.plan[p.id]=p.cls==='FR'?'study':(i%2?'lift':'solo');
+  });
+  return 'The whole roster is set. Run it, or end the day and the staff will.';
+}
+function runRoster(silent){
+  const s=cmdOf();
+  if(s.planRan)return '';
+  const plan=s.plan||{};
+  if(!Object.keys(plan).length)return silent?'':'Set the roster first, or tap a preset.';
+  let n=0;
+  for(const p of G.roster||[]){
+    if(s.did[p.id])continue;
+    let kind=plan[p.id]||(p.injured?'rest':'lift');
+    if((kind==='you'||kind==='meet')&&Inbox.left(G)<1)kind='solo';
+    try{cmdPlayer(p.id,kind);n++;}
+    catch(e){try{cmdPlayer(p.id,'rest');n++;}catch(e2){}}
+  }
+  s.planRan=true;
+  const line=`${n} players used their block.`;
+  Core.log(G,line);
+  return line;
+}
+function staffAuto(){
+  const s=cmdOf(),jobs={rec:'calls',off:'install',def:'scout'};
+  const lines=[];
+  for(const a of (G.pg&&G.pg.assts)||[]){
+    if(s.staffSet[a.role]||Inbox.tripOf(G,a.id))continue;
+    lines.push(cmdStaff(a.role,s.staff[a.role]||jobs[a.role]||'lift'));
+  }
+  return lines.join(' ')||'Every coach already has her 2 hours.';
+}
+function chemBlock(){
+  const r=G.roster||[];
+  const h=(a,b)=>[...[a.id,b.id].sort().join('|')].reduce((n,c)=>(n*33+c.charCodeAt(0))>>>0,7);
+  const sc=(a,b)=>Math.min(99,h(a,b)%46+(a.cls===b.cls?18:0)+(/G|Wing|PG/.test(a.pos)===/G|Wing|PG/.test(b.pos)?8:0));
+  const pack=(name,list)=>{
+    if(list.length<2)return '';
+    const pairs=list.flatMap((a,i)=>list.slice(i+1).map(b=>sc(a,b)));
+    const bond=Math.round(pairs.reduce((n,x)=>n+x,0)/pairs.length);
+    return `<article class="card"><h3>${esc(name)}</h3><p class="meta">${list.map(p=>esc(p.name)).join(' · ')}</p><p class="meta">Bond ${bond}</p></article>`;
+  };
+  const focus=r.find(p=>p.id===dayCircle)||r[0];
+  let circle='';
+  if(focus){
+    const pals=r.filter(q=>q.id!==focus.id).map(q=>[q,sc(focus,q)]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    circle=`<article class="card"><p class="kicker">Her circle</p><h3>${esc(focus.name)}</h3><p class="meta">${pals.map(([q,n],i)=>`${i+1}. ${esc(q.name)} · ${n}`).join('<br>')}</p></article>`;
+  }
+  return `<p class="meta">Shared meals, film and recovery move this. A day of rest alone does not.</p>
+    <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${pack('Seniors',r.filter(p=>p.cls==='SR'))}${pack('Freshmen',r.filter(p=>p.cls==='FR'))}${pack('Guards',r.filter(p=>/^(PG|G|Wing)$/.test(p.pos)))}</div>
+    <div class="chips" style="margin-top:10px">${r.map(p=>`<button class="chip${focus&&focus.id===p.id?' active':''}" data-act="day-circle" data-id="${esc(p.id)}">${esc(p.name.split(' ')[0])}</button>`).join('')}</div>${circle}`;
+}
 function commandHTML(){
   if(!G||G.week>=23||Desk.fired(G))return `<section class="rboard"><div class="rhead"><div><h2>Daily command</h2><p>The day opens again next season.</p></div></div></section>`;
   const s=cmdOf(),c=PGS().cal,left=Inbox.left(G),cap=G.pg&&G.pg.longDay?3:2,hrs=left*2,dayH=cap===3?10:8;
-  const mo=Prog.morning(G),bt=Desk.beat(G),impact=cmdImpact(s),who=Inbox.whom(G);
+  const mo=Prog.morning(G),bt=Desk.beat(G),who=Inbox.whom(G);
   const book=Inbox.daybook(G),grp=g=>book.filter(w=>w.g===g);
   const btn=w=>`<button data-act="work" data-key="${w.k}" ${w.off?'disabled':''}><b>${esc(w.l)}${w.did?` <i class="tick">✓</i>`:''}</b><small>${w.off?esc(w.off)+'. ':''}${esc(w.n)}</small></button>`;
   const practice=bt.k!=='game'&&bt.k!=='off';
-  const goalKey=(GOALS.find(g=>g[0]===s.goal)||GOALS[0])[2];
-  const segs=practice?`<div class="cmdsegs">${[0,1,2,3,4].map(i=>{const cur=s.segs[i],lab=(SEG.find(x=>x[0]===cur)||[,'Open'])[1],boost=cur&&goalKey.includes(cur);return `<article class="cmdseg"><p>${['0:00–0:20','0:20–0:40','0:40–1:00','1:00–1:20','1:20–1:40'][i]}</p><b>${esc(lab)}${boost?' <em>+25%</em>':''}</b><div class="cmdopts">${SEG.map(([k,l])=>{const n=s.segs.filter(x=>x===k).length,full=n>=2&&cur!==k;return `<button class="chip${cur===k?' active':''}" data-act="cmd-seg" data-i="${i}" data-key="${k}" ${s.locked||full?'disabled':''} title="${full?'Two of those already':''}">${esc(l)}${n&&cur!==k?` ${n}`:''}</button>`;}).join('')}</div></article>`;}).join('')}</div>`:'';
-  let sysLine='';
-  try{const rep=Coach.report(G),edge=rep.parts.system;sysLine=`${G.tactics.offense} with this five is ${edge>=0?'+':''}${edge.toFixed(1)} system edge. Shooting and finishing feed Five-Out and Motion. Paint and glass feed Inside-Out. Handles feed Dribble Drive.`;}catch(e){sysLine='';}
-  const upcoming=(G.schedule||[]).filter(g=>g&&!g.played).slice(0,5);
-  const windowRows=upcoming.map(g=>{const o=+g.oppOvr||70,tier=g.conf&&o>=78?'National':g.conf?'Conference':o>=80?'National':o<66?'Stream only':'Regional';const hit=tier==='National'?'+4':tier==='Conference'?'+2':tier==='Stream only'?'−2':'+1';return `<div class="srow"><span><b>${esc(g.home?'vs ':'at ')}${esc(g.opp||'TBD')}</b><small>${g.conf?'Conference':'Non-conference'} · rated ${Math.round(o)}</small></span><span class="sright"><span class="badge ${tier==='National'?'gold':tier==='Stream only'?'bad':'good'}">${tier}</span><span class="badge">${hit}</span></span></div>`;}).join('');
-  const nat=upcoming.filter(g=>(+g.oppOvr||70)>=80||(g.conf&&(+g.oppOvr||70)>=78)).length,quiet=upcoming.filter(g=>!g.conf&&(+g.oppOvr||70)<66).length;
-  const vis=Math.max(0,Math.min(100,Math.round(42+(G.prestige||3)*8+nat*6-quiet*5)));
-  const deals=PGS().deals||[];
-  const rows=(G.roster||[]).slice().sort((a,b)=>b.ovr-a.ovr).map(p=>{
-    const set=s.did[p.id];
-    const chip=(k,l)=>`<button class="chip${set===k?' active':''}" data-act="cmd-player" data-id="${esc(p.id)}" data-key="${k}" ${set?'disabled':''}>${l}</button>`;
-    return `<div class="srow"><span><b>${esc(p.name)}</b><small>${esc(p.pos)} · ${esc(p.cls)} · fatigue ${Math.round(p.fatigue||0)}${set?` · ${esc(set)}`:''}</small></span><span class="sright">${chip('you','With you')}${chip('solo','Individual')}${chip('lift','Lift')}${chip('study','Study')}${chip('meet','Meet')}${chip('rest','Rest')}</span></div>`;
-  }).join('');
+  s.plan=s.plan||{};
+  const words={lift:'Lift',study:'Study hall',solo:'Individual',rest:'Rest',you:'With you',meet:'Sit down'};
+  const roster=(G.roster||[]).filter(p=>{
+    if(dayFind&&!p.name.toLowerCase().includes(dayFind.toLowerCase()))return false;
+    if(dayGrp==='Guards')return /^(PG|G|Wing)$/.test(p.pos||'');
+    if(dayGrp==='Posts')return /^(F|C)$/.test(p.pos||'');
+    if(dayGrp==='Freshmen')return p.cls==='FR';
+    return true;
+  });
   const staff=(G.pg.assts||[]).map(a=>{
-    const gone=Inbox.tripOf(G,a.id),opts=a.role==='rec'?[['calls','Phones'],['nil','Sponsors'],['visit','Home visits']]:a.role==='off'?[['install','Install'],['lift','Lift'],['hall','Study hall']]:[['scout','Film'],['lift','Lift'],['hall','Study hall']];
-    return `<article class="card"><p class="kicker">${esc(Prog.ROLES[a.role]||a.role)}</p><h3>${esc(a.name)}</h3><p class="meta">${gone?'On the road this week.':s.staffSet[a.role]?`Set: ${esc(s.staff[a.role])}.`:'Pick her day. It does not use your hours.'}</p><div class="cmdopts">${gone?'':opts.map(([k,l])=>`<button class="chip${s.staffSet[a.role]&&s.staff[a.role]===k?' active':''}" data-act="cmd-staff" data-role="${a.role}" data-key="${k}" ${s.staffSet[a.role]?'disabled':''}>${l}</button>`).join('')}</div></article>`;
+    const gone=Inbox.tripOf(G,a.id);
+    const opts=a.role==='rec'?[['calls','Phones'],['nil','Sponsors'],['visit','Home visits']]:a.role==='off'?[['install','Install'],['lift','Lift'],['hall','Study hall']]:[['scout','Film'],['lift','Lift'],['hall','Study hall']];
+    return `<article class="card"><p class="kicker">${esc(Prog.ROLES[a.role]||a.role)} · 2 hours</p><h3>${esc(a.name)}</h3><p class="meta">${gone?'On the road. This block is gone.':s.staffSet[a.role]?`Her 2 hours: ${esc({calls:'Phones',nil:'Sponsors',visit:'Home visits',install:'Install',scout:'Film',lift:'Lift',hall:'Study hall'}[s.staff[a.role]]||s.staff[a.role])}.`:'One block. It does not spend your hours.'}</p><div class="cmdopts">${gone||s.staffSet[a.role]?'':opts.map(([k,l])=>`<button class="chip" data-act="cmd-staff" data-role="${a.role}" data-key="${k}">${l}</button>`).join('')}</div></article>`;
   }).join('');
-  return `<section class="rboard"><div class="rhead"><div><h2>Daily command</h2><p>${esc(mo.full)}. ${hrs?hrs+' of your '+dayH+' hours still open':'Your hours are spent'}. Practice and the meetings already take four. Everything you tap below is two hours, unless it says otherwise.</p></div><div class="row"><button class="chip" data-act="long-day">${cap===3?'Back to 8 hours':'Work a 10-hour day'}</button>${practice?`<button class="primary" data-act="day-end">End ${esc(mo.full)}</button>`:''}</div></div>
-    <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:12px">
-      <article class="card"><p class="kicker">Recruiting</p><h3>The board</h3><p class="meta">Calls, visits, and the war room.</p><button data-act="tab" data-tab="board">Open the war room</button></article>
-      <article class="card"><p class="kicker">Game plan</p><h3>${esc((G.tactics&&G.tactics.offense)||'Motion')}</h3><p class="meta">Defense ${esc((G.tactics&&G.tactics.defense)||'')}. Film ${c.film||0} of 2.</p><button data-act="tab" data-tab="tactics">Open tactics</button></article>
-      <article class="card"><p class="kicker">This week</p><h3>${esc((GOALS.find(g=>g[0]===s.goal)||GOALS[0])[1])}</h3><div class="cmdopts">${GOALS.map(([k,l])=>`<button class="chip${s.goal===k?' active':''}" data-act="cmd-goal" data-key="${k}" ${s.locked?'disabled':''}>${esc(l)}</button>`).join('')}</div></article>
-      <article class="card"><p class="kicker">Today</p><h3>${s.locked?'Locked':'Open'}</h3><p class="meta">${s.note?esc(s.note):practice?'Five segments, then lock it.':'No practice block today.'}</p></article>
-    </div>
-    ${practice?`<article class="card" style="margin-bottom:12px"><header><h2>Practice</h2><span class="badge ${s.locked?'good':'gold'}">${s.locked?'Locked':'Two of one thing, max'}</span></header>${segs}
-      <div class="cmdimpact"><span>Offense <b>+${impact.off.toFixed(1)}</b></span><span>Defense <b>+${impact.def.toFixed(1)}</b></span><span>Fatigue <b>+${impact.fat.toFixed(1)}</b></span><span>On the goal <b>${impact.hit}</b>${impact.hit?' · +25%':''}</span></div>
-      ${sysLine?`<p class="meta">${esc(sysLine)}</p>`:''}
-      <div class="row" style="margin-top:10px"><span class="lbl">Lift</span>${[['team','Team lift'],['opt','Optional'],['off','Off']].map(([k,l])=>`<button class="chip${s.lift===k?' active':''}" data-act="cmd-lift" data-key="${k}" ${s.locked?'disabled':''}>${l}</button>`).join('')}<span class="lbl">Study</span>${[['hall','Mandatory'],['tutor','Tutors'],['off','Off']].map(([k,l])=>`<button class="chip${s.study===k?' active':''}" data-act="cmd-study" data-key="${k}" ${s.locked?'disabled':''}>${l}</button>`).join('')}</div>
-      <p class="kicker" style="margin-top:12px">Individual skill</p>
-      ${[['guards','Guards',TRACKS.guards,s.guards],['wings','Wings',TRACKS.wings,s.wings],['bigs','Bigs',TRACKS.bigs,s.bigs]].map(([k,l,opts,cur])=>`<div class="row"><span class="lbl">${l}</span>${opts.map(([v,n])=>`<button class="chip${cur===v?' active':''}" data-act="cmd-track" data-side="${k}" data-key="${v}" ${s.locked?'disabled':''}>${n}</button>`).join('')}</div>`).join('')}
-      <div class="row"><button class="primary" data-act="cmd-lock" ${s.locked?'disabled':''}>Lock the practice</button></div></article>`:''}
-    <div class="cmdgrid">
-      <div>
-        <h3 class="subh">Your day <small>${who?esc(who.name):'pick a player for the one-on-ones'}</small></h3>
-        <div class="cmdwho">${Inbox.people(G).map(p=>`<button class="chip${who&&who.id===p.id?' active':''}" data-act="work-who" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>
-        ${[['d','With a player'],['t','With the team'],['p','The program and the sponsors'],['r','Recruiting, the whole day']].map(([g,l])=>{const list=grp(g);return list.length?`<h3 class="subh">${l}</h3><div class="acts">${list.map(btn).join('')}</div>`:'';}).join('')}
-        <h3 class="subh">What each player does</h3><div class="srows">${rows}</div>
-      </div>
-      <div>
-        <h3 class="subh">Staff</h3><div class="cards" style="grid-template-columns:1fr">${staff||'<p class="meta">No assistants yet.</p>'}</div>
-        <h3 class="subh">Sponsors <small>${deals.length} of 5</small></h3>
-        ${deals.map(x=>`<p class="meta"><b>${esc(x.name)}</b> · ${money(x.amt)}/week · ${x.weeks} week${x.weeks===1?'':'s'} left</p>`).join('')||'<p class="meta">None signed. Call one. They write tomorrow.</p>'}
-        <div class="row"><button data-act="work" data-key="sponsor" ${(book.find(w=>w.k==='sponsor')||{}).off?'disabled':''}>Call a company</button><button data-act="tab" data-tab="inbox">Inbox</button></div>
-        <h3 class="subh">The window <small>${vis}/100</small></h3>
-        <p class="meta">Staff read on the next five. Prestige plus ranked and conference games, minus a quiet non-conference date. Not a signed TV deal.</p>
-        ${windowRows||'<p class="meta">No games left on the sheet.</p>'}
-      </div>
-    </div>
+  const yours=`<h3 class="subh">Your hours <small>${hrs?hrs+' of '+dayH+' still open':'spent'} · recruiting takes all of them</small></h3>
+    <div class="cmdwho"><label class="chip wsel"><span class="sr">Player</span><select id="workwho" aria-label="Who the one-on-one is with">${(G.roster||[]).slice().sort((a,b)=>b.ovr-a.ovr).map(p=>`<option value="${esc(p.id)}" ${who&&who.id===p.id?'selected':''}>${esc(p.name)}${p.injured?' (hurt)':''}</option>`).join('')}</select></label>${who?`<span class="meta">With ${esc(who.name)}</span>`:''}</div>
+    ${[['d','With a player'],['t','With the team'],['p','Sponsors and the program'],['r','Recruiting']].map(([g,l])=>{const list=grp(g);return list.length?`<h3 class="subh">${l}</h3><div class="acts">${list.map(btn).join('')}</div>`:'';}).join('')}`;
+  const players=`<div class="row"><button class="primary" data-act="day-preset" data-key="pre">Preseason for everyone</button><button data-act="day-preset" data-key="rest">Rest day</button><button data-act="day-preset" data-key="game">Game day</button><button data-act="day-run" ${s.planRan?'disabled':''}>${s.planRan?'Roster already ran':'Run the roster'}</button></div>
+    <p class="meta">Preseason is a lift or an individual, freshmen in study hall. Game day is individual work for the top seven and rest for the rest. Hurt players rest. With you and sit down spend your hours when the roster runs.</p>
+    <div class="row"><input id="day-find" placeholder="Search a player" value="${esc(dayFind)}" aria-label="Search the roster"><select data-act-change="day-grp" aria-label="Filter">${['All','Guards','Posts','Freshmen'].map(k=>`<option ${dayGrp===k?'selected':''}>${k}</option>`).join('')}</select></div>
+    <div class="srows">${roster.map(p=>{const cur=s.did[p.id]||s.plan[p.id]||'';return `<div class="srow"><span><b>${esc(p.name)}</b><small>${esc(p.pos)} · ${esc(p.cls)}${p.injured?' · hurt':''}${s.did[p.id]?' · done':''}</small></span><span class="sright"><select data-act-change="day-plan" data-id="${esc(p.id)}" aria-label="Day for ${esc(p.name)}" ${s.planRan||s.did[p.id]?'disabled':''}><option value="">Not set</option>${PDAY.map(([k,l])=>`<option value="${k}" ${cur===k?'selected':''}>${l}</option>`).join('')}</select></span></div>`;}).join('')||'<p class="meta">Nobody matches.</p>'}</div>`;
+  const steps=[['staff','1. Staff'],['players','2. Players'],['chem','3. Chemistry']];
+  return `<section class="rboard"><div class="rhead"><div><h2>Daily command</h2><p>${esc(mo.full)}. ${hrs?hrs+' of your hours still open':'Your hours are spent'}. Each assistant has her own 2 hours. The whole roster can have a block. 1–3 stays practice.</p></div><div class="row"><button class="chip" data-act="long-day">${cap===3?'Back to 8 hours':'Work a 10-hour day'}</button>${practice?`<button class="primary" data-act="day-end">End ${esc(mo.full)}</button>`:''}</div></div>
+    <div class="seg" role="tablist">${steps.map(([k,l])=>`<button role="tab" class="${dayDesk===k?'active':''}" data-act="day-desk" data-key="${k}">${l}</button>`).join('')}</div>
+    ${dayDesk==='staff'?`<div class="row" style="margin:10px 0"><button class="primary" data-act="day-staff">Give the staff their 2 hours</button><span class="meta">Recruiter on the phones, offense installing, defense in film. You can still pick before that.</span></div><div class="cards" style="grid-template-columns:1fr">${staff||'<p class="meta">No assistants yet. Hire them and this row fills in.</p>'}</div>${yours}`:''}
+    ${dayDesk==='players'?players:''}
+    ${dayDesk==='chem'?`<article class="card" style="margin-top:12px"><p class="kicker">Team</p><h2>${Math.round(G.chemistry||0)}</h2>${chemBlock()}</article>`:''}
+    ${practice&&dayDesk==='staff'?`<details class="card" style="margin-top:12px"><summary>Practice detail, if you want to set the five segments</summary>${commandPractice(s)}</details>`:''}
     ${weekHTML()}</section>`;
+}
+function commandPractice(s){
+  const impact=cmdImpact(s),goalKey=(GOALS.find(g=>g[0]===s.goal)||GOALS[0])[2];
+  const segs=`<div class="cmdsegs">${[0,1,2,3,4].map(i=>{const cur=s.segs[i],lab=(SEG.find(x=>x[0]===cur)||[,'Open'])[1];return `<article class="cmdseg"><p>${['0:00–0:20','0:20–0:40','0:40–1:00','1:00–1:20','1:20–1:40'][i]}</p><b>${esc(lab)}</b><div class="cmdopts">${SEG.map(([k,l])=>{const n=s.segs.filter(x=>x===k).length,full=n>=2&&cur!==k;return `<button class="chip${cur===k?' active':''}" data-act="cmd-seg" data-i="${i}" data-key="${k}" ${s.locked||full?'disabled':''}>${esc(l)}</button>`;}).join('')}</div></article>`;}).join('')}</div>`;
+  return `${segs}<div class="cmdimpact"><span>Offense <b>+${impact.off.toFixed(1)}</b></span><span>Defense <b>+${impact.def.toFixed(1)}</b></span><span>Fatigue <b>+${impact.fat.toFixed(1)}</b></span></div>
+    <div class="row" style="margin-top:10px"><span class="lbl">Goal</span>${GOALS.map(([k,l])=>`<button class="chip${s.goal===k?' active':''}" data-act="cmd-goal" data-key="${k}" ${s.locked?'disabled':''}>${esc(l)}</button>`).join('')}</div>
+    <div class="row"><span class="lbl">Lift</span>${[['team','Team lift'],['opt','Optional'],['off','Off']].map(([k,l])=>`<button class="chip${s.lift===k?' active':''}" data-act="cmd-lift" data-key="${k}" ${s.locked?'disabled':''}>${l}</button>`).join('')}</div>
+    <div class="row"><button class="primary" data-act="cmd-lock" ${s.locked?'disabled':''}>Lock the practice</button></div>`;
 }
 function weekHTML(){
   if(!G||G.week>=23)return '';
@@ -20644,13 +20709,18 @@ const DESK_ACTS={
   'wk-cell':el=>{if(G.career==='asst')throw Error('The head coach sets the week.');return Prog.weekCycle(G,+el.dataset.d,+el.dataset.s);},
   'day-hc':()=>{const c=G.pg.cal,k=Prog.plan(G)[c.day].def||'practice';Desk.block(G,Prog.ACTS[k].max&&(c.n[k]||0)>=Prog.ACTS[k].max?'practice':k);},
   'day-tab':el=>{dayTab=el.dataset.key;},
-  'day-end':()=>{Inbox.endDay(G);mailSel='';dayTab='mail';},
+  'day-end':()=>{const n=runRoster(true);Inbox.endDay(G);mailSel='';dayTab='mail';return n;},
   'cmd-seg':el=>{const s=cmdOf();if(s.locked)throw Error('Today is locked.');const i=+el.dataset.i,k=el.dataset.key,next=s.segs.slice();next[i]=next[i]===k?null:k;if(k&&next.filter(x=>x===k).length>2)throw Error('Two of those is the limit.');s.segs=next;return '';},
   'cmd-goal':el=>{const s=cmdOf();if(s.locked)throw Error('Today is locked.');s.goal=el.dataset.key;return '';},
   'cmd-lift':el=>{const s=cmdOf();if(s.locked)throw Error('Today is locked.');s.lift=el.dataset.key;return '';},
   'cmd-study':el=>{const s=cmdOf();if(s.locked)throw Error('Today is locked.');s.study=el.dataset.key;return '';},
   'cmd-track':el=>{const s=cmdOf();if(s.locked)throw Error('Today is locked.');if(!TRACKS[el.dataset.side])throw Error('Unknown group.');s[el.dataset.side]=el.dataset.key;return '';},
   'cmd-lock':()=>cmdLock(),
+  'day-desk':el=>{dayDesk=el.dataset.key;},
+  'day-preset':el=>rosterPreset(el.dataset.key),
+  'day-run':()=>runRoster(),
+  'day-staff':()=>staffAuto(),
+  'day-circle':el=>{dayCircle=el.dataset.id;dayDesk='chem';},
   'cmd-player':el=>cmdPlayer(el.dataset.id,el.dataset.key),
   'cmd-staff':el=>cmdStaff(el.dataset.role,el.dataset.key),
   'mail-open':el=>{const id=el.dataset.id;mailSel=tab==='inbox'?id:(mailSel===id?'':id);if(mailSel&&!String(id).startsWith('desk:'))Inbox.read(G,id);},
@@ -21854,229 +21924,6 @@ function onKey(e){
 })();
 
 </script>
-<script>
-(()=>{
-const BLOCKS=[{t:'8–10 AM',l:'Morning'},{t:'10–12 PM',l:'Midday'},{t:'1–3 PM',l:'Afternoon',lock:1},{t:'3–5 PM',l:'Late'}];
-const PRACTICE={activity:'Practice',assignedTo:'All Staff / Team Practice'};
-const ACTS=['Weights','Study Hall','Conditioning','Recovery','Individual Workout','Film','Tutoring','Walk To Class','Lunch','Extra Shots','Rest','With Coach','Team Lift','Team Bonding','Off','Practice'];
-const DAYS={
-  Preseason:[{activity:'Weights',assignedTo:'Self / Team'},{activity:'Study Hall',assignedTo:'Self / Team'},{...PRACTICE},{activity:'Conditioning',assignedTo:'Self / Team'}],
-  Rest:[{activity:'Rest',assignedTo:'Self / Team'},{activity:'Recovery',assignedTo:'Self / Team'},{...PRACTICE},{activity:'Rest',assignedTo:'Self / Team'}],
-  Game:[{activity:'Film',assignedTo:'Head coach'},{activity:'Team Lift',assignedTo:'Self / Team'},{...PRACTICE},{activity:'Team Bonding',assignedTo:'Self / Team'}]
-};
-const SOCIAL=new Set(['Lunch','Recovery','Film','Study Hall','Team Bonding','Team Lift','Watch Film Together','Recovery Session','Team Film','Eat With Her / Lunch','Team Dinner At Your House']);
-const GROW={Weights:.012,Conditioning:.012,'Individual Workout':.02,Film:.015,'Extra Shots':.02,'Team Lift':.01};
-const G=()=>window.PB&&PB.G;
-const E=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const hash=s=>[...String(s)].reduce((h,c)=>(h*33+c.charCodeAt(0))>>>0,7);
-const roster=()=>(G().roster||[]).filter(p=>p&&p.id);
-const coachName=()=>{const g=G();return (g.pg&&g.pg.me&&g.pg.me.name)||g.manager||'Head coach';};
-const roleName=r=>({rec:'Recruiting coordinator',off:'Offensive coordinator',def:'Defensive coordinator'}[r]||r||'Assistant');
-const staff=()=>{const g=G();return [{id:'hc',name:coachName(),role:'Head coach'},...((g.pg&&g.pg.assts)||[]).map(a=>({id:a.id,name:a.name,role:roleName(a.role)}))];};
-const cls=p=>String(p.cls||'').toUpperCase();
-const isGuard=p=>/^(PG|G|Wing|Guard)$/i.test(p.pos||'');
-const isPost=p=>/^(F|C|Post|Forward)$/i.test(p.pos||'')&&!/Wing/i.test(p.pos||'');
-const D=()=>{const g=G();g.pg=g.pg||{};const d=g.pg.dayboard=g.pg.dayboard||{};d.staff=d.staff||{};d.plan=d.plan||{};d.bond=d.bond||{};d.rooms=d.rooms||{};d.phase=d.phase||'Preseason';return d;};
-const star=()=>[...roster()].sort((a,b)=>(b.ovr||0)-(a.ovr||0))[0];
-const quick=()=>{const s=star();return [
-  {label:'Film',task:'Watch Film Together',target:'Guards'},
-  {label:'Recovery',task:'Recovery Session',target:'High-Minute Players'},
-  {label:'Recruiting',task:'Work The Phones',target:'Whole Team'},
-  {label:'Team Time',task:'Team Film',target:'Whole Team'},
-  {label:'Player Time',task:'Individual Workout',target:s?s.name:'Whole Team'},
-  {label:'Sponsor / Media',task:'Media Appearance',target:'Whole Team'}
-];};
-function blankStaff(){return [null,null,{task:'Practice',target:'All staff'},null];}
-function staffRow(id){const d=D();if(!Array.isArray(d.staff[id]))d.staff[id]=blankStaff();d.staff[id][2]={task:'Practice',target:'All staff'};return d.staff[id];}
-function blankPlan(){return DAYS.Preseason.map(x=>({...x,assignedTo:x.activity==='Film'?coachName():x.assignedTo}));}
-function plan(id){const d=D();if(!d.plan[id]||d.plan[id].length<4)d.plan[id]=blankPlan();d.plan[id][2]={...PRACTICE};return d.plan[id];}
-const hours=id=>staffRow(id).filter(x=>x&&x.task&&x.task!=='Off').length*2;
-const pk=(a,b)=>[a,b].sort().join('|');
-const score=(a,b)=>Math.min(99,hash(pk(a.id,b.id))%46+(cls(a)===cls(b)?18:0)+(isGuard(a)===isGuard(b)?8:0)+Math.round(D().bond[pk(a.id,b.id)]||0));
-function friends(p){return roster().filter(q=>q.id!==p.id).map(q=>({q,s:score(p,q)})).sort((a,b)=>b.s-a.s).slice(0,3);}
-function roommate(p){const d=D(),r=roster();
-  if(!r.some(x=>x.id===d.rooms[p.id])){const free=r.filter(x=>!d.rooms[x.id]).sort((a,b)=>cls(a).localeCompare(cls(b))||hash(a.id)-hash(b.id));
-    for(let i=0;i+1<free.length;i+=2){d.rooms[free[i].id]=free[i+1].id;d.rooms[free[i+1].id]=free[i].id;}}
-  return r.find(x=>x.id===d.rooms[p.id]);}
-function who(target){const r=roster();
-  if(!target||target==='Whole Team'||target==='Self / Team'||target==='All staff'||target==='All Staff / Team Practice')return r;
-  if(target==='Guards')return r.filter(isGuard);
-  if(target==='Posts')return r.filter(isPost);
-  if(target==='Freshmen')return r.filter(p=>cls(p)==='FR');
-  if(target==='Seniors')return r.filter(p=>cls(p)==='SR');
-  if(target==='High-Minute Players')return [...r].sort((a,b)=>(b.ovr||0)-(a.ovr||0)).slice(0,7);
-  const one=r.find(p=>p.name===target);return one?[one]:[];}
-const withWho=()=>staff().map(s=>s.name).concat(['Self / Team']);
-let step='staff',openId='',q='',filter='All',sel=new Set(),applyAct='Weights',modal=null,summary=false,note='',circle='',cq='',adv=false,cadv=false,scroll=0;
-function say(s){note=s;draw();setTimeout(()=>{if(note===s){note='';draw();}},3200);}
-function persist(){try{if(typeof save==='function')save();}catch(e){}}
-function done(){persist();draw();}
-function setDays(ids,kind,label){if(!ids.length)return say('Nobody in that group.');const base=(DAYS[kind]||DAYS.Preseason).map(x=>({...x}));
-  if(base[0].activity==='Film')base[0].assignedTo=coachName();
-  ids.forEach(id=>{D().plan[id]=base.map(x=>({...x}));});
-  say(label+' set for '+ids.length+' player'+(ids.length===1?'':'s')+'.');}
-function visible(){const f=q.trim().toLowerCase();return roster().filter(p=>{
-  if(f&&!p.name.toLowerCase().includes(f))return false;
-  if(filter==='Guards')return isGuard(p);
-  if(filter==='Posts')return isPost(p);
-  if(filter==='Freshmen')return cls(p)==='FR';
-  return true;});}
-function autoStaff(){staff().forEach((s,i)=>{const row=blankStaff();
-  row[0]={task:'Join Team Lift',target:'Whole Team'};
-  row[1]=s.role.indexOf('Recruit')>=0||i%2?{task:'Work The Phones',target:'Whole Team'}:{task:'Watch Film Together',target:'Guards'};
-  row[3]={task:'Recovery Session',target:'High-Minute Players'};
-  D().staff[s.id]=row;});
-  say('Preseason staff day filled. 1–3 stays practice.');}
-function clearStaff(){staff().forEach(s=>{D().staff[s.id]=blankStaff();});say('Staff day cleared. Practice stays.');}
-function clearPlans(){roster().forEach(p=>{D().plan[p.id]=[{activity:'Off',assignedTo:'Self / Team'},{activity:'Off',assignedTo:'Self / Team'},{...PRACTICE},{activity:'Off',assignedTo:'Self / Team'}];});say('Every player schedule cleared.');}
-function lock(){const g=G(),d=D(),key=[g.season,g.week,(g.pg&&g.pg.cal&&g.pg.cal.day)||0].join(':');
-  if(d.ran===key){summary=false;return say('This day is already locked.');}
-  d.ran=key;let shared=0,alone=0;
-  roster().forEach(p=>{const row=plan(p.id);if(row.every(x=>x.activity==='Rest'||x.activity==='Off'||x.activity==='Practice')){alone++;p.morale=Math.max(0,(p.morale??70)-1);}
-    row.forEach(slot=>{const a=slot.activity;if(a==='Lunch'||a==='Recovery'||a==='Team Bonding')p.morale=Math.min(100,(p.morale??70)+2);else if(a==='With Coach'||a==='Walk To Class'||a==='Film')p.morale=Math.min(100,(p.morale??70)+1);if(GROW[a])p.xp=(p.xp||0)+GROW[a];});});
-  BLOCKS.forEach((_,i)=>{const groups={};roster().forEach(p=>{const a=plan(p.id)[i].activity;if(SOCIAL.has(a))(groups[a]=groups[a]||[]).push(p);});
-    Object.values(groups).forEach(list=>list.forEach((x,n)=>list.slice(n+1).forEach(y=>{d.bond[pk(x.id,y.id)]=Math.min(40,(d.bond[pk(x.id,y.id)]||0)+.6);shared++;})));});
-  staff().forEach(s=>staffRow(s.id).forEach(cell=>{if(!cell||cell.task==='Practice')return;who(cell.target).forEach(p=>{if(SOCIAL.has(cell.task)||/Film|Lunch|Walk|Recovery/.test(cell.task))p.morale=Math.min(100,(p.morale??70)+1);});}));
-  g.chemistry=Math.min(100,Math.round(((g.chemistry||70)+Math.min(1.5,shared/160))*10)/10);
-  summary=false;persist();say('Day locked.'+(alone?' '+alone+' spent it mostly alone.':' Morale, growth and bonds moved.'));}
-function cliques(){const r=roster(),pairs=list=>list.flatMap((a,i)=>list.slice(i+1).map(b=>score(a,b))),avg=l=>l.length?Math.round(l.reduce((n,x)=>n+x,0)/l.length):0,out=[];
-  const sr=r.filter(p=>cls(p)==='SR'),fr=r.filter(p=>cls(p)==='FR'),gd=r.filter(isGuard).slice(0,4);
-  if(sr.length>1)out.push({name:'Seniors',members:sr.map(p=>p.name),bond:avg(pairs(sr)),color:'#e8b93e'});
-  if(fr.length>1)out.push({name:'Freshmen',members:fr.map(p=>p.name),bond:avg(pairs(fr)),color:'#37c6a8'});
-  if(gd.length>2)out.push({name:'Guards',members:gd.map(p=>p.name),bond:avg(pairs(gd)),color:'#ff8a5c'});
-  return out;}
-const opt=(list,v)=>list.map(x=>`<option${x===v?' selected':''}>${E(x)}</option>`).join('');
-function staffView(){const cap=staff().length*8,used=staff().reduce((n,s)=>n+hours(s.id),0);
-  return `<section><h2>Staff day</h2><p>Tap any open box. Practice at 1–3 is already on the card.</p>
-  <div class="row"><button class="gold" data-auto>Auto-fill preseason</button><button data-clear>Clear day</button><span class="muted">${used} of ${cap} staff hours</span></div>
-  <div class="scroll"><table><tr><th>Staff</th>${BLOCKS.map(b=>`<th>${b.t}<small>${b.l}</small></th>`).join('')}</tr>
-  ${staff().map(s=>{const row=staffRow(s.id),h=hours(s.id);return `<tr><th>${E(s.name)}<small>${E(s.role)}</small><small class="${h>8?'bad':''}">${h} of 8 used · ${Math.max(0,8-h)} left</small></th>${row.map((cell,i)=>`<td data-box="${E(s.id)}:${i}" class="${i===2?'lock':''}">${i===2?'<b>Practice</b><small>All staff · locked</small>':cell?`<b>${E(cell.task)}</b><small>${E(cell.target)}</small>`:'<span>Tap to assign</span>'}</td>`).join('')}</tr>`;}).join('')}
-  </table></div></section>`;}
-function playersView(){const list=visible();
-  return `<section><h2>Players</h2><p>Pick a day for everyone, then open one player if her day should be different.</p>
-  <div class="presets"><button class="gold big" data-day="Preseason">Preseason</button><button class="big" data-day="Rest">Rest day</button><button class="big" data-day="Game">Game day</button></div>
-  <p class="fine">Preseason is weights, study hall, practice, conditioning.</p>
-  <input class="find" data-find placeholder="Search a player…" value="${E(q)}">
-  <div class="row">${['All','Guards','Posts','Freshmen'].map(f=>`<button data-filter="${f}" class="${filter===f?'on':''}">${f}</button>`).join('')}</div>
-  ${sel.size>=2?`<div class="card row"><b>${sel.size} selected</b><select data-apply>${opt(ACTS.filter(a=>a!=='Practice'),applyAct)}</select><button class="gold" data-doapply>Apply to selected</button><button data-clearsel>Clear</button></div>`:''}
-  ${list.map(p=>{const row=plan(p.id),on=openId===p.id;return `<article class="pcard"><div class="prow"><input type="checkbox" data-sel="${E(p.id)}" ${sel.has(p.id)?'checked':''} aria-label="Select ${E(p.name)}"><button data-open="${E(p.id)}"><b>${E(p.name)}</b><small>${E(p.pos)} · ${E(p.cls)}</small><small>${row.map(x=>E(x.activity)).join(', ')}</small></button></div>
-  ${on?`<div class="pbody">${[0,1,3].map(i=>`<div class="slot"><small>${BLOCKS[i].l} · ${BLOCKS[i].t}</small><label>What<select data-act="${E(p.id)}:${i}">${opt(ACTS,row[i].activity)}</select></label><label>With who<select data-who="${E(p.id)}:${i}">${opt(withWho(),row[i].assignedTo)}</select></label></div>`).join('')}
-  <div class="lockline"><b>Afternoon · 1–3 PM — Practice</b><small>Locked for everyone</small></div><p class="fine">Changes save on their own.</p></div>`:''}</article>`;}).join('')||'<p class="fine">No players match.</p>'}
-  <button class="link" data-adv>${adv?'Hide advanced':'Show advanced'}</button>
-  ${adv?`<div class="card row"><button data-group="Guards">Preseason to guards</button><button data-group="Posts">Preseason to posts</button><button data-group="Freshmen">Preseason to freshmen</button><button data-wipe>Clear all</button></div>`:''}
-  <button class="gold big lockbtn" data-lock>Lock day — done</button></section>`;}
-function chemView(){const g=G(),chem=Math.round(g.chemistry||0),people=roster().filter(p=>!cq||p.name.toLowerCase().includes(cq.toLowerCase()));
-  const focus=roster().find(p=>p.id===circle)||people[0];
-  const fr=focus?friends(focus):[],rm=focus?roommate(focus):null;
-  return `<section><h2>Chemistry</h2><p>Time in the same room is what builds it.</p>
-  <div class="ringcard"><div class="ring">${chem}</div><div><b>Overall chemistry ${chem}</b><div class="bar"><i style="width:${chem}%"></i></div><small>Shared meals, film and recovery raise it. A day alone lowers it.</small></div></div>
-  <div class="cliques">${cliques().map(c=>`<article><b>${E(c.name)}</b><small>${c.members.map(E).join(' · ')}</small><div class="bar"><i style="width:${c.bond}%;background:${c.color}"></i></div><small>${c.bond} / 100</small></article>`).join('')}</div>
-  <div class="card"><b>Her circle</b><input class="find" data-cfind placeholder="Search a player…" value="${E(cq)}">
-  <div class="row">${people.map(p=>`<button data-circle="${E(p.id)}" class="${focus&&focus.id===p.id?'on':''}">${E(p.name)}</button>`).join('')}</div>
-  ${focus?`<div class="circle"><b>${E(focus.name)}</b><small>${E(focus.pos)} · ${E(focus.cls)} · team chemistry ${chem}</small>
-  ${fr.map((f,i)=>`<div class="line"><span>${i+1}. ${E(f.q.name)}</span><b>${f.s}</b></div>`).join('')}
-  <div class="row"><span>Roommate <b>${rm?E(rm.name):'Single room'}</b></span><span>Class <b>${E(focus.cls||'—')}</b></span></div></div>`:''}</div>
-  <button class="link" data-cadv>${cadv?'Hide advanced':'Show advanced'}</button>
-  ${cadv?'<div class="card"><b>What builds chemistry</b><p>Shared meals, film together, and recovery together raise bonds. Resting alone all day lowers them.</p></div>':''}
-  </section>`;}
-function shell(){const g=G(),chem=Math.round(g.chemistry||0);
-  return `<header class="dc-top"><div class="kicker">${E(g.school||'Program')} · Daily Command</div><h1>${E(g.school||'Program')} Day Planner</h1>
-  <div class="row"><span class="pill">${E(D().phase)}</span><span class="pill">Chemistry ${chem}</span></div>
-  <p>Today in 3 steps.</p>
-  <div class="steps">${[['staff','1. Staff day'],['players','2. Players'],['chem','3. Chemistry']].map(([k,l])=>`<button data-step="${k}" class="${step===k?'on':''}">${l}</button>`).join('')}</div></header>
-  ${step==='staff'?staffView():step==='players'?playersView():chemView()}
-  ${modal?`<div class="shade"><div class="modal" role="dialog" aria-label="Assign staff task"><div class="row"><div><h2>${E((staff().find(s=>s.id===modal.id)||{}).name||'')}</h2><p>${BLOCKS[modal.i].l} · ${BLOCKS[modal.i].t}</p></div><button data-xmodal aria-label="Close">✕</button></div>
-  <div class="presets">${quick().map(q=>`<button data-quick="${E(q.task)}|${E(q.target)}">${E(q.label)}</button>`).join('')}</div>
-  <button class="wide" data-clearbox>Clear this box</button></div></div>`:''}
-  ${summary?`<div class="shade"><div class="modal" role="dialog" aria-label="Day summary"><div class="row"><div><h2>Lock this day</h2><p>${E(D().phase)} · week ${G().week||1}</p></div><button data-xsum aria-label="Close">✕</button></div>
-  <p class="lockline">1–3 PM practice is already on every card.</p>
-  <div class="stats"><div class="stat"><span>Staff hours</span><b>${staff().reduce((n,s)=>n+hours(s.id),0)}</b></div><div class="stat"><span>Players</span><b>${roster().length}</b></div><div class="stat"><span>Chemistry</span><b>${chem}</b></div></div>
-  ${staff().map(s=>staffRow(s.id).map((cell,i)=>cell&&i!==2?`<div class="line"><span>${E(s.name)} · ${BLOCKS[i].t}</span><b>${E(cell.task)}</b></div>`:'').join('')).join('')||'<p>No staff tasks outside practice.</p>'}
-  <div class="row"><button class="gold" data-confirm>Confirm lock</button><button data-xsum>Keep editing</button></div></div></div>`:''}
-  ${note?`<div class="toast">${E(note)}</div>`:''}`;
-}
-function draw(){const b=document.getElementById('dbd');if(!b||b.hidden)return;const sc=b.querySelector('.dc');scroll=sc?sc.scrollTop:scroll;const active=document.activeElement;const which=active&&active.getAttribute&&(active.hasAttribute('data-find')?'[data-find]':active.hasAttribute('data-cfind')?'[data-cfind]':'');const caret=which?active.selectionStart:0;b.innerHTML=`<div class="dc">${shell()}<button class="close" data-close>Close</button></div>`;const n=b.querySelector('.dc');if(n)n.scrollTop=scroll;if(which){const next=n.querySelector(which);if(next){next.focus();try{next.setSelectionRange(caret,caret);}catch(e){}}}
-}
-document.head.insertAdjacentHTML('beforeend',`<style>
-#dbo{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:80;background:#e8b93e;color:#111;border:0;border-radius:99px;padding:12px 16px;font:800 14px/1 system-ui}
-#dbd{position:fixed;inset:0;z-index:90;background:#060a14;color:#f2f4f8;overflow:auto}
-#dbd[hidden]{display:none}
-#dbd .dc{max-width:980px;margin:0 auto;padding:18px 14px 72px;font:16px/1.4 system-ui}
-#dbd h1,#dbd h2{font-family:Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;line-height:.95;margin:0;font-weight:800}
-#dbd h1{font-size:clamp(34px,7vw,52px)} #dbd h2{font-size:30px;margin:8px 0 4px}
-#dbd p,#dbd small,.muted,.fine{color:#9aa8c2} #dbd .fine{font-size:13px}
-#dbd .kicker{color:#e8b93e;letter-spacing:.14em;font-size:12px;font-weight:800}
-#dbd .row,#dbd .steps,#dbd .presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#dbd button,#dbd select{background:#121d35;color:#f2f4f8;border:1px solid #22304f;border-radius:16px;padding:12px 14px;font:700 15px/1.2 system-ui;min-height:48px}
-#dbd button.gold,#dbd button.on{background:#e8b93e;color:#111;border-color:#e8b93e}
-#dbd button.big{flex:1;min-width:140px;min-height:64px;font-size:17px}
-#dbd button.wide,.lockbtn{width:100%;margin-top:12px}
-#dbd .lockbtn{min-height:64px;font-size:18px}
-#dbd .pill{border:1px solid #22304f;border-radius:99px;padding:6px 10px;font-size:13px}
-#dbd .steps{margin-top:8px} #dbd .steps button{flex:1}
-#dbd .scroll{overflow-x:auto;margin-top:12px} #dbd table{border-collapse:collapse;min-width:760px;width:100%}
-#dbd th,#dbd td{border:1px solid #22304f;background:#0d1528;padding:10px;text-align:left;vertical-align:top;min-width:132px;min-height:96px}
-#dbd td.lock{background:#1a2c1a} #dbd td span{color:#9aa8c2;font-size:13px} #dbd .bad{color:#ff5d6a}
-#dbd .find{width:100%;box-sizing:border-box;margin:12px 0;background:#121d35;color:#fff;border:1px solid #22304f;border-radius:16px;padding:14px 16px;font-size:16px}
-#dbd .pcard{background:#121d35;border:1px solid #22304f;border-radius:18px;margin:10px 0}
-#dbd .prow{display:flex;gap:10px;align-items:flex-start;padding:8px} #dbd .prow button{flex:1;text-align:left;background:transparent;border:0;min-height:0}
-#dbd .prow small{display:block;font-weight:600}
-#dbd .pbody{padding:0 12px 12px} #dbd .slot{background:#0a1120;border:1px solid #22304f;border-radius:16px;padding:12px;margin-bottom:8px}
-#dbd .slot select,#dbd .card select{width:100%;margin-top:4px}
-#dbd label{display:block;margin-top:8px;font-size:12px;color:#9aa8c2}
-#dbd .lockline{background:#1a2c1a;border:1px solid #22304f;border-radius:16px;padding:12px}
-#dbd .card{background:#121d35;border:1px solid #22304f;border-radius:18px;padding:14px;margin-top:12px}
-#dbd .ringcard{display:flex;gap:16px;align-items:center;background:#121d35;border:1px solid #22304f;border-radius:18px;padding:16px;margin-top:12px}
-#dbd .ring{width:92px;height:92px;border-radius:50%;border:8px solid #e8b93e;border-top-color:#1a2438;display:grid;place-items:center;font-size:28px;font-weight:800;flex:none}
-#dbd .bar{height:10px;background:#1a2438;border-radius:99px;overflow:hidden;margin:8px 0} #dbd .bar i{display:block;height:100%;background:#e8b93e}
-#dbd .cliques{display:grid;gap:8px} @media(min-width:800px){#dbd .cliques{grid-template-columns:1fr 1fr 1fr}}
-#dbd .cliques article{background:#121d35;border:1px solid #22304f;border-radius:16px;padding:12px}
-#dbd .line{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #22304f}
-#dbd .link{background:transparent;border:0;color:#e8b93e;text-decoration:underline;min-height:44px}
-#dbd .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-#dbd .stat{background:#0a1120;border:1px solid #22304f;border-radius:14px;padding:10px} #dbd .stat span{display:block;color:#9aa8c2;font-size:12px} #dbd .stat b{font-size:26px}
-#dbd .shade{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px;z-index:3}
-#dbd .modal{background:#121d35;border:1px solid #22304f;border-radius:20px;padding:16px;width:min(560px,100%);max-height:88vh;overflow:auto}
-#dbd .presets button{flex:1 1 42%;min-height:64px;text-align:left}
-#dbd .close{position:sticky;bottom:8px;float:right}
-#dbd .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#e8b93e;color:#111;font-weight:800;border-radius:99px;padding:12px 16px;z-index:6;max-width:92vw}
-#dbd input[type=checkbox]{width:24px;height:24px;margin-top:12px}
-</style>`);
-if(!document.getElementById('dbo'))document.body.insertAdjacentHTML('beforeend','<button id="dbo">Day Planner</button><div id="dbd" hidden></div>');
-document.getElementById('dbo').onclick=e=>{e.stopPropagation();if(!G()||!roster().length){alert('Open a career first.');return;}document.getElementById('dbd').hidden=false;draw();};
-const root=document.getElementById('dbd');
-root.addEventListener('click',e=>{e.stopPropagation();const q=s=>e.target.closest(s);let x;
-  if(e.target.closest('select'))return;
-  if(q('[data-close]'))return root.hidden=true;
-  if(x=q('[data-step]')){step=x.dataset.step;return draw();}
-  if(q('[data-auto]'))return autoStaff();
-  if(q('[data-clear]'))return clearStaff();
-  if(x=q('[data-box]')){const [id,i]=x.dataset.box.split(':');if(+i===2)return;modal={id,i:+i};return draw();}
-  if(q('[data-xmodal]')){modal=null;return draw();}
-  if(x=q('[data-quick]')){const [task,target]=x.dataset.quick.split('|');staffRow(modal.id)[modal.i]={task,target};modal=null;return done();}
-  if(q('[data-clearbox]')){staffRow(modal.id)[modal.i]=null;modal=null;return done();}
-  if(x=q('[data-day]'))return setDays(roster().map(p=>p.id),x.dataset.day,x.dataset.day==='Preseason'?'Preseason':x.dataset.day==='Rest'?'Rest day':'Game day');
-  if(x=q('[data-filter]')){filter=x.dataset.filter;return draw();}
-  if(q('[data-doapply]')){const ids=[...sel];ids.forEach(id=>{[0,1,3].forEach(i=>{plan(id)[i].activity=applyAct;plan(id)[i].assignedTo='Self / Team';});});return say('Morning, midday and late set for '+ids.length+' players.');}
-  if(q('[data-clearsel]')){sel=new Set();return draw();}
-  if(x=q('[data-open]')){openId=openId===x.dataset.open?'':x.dataset.open;return draw();}
-  if(q('[data-adv]')){adv=!adv;return draw();}
-  if(x=q('[data-group]')){const g=x.dataset.group;const ids=roster().filter(p=>g==='Guards'?isGuard(p):g==='Posts'?isPost(p):cls(p)==='FR').map(p=>p.id);return setDays(ids,'Preseason','Preseason');}
-  if(q('[data-wipe]'))return clearPlans();
-  if(q('[data-lock]')){summary=true;return draw();}
-  if(q('[data-xsum]')){summary=false;return draw();}
-  if(q('[data-confirm]'))return lock();
-  if(q('[data-cadv]')){cadv=!cadv;return draw();}
-  if(x=q('[data-circle]')){circle=x.dataset.circle;return draw();}
-});
-root.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-find]')){q=t.value;draw();}else if(t.matches('[data-cfind]')){cq=t.value;draw();}});
-root.addEventListener('change',e=>{e.stopPropagation();const t=e.target,d=t.dataset;
-  if(d.apply!==undefined){applyAct=t.value;return;}
-  if(d.act){const [id,i]=d.act.split(':');plan(id)[+i].activity=t.value;return done();}
-  if(d.who){const [id,i]=d.who.split(':');plan(id)[+i].assignedTo=t.value;return done();}
-  if(d.sel){t.checked?sel.add(d.sel):sel.delete(d.sel);draw();}
-});
-})();
-</script>
+
 </body>
 </html>
