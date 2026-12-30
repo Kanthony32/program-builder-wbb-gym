@@ -9031,7 +9031,19 @@ const level=pre=>58.5+pre*5.6;                 /* what a program at this standin
 function ent(g,school){
   const k=Kernel.box(g).prog,p=progs().find(x=>x.school===school);if(!p)return null;
   if(!k[school]){const pr=p.prestige||3;k[school]={pre:pr+(u(g,school,'pre')-.5)*.5,bud:Math.round(180+pr*110+u(g,school,'bud')*60),fac:clamp(Math.round(pr*.7+u(g,school,'fac')*2),1,5),plan:'build',need:{},t:[]};}
-  return k[school];
+  const e=k[school];
+  if(!e.support){
+    const pr=Math.max(1,Math.round(e.pre||p.prestige||3));
+    const n=pr>=5?8:pr>=4?6:pr>=3?5:4;
+    const roles=['Trainer','Strength','Video','Operations','Graduate assistant','Nutrition','Analyst','Director of operations'];
+    const first=['Dana','Renee','Camille','Imani','Jordan','Elena','Paige','Simone','Harper','Nia'];
+    const last=['Bennett','Carter','Ellis','Hayes','Mitchell','Reed','Sullivan','Walsh','Young','Brooks'];
+    e.support=roles.slice(0,n).map((role,i)=>{
+      const h=hs(`${g.worldSeed||0}|${school}|support|${role}`);
+      return {id:`${school}|${role}`,name:`${first[h%first.length]} ${last[(h>>>8)%last.length]}`,role,rating:58+(h%30)};
+    });
+  }
+  return e;
 }
 /* holes in next year's team, by position */
 function needs(g,school,list){
@@ -11798,8 +11810,8 @@ const DAY=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const abs=g=>Core.wk(g)*7+((g.pg.cal&&g.pg.cal.day)||0);
 const rnd=(g,t)=>hs(`${g.worldSeed||0}|${g.school}|${g.season}|${g.week}|${(g.pg.cal||{}).day||0}|${t}`)/4294967296;
 const pickOf=(g,t,a)=>a[Math.floor(rnd(g,t)*a.length)];
-const TYPES={staff:'Staff',player:'Players',recruit:'Recruits',coach:'Other programs',media:'Media',ad:'Athletic director',sponsor:'Sponsors',booster:'Boosters'};
-const KEEP=36,SLOTS=2;
+const TYPES={staff:'Staff',player:'Players',recruit:'Recruits',coach:'Other programs',media:'Media',ad:'Athletic director',sponsor:'Sponsors',booster:'Boosters',circuit:'Circuit'};
+const KEEP=36,SLOTS=4;
 
 /* ---------------- what is stored ---------------- */
 function box(g){
@@ -11828,7 +11840,7 @@ function time(g){
   return c.time;
 }
 const dayType=g=>{const p=Prog.plan(g)[P(g).cal.day];return p?p.type:'off';};
-const slots=g=>g.week>=23||dayType(g)==='game'?0:(g.pg&&g.pg.longDay?3:SLOTS);
+const slots=g=>g.week>=23||dayType(g)==='game'?0:(g.pg&&g.pg.longDay?5:SLOTS);
 const left=g=>Math.max(0,slots(g)-time(g).used);
 function useSlot(g,n){if(left(g)<n)throw Error(n>1?'That takes the whole day, and part of it is already gone.':'Those two hours are already spent.');time(g).used+=n;}
 
@@ -11960,6 +11972,11 @@ function run(g,fx){
     else if(k==='hire'){
       try{extra.push(typeof Fuel!=='undefined'?Fuel.open(g,v):'Open the staff board.');}
       catch(e){extra.push(String(e.message||e).replace(/\.$/,''));}
+    }
+    else if(k==='keyrel'){
+      const list=g.pg&&g.pg.keys&&g.pg.keys.list||[];
+      const person=list.find(z=>z.id===id);
+      if(person){person.rel=clamp((+person.rel||50)+v,0,100);extra.push(`${person.name} is at ${Math.round(person.rel)}`);}
     }
     else if(k==='org'){
       const clash=g.org&&g.org.clash;
@@ -12774,7 +12791,7 @@ function menu(g){
   const take=(gr,n)=>all.filter(([,a])=>a.g===gr).sort((a,b)=>sc(b)-sc(a)).slice(0,n);
   const out=[...take('d',4),...take('t',2),...take('p',2),...take('r',2)].map(([k,a])=>{
     const n=c.tw[k]||0;let off='';
-    if(left(g)<(a.g==='r'?SLOTS:1))off=a.g==='r'&&t.used===1?'Takes the whole day':'Your day is full';
+    if(left(g)<(a.g==='r'?slots(g):1))off=a.g==='r'&&t.used?'Takes the whole day':'Your day is full';
     else if(n>=a.max)off=`${a.max} a week is plenty`;
     else if(a.need)off=a.need(g);
     return {k,l:a.l,n:a.n,g:a.g,who:!!a.who,off,did:t.did.filter(z=>z===k).length};
@@ -12802,7 +12819,7 @@ function daybook(g){
     return true;
   }).map(([k,a])=>{
     const n=c.tw[k]||0;let off='';
-    if(left(g)<(a.g==='r'?SLOTS:1))off=a.g==='r'&&t.used===1?'Takes the whole day':'Your day is full';
+    if(left(g)<(a.g==='r'?slots(g):1))off=a.g==='r'&&t.used?'Takes the whole day':'Your day is full';
     else if(n>=a.max)off=`${a.max} a week is plenty`;
     else if(a.need)off=a.need(g);
     return {k,l:a.l,n:a.n,g:a.g,who:!!a.who,off,did:t.did.filter(z=>z===k).length};
@@ -12815,7 +12832,7 @@ function doWork(g,key){
   const c=P(g).cal,t=time(g);let p=null;
   if(a.who){p=a.hurt?(whom(g)&&whom(g).injured?whom(g):g.roster.find(q=>q.injured)):whom(g);if(!p)throw Error('Pick a player first.');if(a.gym&&p.injured)throw Error(`${p.name} is hurt. Pick someone else, or sit with her in rehab.`);}
   const fx=a.fx(g,p),cost=costOf(fx);if(cost&&g.budget<cost)throw Error(`You need ${money(cost)}.`);
-  useSlot(g,a.g==='r'?SLOTS:1);
+  useSlot(g,a.g==='r'?slots(g):1);
   const l=run(g,fx)+(a.after?' '+a.after(g):'');
   if(a.gym&&p)c.solo[p.id]=(c.solo[p.id]||0)+1;
   c.tw[key]=(c.tw[key]||0)+1;t.did.push(key);box(g).acted=Core.wk(g);
@@ -12826,7 +12843,7 @@ function doWork(g,key){
 function sit(g,id){
   const ask=Prog.dueAsk(g);
   if(ask&&ask.id===id){Prog.openRoom(g,id);return;}
-  if(left(g)<1)throw Error('You have already used both of today\'s blocks.');
+  if(left(g)<1)throw Error('Your hours are already spent.');
   Prog.callIn(g,id,true);useSlot(g,1);time(g).did.push('sit');box(g).acted=Core.wk(g);
 }
 function media(g){
@@ -13005,7 +13022,7 @@ function qa(g){
     if(!Object.keys(WORK).length)throw Error('no actions');
     const a=k.simSeed;fill(k);
     ok('Opening the inbox does not touch the random stream',k.simSeed===a);
-    ok('Two blocks of your own time a day',slots(k)===2&&menu(k).length>=4,`${menu(k).length} choices today`);
+    ok('A full day of your own time',slots(k)===4&&menu(k).length>=4,`${menu(k).length} choices today`);
   }catch(e){ok('Daily actions open',false,e.message);}
   try{
     const k=JSON.parse(JSON.stringify(g)),gm=(k.schedule||[]).find(x=>!x.played)||{opp:'UConn'},st=oppRoster(gm.opp)[0],me=k.roster.find(p=>!p.injured);
@@ -17546,7 +17563,89 @@ function addCond(g,v){
 }
 return {STAFF_ROLES,TABLE,ACTIVITIES,FOOD_SERVICES,FOCUS,DEPARTMENTS,ensure,staff,player,record,readiness,wellnessScore,injuryRiskMult,canPlay:canPlayPlayer,canRush,afterGame,afterTournament,injuryTimerCleared,hire,fire,refreshMarket,setPlan,setTable,activity,foodService,setDietary,assess,clearReturn,devMult,matchImpact,week,dashboard,setAllocation,charge,deptFor,makeTasks,completeTask,allocateDepartment,setDepartmentPriority,requestFunds,decideRequest,offerCandidate,finalizeOffer,staffMeeting,playerSupportIndex,staffProfile,setStaffingRules,promoteStaff,decidePoaching,daily,endDay,renewContract,referenceCheck,awardBonus,pdMult,videoEdge,benchEdge,liftMul,addCond};
 })();
-</script><script>/* Playable interface. Talks only to Core (engine) and Sim (demo season loop).
+</script>
+<script>
+/* Circuit people. AAU coaches, high school coaches and scouts write even when
+   nobody on their team is on the board. Relationship lives on the save. */
+function keyPeople(g){
+  const pg=g.pg=g.pg||{};
+  if(!pg.keys||!Array.isArray(pg.keys.list)||pg.keys.list.length<8){
+    const rows=[
+      {id:'k-aau-1',kind:'aau',name:'Denise Colbert',org:'Metro Flight',role:'AAU coach'},
+      {id:'k-aau-2',kind:'aau',name:'Marcus Bell',org:'Peach State Hoops',role:'AAU coach'},
+      {id:'k-aau-3',kind:'aau',name:'Imani Brooks',org:'Circuit Elite',role:'AAU coach'},
+      {id:'k-aau-4',kind:'aau',name:'Chris Padilla',org:'Southside Select',role:'AAU coach'},
+      {id:'k-hs-1',kind:'hs',name:'Patrice Glenn',org:'Ridgeview High',role:'High school coach'},
+      {id:'k-hs-2',kind:'hs',name:'Andre Walsh',org:'Northview Prep',role:'High school coach'},
+      {id:'k-hs-3',kind:'hs',name:'Sandra Cho',org:'Westfield Academy',role:'High school coach'},
+      {id:'k-hs-4',kind:'hs',name:'Luis Ortega',org:'Harbor Day',role:'High school coach'},
+      {id:'k-sc-1',kind:'scout',name:'Helen Park',org:'Circuit notebook',role:'Scout'},
+      {id:'k-sc-2',kind:'scout',name:'Jonah Reed',org:'Prep circuit',role:'Scout'},
+      {id:'k-sc-3',kind:'scout',name:'Alicia Grant',org:'Event staff',role:'Scout'}
+    ];
+    const prev=pg.keys&&pg.keys.list||[];
+    pg.keys={list:rows.map(p=>{
+      const old=prev.find(z=>z.id===p.id);
+      const rel=old&&Number.isFinite(+old.rel)?+old.rel:42+(Kernel.hs(`${g.worldSeed||0}|${g.school}|${p.id}`)%23);
+      return {...p,rel};
+    })};
+  }
+  return pg.keys.list;
+}
+(()=>{
+  const {O,R,who,rnd}=Inbox.kit;
+  const line=(g,t,a)=>a[Math.floor(rnd(g,t)*a.length)];
+  Inbox.TYPES.circuit='Circuit';
+  Inbox.add([
+    {k:'cir-aau',t:'circuit',w:6,cd:2,f:(g)=>{
+      if(!g||g.week>22)return null;
+      const list=keyPeople(g).filter(p=>p.kind==='aau');if(!list.length)return null;
+      const p=line(g,'ciraau',list);
+      const b=line(g,'ciraaub',[
+        `I run ${p.org}. You do not have to be recruiting one of my players for me to write. I have two guards your staff has never seen. Come to a practice, or don't, but don't wait on a ranking.`,
+        `${p.org} is in the gym Thursday. Half the league will be there for one name. The better player is in the earlier game.`,
+        `Somebody on your staff asked about a kid on my team. Here is the honest version, before the other programs dress it up.`
+      ]);
+      return {from:who(p.name,`${p.role} · ${p.org}`),s:`${p.org} has a name`,b,o:[
+        O('back','Write back tonight','The relationship moves.',[['keyrel',5,p.id]],{rep:[R(1,`${p.name} answers the same night. She has a name, and she will say it out loud if you show up.`)]}),
+        O('send','Tell her a coach is coming','Stronger than a note.',[['keyrel',8,p.id]],{rep:[R(1,'She saved a seat. She remembers who actually walks in.')]}),
+        O('later','Not this week','She files the program under later.',[['keyrel',-2,p.id]],{rep:[R(1,'Understood. The gym is still there next month.')]})
+      ],ig:[['keyrel',-1,p.id]]};
+    }},
+    {k:'cir-hs',t:'circuit',w:6,cd:2,f:(g)=>{
+      if(!g||g.week>22)return null;
+      const list=keyPeople(g).filter(p=>p.kind==='hs');if(!list.length)return null;
+      const p=line(g,'cirhs',list);
+      const b=line(g,'cirhsb',[
+        `I coach at ${p.org}. My senior is asking whether your program is real, and I would rather hear it from you than from a ranking site. You do not have to be recruiting her for that to matter.`,
+        `A junior in my gym is better than the number next to her name. If your staff only watches the posted games, you will miss her.`,
+        `We host a banquet for the girls this month. A coach in the room, even for twenty minutes, changes who they think calls them back.`
+      ]);
+      return {from:who(p.name,`${p.role} · ${p.org}`),s:`${p.org}`,b,o:[
+        O('call','Call the coach','You pick up the relationship.',[['keyrel',6,p.id]],{rep:[R(1,`${p.name} talks for ten minutes and then tells you who else to call.`)]}),
+        O('game','Put a coach at the next game','You are in the building.',[['keyrel',8,p.id]],{rep:[R(1,'The players saw the jacket. That is half of it.')]}),
+        O('note','Send a short note','Polite, and smaller.',[['keyrel',2,p.id]],{rep:[R(1,'The note is on the desk. It is not a visit.')]})
+      ],ig:[['keyrel',-1,p.id]]};
+    }},
+    {k:'cir-scout',t:'circuit',w:6,cd:2,f:(g)=>{
+      if(!g||g.week>22)return null;
+      const list=keyPeople(g).filter(p=>p.kind==='scout');if(!list.length)return null;
+      const p=line(g,'cirsc',list);
+      const b=line(g,'cirscb',[
+        `I was in a gym your staff was not in. I am not selling you a player. I am telling you the ranking is late on a forward, and three other programs already have the film.`,
+        `Everybody is calling the same five. There is a sixth. She plays early, before the gym fills up, and she passes like a college guard.`,
+        `If you only watch the players already on your board, you are scouting the list someone else made. I can tell you who to add, or I can tell the next staff.`
+      ]);
+      return {from:who(p.name,`${p.role} · ${p.org}`),s:'A name that is not on your list',b,o:[
+        O('ask','Ask for the name','You owe a follow-up.',[['keyrel',6,p.id]],{rep:[R(1,`${p.name} sends one name, one team, and the tip time. That is the whole favor.`)]}),
+        O('trade','Offer a look at one of yours','A two-way street.',[['keyrel',4,p.id]],{rep:[R(1,'Fair. The next note will be longer.')]}),
+        O('pass','We are fine with our board','You stay strangers.',[['keyrel',-3,p.id]],{rep:[R(1,'All right. I will take it to someone who wants it.')]})
+      ],ig:[['keyrel',-1,p.id]]};
+    }}
+  ]);
+})();
+</script>
+<script>/* Playable interface. Talks only to Core (engine) and Sim (demo season loop).
    Redesigned shell: Madden-style cards and ratings, FM-style data density,
    scroll-driven motion with an IntersectionObserver fallback. */
 (()=>{
@@ -19988,8 +20087,8 @@ function timeTab(){
   const grp=g=>m.filter(w=>w.g===g).map(btn).join('');
   const chips=ppl.map(p=>`<button class="chip${who&&who.id===p.id?' active':''}" data-act="work-who" data-id="${esc(p.id)}">${esc(p.name)}<small>${esc(p.why)}</small></button>`).join('');
   const sit=who?`<button data-act="work-sit" ${!free&&(left<1||met||rm.left<1)?'disabled':''}><b>Sit down and talk</b><small>${free?'She asked to see you. Free.':met?'You already talked this week.':`Her minutes, her role, her head. ${rm.left} of ${Core.TALKS} talks left this week.`}</small></button>`:'';
-  const cap=G.pg&&G.pg.longDay?3:2,hrs=left*2,dayH=cap===3?10:8;
-  return `<div class="tleft"><span class="blocks">${Array.from({length:cap},(_,i)=>`<i class="${i<left?'on':''}"></i>`).join('')}</span><p><b>${hrs?hrs+' hours still yours':'Your hours are spent'}</b> ${dayH}-hour day. Practice and the meetings take four of them. Everything below is two hours.<button class="chip" data-act="long-day" style="margin-left:8px">${cap===3?'Back to 8 hours':'Work a 10-hour day'}</button></p></div>
+  const cap=G.pg&&G.pg.longDay?5:4,hrs=left*2,dayH=cap===5?10:8;
+  return `<div class="tleft"><span class="blocks">${Array.from({length:cap},(_,i)=>`<i class="${i<left?'on':''}"></i>`).join('')}</span><p><b>${hrs?hrs+' hours still yours':'Your hours are spent'}</b> ${dayH}-hour day. Practice is the team's block. It does not come out of these. Each thing below is two hours. A recruiting push takes the day.<button class="chip" data-act="long-day" style="margin-left:8px">${cap===5?'Back to 8 hours':'Work a 10-hour day'}</button></p></div>
     <h3 class="subh">With a player</h3><div class="chips wchips">${chips}<label class="chip wsel"><span class="sr">Another player</span><select id="workwho" aria-label="Choose another player">${`<option value="">Someone else…</option>`+G.roster.slice().sort((a,b)=>b.ovr-a.ovr).map(p=>`<option value="${esc(p.id)}" ${who&&who.id===p.id&&!ppl.some(z=>z.id===p.id)?'selected':''}>${esc(p.name)}${p.injured?' (hurt)':''}</option>`).join('')}</select></label></div><div class="acts">${grp('d')}${sit}</div>
     ${grp('t')||grp('p')||!asst?`<h3 class="subh">For the program</h3><div class="acts">${grp('t')}${grp('p')}${asst?'':`<button data-act="work-media" ${left<1&&!pr||c.n.media||pr?'disabled':''}><b>Talk to the media</b><small>${pr?'They are waiting on you above.':c.n.media?'Once a week is plenty.':'One question, on the record.'}</small></button>`}</div>`:''}
     ${grp('r')?`<h3 class="subh">Recruiting <small>takes the whole day</small></h3><div class="acts">${grp('r')}<button data-act="road-open"><b>Send your assistants out</b><small>${Inbox.tripBlock(G)?esc(Inbox.tripBlock(G)):Inbox.trips(G).length?`${Inbox.trips(G).length} on the road.`:'They watch recruits and report back.'} Takes none of your time.</small></button></div>`:''}`;
@@ -20059,17 +20158,138 @@ function cmdPlayer(id,kind){
   const word={solo:'is in an individual workout',lift:'is in the lift',study:'is in study hall',rest:'is resting'}[kind];
   Core.log(G,`${p.name} ${word}.`);return `${p.name} ${word}.`;
 }
+const JOBS={
+  calls:{l:'Work the phones',h:2,n:'One action point. The board hears from the program.'},
+  nil:{l:'Call sponsors',h:2,n:'A company is more likely to write tomorrow.'},
+  visit:{l:'Home visit',h:2,need:'recruit',n:'Trust and interest with one recruit on the board.'},
+  sched:{l:'Get high school schedules',h:2,n:'A high school coach sends the week. The relationship moves.'},
+  talk:{l:'Talk to an AAU coach',h:2,need:'key',keyKind:'aau',n:'A circuit coach warms up. They do not have to have a player on your board.'},
+  aau:{l:'Visit an AAU coach',h:2,need:'key',keyKind:'aau',n:'You show up. That is worth more than a call.'},
+  hs:{l:'Watch a high school game',h:2,n:'Film, if it is not already done, and a coach sees you in the gym.'},
+  watch:{l:'Watch a recruit on the board',h:2,need:'recruit',n:'One scouting level, or she knows you were there.'},
+  letter:{l:'Write a letter',h:2,need:'recruit',n:'Interest ticks up. The touch is logged.'},
+  mailer:{l:"This week's mailer",h:5,n:'Five hours with marketing. Two today. The payoff lands when it is finished.'},
+  graphics:{l:'Recruiting graphics',h:5,n:'Five hours. Two today, the rest later this week. Fans notice when it is done.'},
+  install:{l:'Install',h:2,n:'The offense gets sharper.'},
+  film:{l:'Film',h:2,n:'The next opponent, until the file is full.'},
+  lift:{l:'Run the lift',h:2,n:'Heavier legs. Conditioning only really moves if a strength coach is on payroll.'},
+  hall:{l:'Study hall',h:2,n:'The roster catches up a little.'},
+  shots:{l:'Get shots up',h:2,need:'player',n:'Extra shots with one player after practice.'},
+  parent:{l:'Call a parent',h:2,need:'player',n:'Her people hear from the staff. Morale moves.'},
+  eval:{l:'Write an evaluation',h:2,need:'recruit',n:'The scouting file gets a real pass.'},
+  dev:{l:'Skill work',h:2,need:'player',n:'One player banks a session.'}
+};
+function weekBag(){
+  const pg=PGS(),k=`${G.season}:${G.week}`;
+  if(!pg.weekJobs||pg.weekJobs.k!==k)pg.weekJobs={k,open:[],spent:{}};
+  pg.weekJobs.open=pg.weekJobs.open||[];
+  pg.weekJobs.spent=pg.weekJobs.spent||{};
+  return pg.weekJobs;
+}
+function supportRoster(){try{const w=Wellness.ensure(G);return (w&&w.staff)||[];}catch(e){return [];}}
+function supportLeft(id){return Math.max(0,5-((weekBag().spent||{})[id]||0));}
+function openJob(id){return weekBag().open.find(j=>j.who===id&&j.left>0)||null;}
+function asstUsed(s,a){return !!(s.staffSet&&(s.staffSet[a.id]||s.staffSet[a.role]));}
+function roleLab(role){return Prog.ROLES[role]||(role==='fwd'?'Assistant coach':role||'Staff');}
+function boardRecruits(){return (G.prospects||[]).filter(p=>p&&p.rp&&p.meters&&!p.committed&&!p.signedElsewhere&&(p.rp.tier==='top'||p.rp.tier==='active'));}
+function pickTarget(job,targetId,strict){
+  const spec=JOBS[job];if(!spec)throw Error('That is not a job.');
+  const none=!targetId||targetId==='none';
+  if(spec.need==='player'){
+    const p=(G.roster||[]).find(x=>x.id===targetId);
+    if(p)return {id:p.id,kind:'player',name:p.name};
+    if(strict&&!none)throw Error('That job needs one of your players.');
+    const q=(G.roster||[]).filter(x=>!x.injured).sort((a,b)=>(a.morale??70)-(b.morale??70))[0]||(G.roster||[])[0];
+    if(!q)throw Error('Nobody is on the roster for that.');
+    return {id:q.id,kind:'player',name:q.name};
+  }
+  if(spec.need==='recruit'){
+    const list=boardRecruits(),p=list.find(x=>x.id===targetId);
+    if(p)return {id:p.id,kind:'recruit',name:p.name};
+    if(strict&&!none)throw Error('That job needs a recruit on your board.');
+    const q=list.slice().sort((a,b)=>(a.rp.scout||0)-(b.rp.scout||0)||(b.ovr||0)-(a.ovr||0))[0];
+    if(!q)throw Error('Nobody is on the board yet. Add a recruit, or pick another job.');
+    return {id:q.id,kind:'recruit',name:q.name};
+  }
+  if(spec.need==='key'){
+    const list=keyPeople(G).filter(x=>!spec.keyKind||x.kind===spec.keyKind),p=list.find(x=>x.id===targetId);
+    if(p)return {id:p.id,kind:'key',name:p.name};
+    if(strict&&!none)throw Error('Pick one of the circuit coaches for that.');
+    const q=list.slice().sort((a,b)=>(a.rel||0)-(b.rel||0))[0];
+    if(!q)throw Error('No circuit coach is on the list.');
+    return {id:q.id,kind:'key',name:q.name};
+  }
+  if(!none){
+    const pl=(G.roster||[]).find(x=>x.id===targetId);if(pl)return {id:pl.id,kind:'player',name:pl.name};
+    const rc=boardRecruits().find(x=>x.id===targetId);if(rc)return {id:rc.id,kind:'recruit',name:rc.name};
+    const kp=keyPeople(G).find(x=>x.id===targetId);if(kp)return {id:kp.id,kind:'key',name:kp.name};
+  }
+  return null;
+}
+function applyJob(job,tgt,done){
+  const bits=[],last=n=>String(n||'').split(' ').slice(-1)[0];
+  if(job==='calls'){G.ap=Math.max(0,(G.ap||0)+1);bits.push('Action points +1');}
+  else if(job==='nil'){if(G.pg&&G.pg.inbox){G.pg.inbox.seen=G.pg.inbox.seen||{};G.pg.inbox.seen.offer=-99;G.pg.inbox.nudge='offer';}bits.push('A sponsor is more likely to write tomorrow');}
+  else if(job==='visit'&&tgt){const q=Core.playerBy(G,tgt.id);if(q&&q.meters){Core.delta(q,{trust:4,interest:2});if(q.rp)q.rp.last=Core.wk(G);bits.push(`${last(q.name)} trusts you more`);}}
+  else if(job==='sched'){const p=(tgt&&tgt.kind==='key'&&keyPeople(G).find(x=>x.id===tgt.id&&x.kind==='hs'))||keyPeople(G).filter(x=>x.kind==='hs').sort((a,b)=>(a.rel||0)-(b.rel||0))[0];if(p){p.rel=clamp((p.rel||50)+3,0,100);bits.push(`${p.org} sent the schedule. ${p.name} is at ${Math.round(p.rel)}`);}}
+  else if((job==='talk'||job==='aau')&&tgt){const p=keyPeople(G).find(x=>x.id===tgt.id);if(p){p.rel=clamp((p.rel||50)+(job==='aau'?7:4),0,100);bits.push(`${p.name} is at ${Math.round(p.rel)}`);}}
+  else if(job==='hs'){const c=PGS().cal;if(c.film<2){c.film+=1;bits.push(`Film ${c.film} of 2`);}const p=tgt&&tgt.kind==='key'?keyPeople(G).find(x=>x.id===tgt.id):keyPeople(G).filter(x=>x.kind==='hs').sort((a,b)=>(a.rel||0)-(b.rel||0))[0];if(p){p.rel=clamp((p.rel||50)+4,0,100);bits.push(`You were in ${p.org}'s gym`);}}
+  else if(job==='watch'&&tgt){const q=Core.playerBy(G,tgt.id);if(q&&q.rp&&(q.rp.scout||0)<3){q.rp.scout=(q.rp.scout||0)+1;q.hiddenUnlocked=true;bits.push(`Scouting on ${last(q.name)}: ${q.rp.scout} of 3`);}else if(q&&q.meters){Core.delta(q,{interest:2});bits.push(`${last(q.name)} knows you watched`);}}
+  else if(job==='letter'&&tgt){const q=Core.playerBy(G,tgt.id);if(q&&q.meters){Core.delta(q,{interest:3});if(q.rp)q.rp.last=Core.wk(G);bits.push(`A letter is on the way to ${last(q.name)}`);}}
+  else if(job==='install'){G.coach.fam.off=clamp(Math.round((G.coach.fam.off+.6)*10)/10,0,100);bits.push(`Offense ${Math.round(G.coach.fam.off)}`);}
+  else if(job==='film'){const c=PGS().cal;if(c.film<2){c.film+=1;bits.push(`Film ${c.film} of 2`);}else bits.push('The opponent file is already full');}
+  else if(job==='lift'){const n=Wellness.addCond?Wellness.addCond(G,1.2):0;for(const pl of G.roster||[])if(!pl.injured)pl.fatigue=clamp((pl.fatigue||0)+1,0,100);bits.push(n<0.05?'The rack moved. No strength coach, so conditioning barely did':`Conditioning +${n}`);}
+  else if(job==='hall'){for(const pl of G.roster||[])pl.sw=clamp(Inbox.sw(pl)+3,0,100);bits.push('Study hall. The roster is a little more caught up');}
+  else if(job==='shots'&&tgt&&tgt.kind==='player'){const p=(G.roster||[]).find(x=>x.id===tgt.id);if(p&&!p.injured){p.xp=(p.xp||0)+.18*(Prog.devMult?Prog.devMult(G):1);p.morale=clamp((p.morale??70)+2,0,100);p.fatigue=clamp((p.fatigue||0)+1,0,100);bits.push(`${p.name} got shots up`);}else bits.push('She is hurt, so the gym stayed empty');}
+  else if(job==='parent'&&tgt&&tgt.kind==='player'){const p=(G.roster||[]).find(x=>x.id===tgt.id);if(p){p.morale=clamp((p.morale??70)+3,0,100);bits.push(`${last(p.name)}'s people heard from the staff`);}}
+  else if(job==='eval'&&tgt){const q=Core.playerBy(G,tgt.id);if(q&&q.rp){if((q.rp.scout||0)<3)q.rp.scout=(q.rp.scout||0)+1;q.hiddenUnlocked=true;bits.push(`Evaluation filed on ${last(q.name)}`);}}
+  else if(job==='dev'&&tgt&&tgt.kind==='player'){const p=(G.roster||[]).find(x=>x.id===tgt.id);if(p&&!p.injured){p.xp=(p.xp||0)+.22*(Prog.devMult?Prog.devMult(G):1);bits.push(`${p.name} banked a skill session`);}}
+  else if(job==='mailer'&&done){for(const q of Inbox.shortlist(G))Core.delta(q,{interest:2});if(G.lx)G.lx.fan=clamp((G.lx.fan??66)+.6,0,99);bits.push('The mailer is out. The shortlist noticed');}
+  else if(job==='graphics'&&done){if(G.lx)G.lx.fan=clamp((G.lx.fan??66)+1,0,99);for(const q of Inbox.shortlist(G))Core.delta(q,{interest:1});bits.push('The graphics are up. Fans and the shortlist saw them');}
+  else if(job==='mailer'||job==='graphics')bits.push('In progress. It pays off when the hours are done');
+  return bits.filter(Boolean).join('. ');
+}
+function assignJob(whoId,kind,job,targetId,strict){
+  const spec=JOBS[job];if(!spec)throw Error('Pick a job.');
+  const s=cmdOf(),bag=weekBag();
+  s.staffDid=s.staffDid||{};s.staffSet=s.staffSet||{};
+  let whoName=G.manager||'You';
+  if(kind==='hc'||whoId==='hc'){
+    kind='hc';whoId='hc';
+    if(Inbox.left(G)<1)throw Error('Your hours are already spent.');
+  }else if(kind==='asst'){
+    const a=(G.pg.assts||[]).find(x=>x.id===whoId);if(!a)throw Error('That coach is not on the staff.');
+    if(Inbox.tripOf(G,a.id))throw Error(`${a.name} is on the road.`);
+    if(asstUsed(s,a))throw Error(`${a.name} already used her 2 hours.`);
+    whoName=a.name;
+  }else if(kind==='sup'){
+    const st=supportRoster().find(x=>x.id===whoId);if(!st)throw Error('That support staffer is not on payroll.');
+    if(supportLeft(st.id)<1)throw Error(`${st.name} is out of hours this week.`);
+    whoName=st.name;
+  }else throw Error('Pick who is doing it.');
+  const tgt=pickTarget(job,targetId,!!strict);
+  const existing=bag.open.find(j=>j.who===whoId&&j.job===job&&j.left>0);
+  const leftBefore=existing?existing.left:spec.h;
+  const cap=kind==='sup'?supportLeft(whoId):2;
+  const chunk=Math.min(2,leftBefore,cap);
+  if(chunk<1)throw Error('No hours left on that.');
+  const remain=Math.max(0,leftBefore-chunk),done=remain<=0;
+  if(kind==='hc')Inbox.time(G).used+=1;
+  if(kind==='asst'){s.staffSet[whoId]=1;s.staffDid[whoId]=job;}
+  if(kind==='sup')bag.spent[whoId]=(bag.spent[whoId]||0)+chunk;
+  if(existing){existing.left=remain;existing.target=tgt?tgt.id:(existing.target||'');existing.tk=tgt?tgt.kind:(existing.tk||'');existing.tname=tgt?tgt.name:(existing.tname||'');if(done)bag.open=bag.open.filter(j=>j!==existing);}
+  else if(!done)bag.open.push({who:whoId,kind,job,left:remain,total:spec.h,target:tgt?tgt.id:'',tk:tgt?tgt.kind:'',tname:tgt?tgt.name:'',name:whoName});
+  const effect=applyJob(job,tgt,done);
+  const withWhom=tgt?` with ${tgt.name}`:'';
+  const tail=done?(spec.h>2?' Finished.':' Done.'):` ${remain}h left this week.`;
+  const line=`${whoName}: ${spec.l}${withWhom}. ${chunk}h.${tail}${effect?` ${effect}.`:''}`;
+  Core.log(G,line);return line;
+}
 function cmdStaff(role,key){
-  const s=cmdOf();if(s.staffSet[role])throw Error('That coach is already assigned today.');
-  const a=(G.pg.assts||[]).find(x=>x.role===role);if(!a)throw Error('That seat is empty.');
-  if(Inbox.tripOf(G,a.id))throw Error(`${a.name} is on the road.`);
-  s.staff[role]=key;s.staffSet[role]=1;
-  if(role==='off'&&key==='install')G.coach.fam.off=clamp(G.coach.fam.off+.6,0,100);
-  if(role==='def'&&key==='scout'&&PGS().cal.film<2)PGS().cal.film+=1;
-  if(role==='rec'&&key==='calls')G.ap+=1;
-  if(role==='rec'&&key==='nil'&&G.pg.inbox&&(G.pg.deals||[]).length<5){G.pg.inbox.seen.offer=-99;G.pg.inbox.nudge='offer';}
-  const lab={calls:'is on the phones',nil:'is calling companies',install:'is installing',scout:'is in film',lift:'is running the lift',hall:'is in study hall',visit:'is on a home visit'}[key]||'is set';
-  Core.log(G,`${a.name} ${lab}.`);return `${a.name} ${lab}.`;
+  const a=(G.pg.assts||[]).find(x=>x.id===role)||(G.pg.assts||[]).find(x=>x.role===role);
+  if(!a)throw Error('That seat is empty.');
+  const map={calls:'calls',nil:'nil',visit:'visit',install:'install',scout:'film',lift:'lift',hall:'hall'};
+  return assignJob(a.id,'asst',map[key]||key,'',false);
 }
 const PDAY=[['lift','Lift'],['study','Study hall'],['solo','Individual'],['rest','Rest'],['you','With you — uses your hours'],['meet','Sit down — uses your hours']];
 function rosterSet(id,kind){
@@ -20112,13 +20332,21 @@ function runRoster(silent){
   return line;
 }
 function staffAuto(){
-  const s=cmdOf(),jobs={rec:'calls',off:'install',def:'scout'};
+  const s=cmdOf();
+  const pref={rec:'calls',off:'install',def:'film',fwd:'shots'};
   const lines=[];
   for(const a of (G.pg&&G.pg.assts)||[]){
-    if(s.staffSet[a.role]||Inbox.tripOf(G,a.id))continue;
-    lines.push(cmdStaff(a.role,s.staff[a.role]||jobs[a.role]||'lift'));
+    if(asstUsed(s,a)||Inbox.tripOf(G,a.id))continue;
+    const open=openJob(a.id);
+    try{lines.push(assignJob(a.id,'asst',open?open.job:(pref[a.role]||'film'),open?open.target:'',false));}
+    catch(e){lines.push(`${a.name}: ${e.message}`);}
   }
-  return lines.join(' ')||'Every coach already has her 2 hours.';
+  for(const st of supportRoster()){
+    const open=openJob(st.id);
+    if(!open||supportLeft(st.id)<1)continue;
+    try{lines.push(assignJob(st.id,'sup',open.job,open.target,false));}catch(e){}
+  }
+  return lines.filter(Boolean).join(' ')||'Every coach already has her 2 hours.';
 }
 function chemBlock(){
   const r=G.roster||[];
@@ -20142,7 +20370,7 @@ function chemBlock(){
 }
 function commandHTML(){
   if(!G||G.week>=23||Desk.fired(G))return `<section class="rboard"><div class="rhead"><div><h2>Daily command</h2><p>The day opens again next season.</p></div></div></section>`;
-  const s=cmdOf(),c=PGS().cal,left=Inbox.left(G),cap=G.pg&&G.pg.longDay?3:2,hrs=left*2,dayH=cap===3?10:8;
+  const s=cmdOf(),c=PGS().cal,left=Inbox.left(G),cap=G.pg&&G.pg.longDay?5:4,hrs=left*2,dayH=cap===5?10:8;
   const mo=Prog.morning(G),bt=Desk.beat(G),who=Inbox.whom(G);
   const book=Inbox.daybook(G),grp=g=>book.filter(w=>w.g===g);
   const btn=w=>`<button data-act="work" data-key="${w.k}" ${w.off?'disabled':''}><b>${esc(w.l)}${w.did?` <i class="tick">✓</i>`:''}</b><small>${w.off?esc(w.off)+'. ':''}${esc(w.n)}</small></button>`;
@@ -20156,22 +20384,56 @@ function commandHTML(){
     if(dayGrp==='Freshmen')return p.cls==='FR';
     return true;
   });
+  const jobOpts=Object.entries(JOBS).map(([k,j])=>`<option value="${k}">${esc(j.l)} · ${j.h}h</option>`).join('');
+  const jobCard=(id,kind,title,name,meta,blocked)=>{
+    const open=openJob(id),used=blocked;
+    const pour=open&&!used?`<button class="chip" data-act="day-pour" data-kind="${kind}" data-id="${esc(id)}">Put ${Math.min(2,open.left)}h on ${esc(JOBS[open.job].l)} · ${open.left}h left</button>`:'';
+    const pick=used?'':`<label class="chip wsel"><span class="sr">Job</span><select id="job-${esc(id)}" aria-label="Job for ${esc(name)}">${jobOpts}</select></label><button class="chip" data-act="day-job" data-kind="${kind}" data-id="${esc(id)}">Assign</button>`;
+    return `<article class="card"><p class="kicker">${esc(title)}</p><h3>${esc(name)}</h3><p class="meta">${esc(meta)}${open?` Open: ${esc(JOBS[open.job].l)}${open.tname?` with ${esc(open.tname)}`:''}, ${open.left}h left this week.`:''}</p><div class="cmdopts">${pour}${pick}</div></article>`;
+  };
   const staff=(G.pg.assts||[]).map(a=>{
-    const gone=Inbox.tripOf(G,a.id);
-    const opts=a.role==='rec'?[['calls','Phones'],['nil','Sponsors'],['visit','Home visits']]:a.role==='off'?[['install','Install'],['lift','Lift'],['hall','Study hall']]:[['scout','Film'],['lift','Lift'],['hall','Study hall']];
-    return `<article class="card"><p class="kicker">${esc(Prog.ROLES[a.role]||a.role)} · 2 hours</p><h3>${esc(a.name)}</h3><p class="meta">${gone?'On the road. This block is gone.':s.staffSet[a.role]?`Her 2 hours: ${esc({calls:'Phones',nil:'Sponsors',visit:'Home visits',install:'Install',scout:'Film',lift:'Lift',hall:'Study hall'}[s.staff[a.role]]||s.staff[a.role])}.`:'One block. It does not spend your hours.'}</p><div class="cmdopts">${gone||s.staffSet[a.role]?'':opts.map(([k,l])=>`<button class="chip" data-act="cmd-staff" data-role="${a.role}" data-key="${k}">${l}</button>`).join('')}</div></article>`;
+    const gone=Inbox.tripOf(G,a.id),used=asstUsed(s,a);
+    const did=s.staffDid&&s.staffDid[a.id]&&JOBS[s.staffDid[a.id]]?JOBS[s.staffDid[a.id]].l:'';
+    const meta=gone?'On the road. This block is gone.':used?`Her 2 hours are in${did?`: ${did}`:''}.`:'2 hours today. It does not spend yours. A 5-hour job keeps the rest of the week.';
+    return jobCard(a.id,'asst',`${roleLab(a.role)} · 2 hours today`,a.name,meta,gone||used);
   }).join('');
-  const yours=`<h3 class="subh">Your hours <small>${hrs?hrs+' of '+dayH+' still open':'spent'} · recruiting takes all of them</small></h3>
+  const supList=supportRoster();
+  const support=supList.length?supList.map(st=>{
+    const leftH=supportLeft(st.id);
+    const meta=leftH?`${leftH} of 5 hours left this week.`:'Her 5 hours are spent this week.';
+    return jobCard(st.id,'sup',`${Wellness.STAFF_ROLES[st.role]?.short||st.role} · 5 hours a week`,st.name,meta,leftH<1);
+  }).join(''):'<p class="meta">No support staff on payroll yet. Hire a trainer, video, or operations and they get 5 hours a week here. Other programs already carry 4 to 8.</p>';
+  const keys=keyPeople(G);
+  const planOf=p=>p.rel<45?'Call them. You are still a name.':p.rel<60?'Visit, or sit one of their games.':p.rel<75?'Ask who they would watch.':'They will call you. Do not go quiet.';
+  const pairWho=[`<option value="hc:hc">${esc(G.manager||'You')} · head coach${left<1?' · hours spent':''}</option>`]
+    .concat((G.pg.assts||[]).map(a=>`<option value="asst:${esc(a.id)}">${esc(a.name)}${asstUsed(s,a)?' · done today':''}</option>`))
+    .concat(supList.map(st=>`<option value="sup:${esc(st.id)}">${esc(st.name)} · ${supportLeft(st.id)}h left</option>`)).join('');
+  const pairWith=`<option value="">Nobody specific</option><optgroup label="Your players">${(G.roster||[]).slice().sort((a,b)=>(b.ovr||0)-(a.ovr||0)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.injured?' (hurt)':''}</option>`).join('')}</optgroup><optgroup label="Board">${boardRecruits().slice(0,40).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · board</option>`).join('')}</optgroup><optgroup label="Key people">${keys.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.org)}</option>`).join('')}</optgroup>`;
+  const openList=weekBag().open.filter(j=>j.left>0);
+  const yours=`<h3 class="subh">Your hours <small>${hrs?hrs+' of '+dayH+' still open':'spent'} · practice does not take them · recruiting takes the day</small></h3>
     <div class="cmdwho"><label class="chip wsel"><span class="sr">Player</span><select id="workwho" aria-label="Who the one-on-one is with">${(G.roster||[]).slice().sort((a,b)=>b.ovr-a.ovr).map(p=>`<option value="${esc(p.id)}" ${who&&who.id===p.id?'selected':''}>${esc(p.name)}${p.injured?' (hurt)':''}</option>`).join('')}</select></label>${who?`<span class="meta">With ${esc(who.name)}</span>`:''}</div>
-    ${[['d','With a player'],['t','With the team'],['p','Sponsors and the program'],['r','Recruiting']].map(([g,l])=>{const list=grp(g);return list.length?`<h3 class="subh">${l}</h3><div class="acts">${list.map(btn).join('')}</div>`:'';}).join('')}`;
+    ${[['d','With a player'],['t','With the team'],['p','Sponsors and the program'],['r','Recruiting']].map(([g,l])=>{const list=grp(g);return list.length?`<h3 class="subh">${l}</h3><div class="acts">${list.map(btn).join('')}</div>`:'';}).join('')}
+    <h3 class="subh">Schedule a pairing</h3>
+    <p class="meta">You, an assistant, or a support staffer, with a player, a recruit, or a circuit coach. Assistants spend their 2 hours. You spend 2 of yours. Support staff spend 2 of their 5 this week. A 5-hour job keeps the leftover on this list.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <label class="chip wsel"><span class="sr">Who</span><select id="pair-who" aria-label="Who does the job">${pairWho}</select></label>
+      <label class="chip wsel"><span class="sr">With</span><select id="pair-with" aria-label="Who it is with">${pairWith}</select></label>
+      <label class="chip wsel"><span class="sr">Job</span><select id="pair-job" aria-label="Job">${jobOpts}</select></label>
+      <button class="primary" data-act="day-pair">Schedule it</button>
+    </div>
+    ${openList.length?`<div class="srows" style="margin-top:8px">${openList.map(j=>`<div class="srow"><span><b>${esc(j.name||'Staff')}</b><small>${esc(JOBS[j.job]?JOBS[j.job].l:j.job)}${j.tname?` · ${esc(j.tname)}`:''}</small></span><span class="sright"><b>${j.left}h</b><small>left this week</small></span></div>`).join('')}</div>`:''}
+    <details class="card" style="margin-top:12px"><summary>Key people · the plan</summary>
+      <p class="meta">AAU coaches, high school coaches, and scouts. They write even when you are not recruiting their players. The number is the relationship. The line is the next move.</p>
+      <div class="srows">${keys.map(p=>`<div class="srow"><span><b>${esc(p.name)}</b><small>${esc(p.role)} · ${esc(p.org)}</small></span><span class="sright"><b>${Math.round(p.rel)}</b><small>${esc(planOf(p))}</small></span></div>`).join('')}</div>
+    </details>`;
   const players=`<div class="row"><button class="primary" data-act="day-preset" data-key="pre">Preseason for everyone</button><button data-act="day-preset" data-key="rest">Rest day</button><button data-act="day-preset" data-key="game">Game day</button><button data-act="day-run" ${s.planRan?'disabled':''}>${s.planRan?'Roster already ran':'Run the roster'}</button></div>
     <p class="meta">Preseason is a lift or an individual, freshmen in study hall. Game day is individual work for the top seven and rest for the rest. Hurt players rest. With you and sit down spend your hours when the roster runs.</p>
     <div class="row"><input id="day-find" placeholder="Search a player" value="${esc(dayFind)}" aria-label="Search the roster"><select data-act-change="day-grp" aria-label="Filter">${['All','Guards','Posts','Freshmen'].map(k=>`<option ${dayGrp===k?'selected':''}>${k}</option>`).join('')}</select></div>
     <div class="srows">${roster.map(p=>{const cur=s.did[p.id]||s.plan[p.id]||'';return `<div class="srow"><span><b>${esc(p.name)}</b><small>${esc(p.pos)} · ${esc(p.cls)}${p.injured?' · hurt':''}${s.did[p.id]?' · done':''}</small></span><span class="sright"><select data-act-change="day-plan" data-id="${esc(p.id)}" aria-label="Day for ${esc(p.name)}" ${s.planRan||s.did[p.id]?'disabled':''}><option value="">Not set</option>${PDAY.map(([k,l])=>`<option value="${k}" ${cur===k?'selected':''}>${l}</option>`).join('')}</select></span></div>`;}).join('')||'<p class="meta">Nobody matches.</p>'}</div>`;
   const steps=[['staff','1. Staff'],['players','2. Players'],['chem','3. Chemistry']];
-  return `<section class="rboard"><div class="rhead"><div><h2>Daily command</h2><p>${esc(mo.full)}. ${hrs?hrs+' of your hours still open':'Your hours are spent'}. Each assistant has her own 2 hours. The whole roster can have a block. 1–3 stays practice.</p></div><div class="row"><button class="chip" data-act="long-day">${cap===3?'Back to 8 hours':'Work a 10-hour day'}</button>${practice?`<button class="primary" data-act="day-end">End ${esc(mo.full)}</button>`:''}</div></div>
+  return `<section class="rboard"><div class="rhead"><div><h2>Daily command</h2><p>${esc(mo.full)}. ${hrs?hrs+' of your hours still open':'Your hours are spent'}. Practice is the team's 1–3. It does not come out of your hours. Each assistant has 2 hours. Support staff have 5 a week.</p></div><div class="row"><button class="chip" data-act="long-day">${cap===5?'Back to 8 hours':'Work a 10-hour day'}</button>${practice?`<button class="primary" data-act="day-end">End ${esc(mo.full)}</button>`:''}</div></div>
     <div class="seg" role="tablist">${steps.map(([k,l])=>`<button role="tab" class="${dayDesk===k?'active':''}" data-act="day-desk" data-key="${k}">${l}</button>`).join('')}</div>
-    ${dayDesk==='staff'?`<div class="row" style="margin:10px 0"><button class="primary" data-act="day-staff">Give the staff their 2 hours</button><span class="meta">Recruiter on the phones, offense installing, defense in film. You can still pick before that.</span></div><div class="cards" style="grid-template-columns:1fr">${staff||'<p class="meta">No assistants yet. Hire them and this row fills in.</p>'}</div>${yours}`:''}
+    ${dayDesk==='staff'?`<div class="row" style="margin:10px 0"><button class="primary" data-act="day-staff">Give the staff their 2 hours</button><span class="meta">Open jobs get today's hours first. Otherwise phones, install, film, or shots.</span></div><div class="cards" style="grid-template-columns:1fr">${staff||'<p class="meta">No assistants yet.</p>'}</div><h3 class="subh">Support staff <small>5 hours a week</small></h3><div class="cards" style="grid-template-columns:1fr">${support}</div>${yours}`:''}
     ${dayDesk==='players'?players:''}
     ${dayDesk==='chem'?`<article class="card" style="margin-top:12px"><p class="kicker">Team</p><h2>${Math.round(G.chemistry||0)}</h2>${chemBlock()}</article>`:''}
     ${practice&&dayDesk==='staff'?`<details class="card" style="margin-top:12px"><summary>Practice detail, if you want to set the five segments</summary>${commandPractice(s)}</details>`:''}
@@ -20364,7 +20626,7 @@ function carouselHTML(){
 function rivalBench(opp){
   const h=Front.coachOf(G,opp);if(!h)return '';
   const im=Front.impact(G,opp),e=im.game,w=h.r>=94?'One of the best in the game':h.r>=86?'An elite bench':h.r>=79?'A strong bench':h.r>=70?'A solid bench':'A bench you can out-coach';
-  return `<div class="bench">${face(h.n,opp,h.a,'',h.real)}<p><b>${esc(h.n)}</b> ${h.t?'<span class="badge gold">Worked for you</span>':''}<small>${h.y<=1?'First year there':`Year ${h.y} there`} · ${w}</small></p><span class="rate ${tier(h.r)}" title="Coach rating">${h.r}</span><em class="${e>0?'neg':e<0?'pos':''}">${e?`${sgn(e)} to them`:'Even'}</em></div>`;
+  return `<div class="bench">${face(h.n,opp,h.a,'',h.real)}<p><b>${esc(h.n)}</b> ${h.t?'<span class="badge gold">Worked for you</span>':''}<small>${h.y<=1?'First year there':`Year ${h.y} there`} · ${w}</small></p><span class="rate ${tier(h.r)}" title="Coach rating">${h.r}</span><em class="${e>0?'neg':e<0?'pos':''}">${e?`${sgn(e)} to them`:'Even'}</em></div>${(e2=>{try{const s=Auto.ent(G,opp);if(!s||!s.support)return '';return `<p class="meta">${s.support.length} support staff: ${esc(s.support.map(x=>x.role).slice(0,4).join(', '))}${s.support.length>4?'…':''}.</p>`;}catch(err){return '';}})()}`;
 }
 /* ---- offseason, one week at a time ---- */
 function offseasonCard(){
@@ -20464,7 +20726,7 @@ function staffHTML(){
   const skill=(l,v)=>`<div class="sk"><span>${esc(l)}</span><i><b class="${v>=78?'hi':v<60?'lo':''}" style="width:${v}%"></b></i><em>${v}</em></div>`;
   return `${typeof Yard!=='undefined'?Yard.staffBlock(G):''}${benchHTML()}<section>${sec('Meetings','three a week, each once')}${G.career==='asst'?`<p class="meta">${esc(G.asst.hc)} runs the meetings you do not have a job in.</p>`:''}${meetCards()}
     ${sec('To do',tk.length?`${tk.length} open`:'nothing waiting')}<article class="card reveal">${tasksHTML(tk,'Your list is clear. Meetings, assistants and your own promises to recruits put things here.')}${old.length?`<details class="why"><summary>Finished and missed</summary>${tasksHTML(old,'')}</details>`:''}</article>
-    ${sec('Your assistants','what they are good at, and how they are doing')}<div class="cards three">${rep.map(r=>`<article class="card reveal ascard"><header><div><p class="kicker">${esc(Prog.ROLES[r.a.role])}</p><h3>${esc(r.a.name)}</h3><p class="meta">${esc(r.a.region||'No region')} · ${esc(Inbox.relWord(r.rel).toLowerCase())}</p></div><span class="grade" title="This season, from what actually happened">${r.grade}</span></header>
+    ${sec('Your assistants','what they are good at, and how they are doing')}<div class="cards three">${rep.map(r=>`<article class="card reveal ascard"><header><div><p class="kicker">${esc(roleLab(r.a.role))}</p><h3>${esc(r.a.name)}</h3><p class="meta">${esc(r.a.region||'No region')} · ${esc(Inbox.relWord(r.rel).toLowerCase())}</p></div><span class="grade" title="This season, from what actually happened">${r.grade}</span></header>
       <div class="sks">${Rec.SK.map(([k,l])=>skill(l,r.s[k])).join('')}</div>
       <p class="meta">${r.f.con?`${r.f.con} calls this season, ${r.f.good} of them good. `:'No recruiting calls yet this season. '}${r.f.com||r.f.lost?`${r.f.com} signed, ${r.f.lost} lost. `:''}${r.f.right||r.f.wrong?`Her advice: right ${r.f.right}, wrong ${r.f.wrong}.`:''}</p>
       <p class="kicker">Recruiting ${r.mine.length} of ${r.cap}</p>${r.mine.length?`<div class="chips">${r.mine.map(p=>`<button class="chip" data-act="file-open" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`:'<p class="meta">Nobody yet.</p>'}</article>`).join('')}</div>
@@ -20599,6 +20861,7 @@ function teamHTML(){
     body=`<h3>NET</h3><ul class="tlist">${row?li('NET',d?`${d>0?'Up':'Down'} ${Math.abs(d)} from last week`:'',String(row.net))+li('Rating','',String(Math.round(row.rating)))+li('Strength of schedule','',row.sos.toFixed(1))+li('Q1 wins','',String(row.q1))+li('Quadrants',`${q.q1} Q1 · ${q.q2} Q2`,f.l10+' L10'):li('NET','No results yet','—')}</ul>
       <h3>Last five</h3>${last.length?`<ul class="tlist">${last.map(g=>li(`${g.won?'W':'L'} ${esc(g.opp)}`,'',g.score||'')).join('')}</ul>`:'<p class="meta">No games yet.</p>'}
       ${school===G.school?'':`<h3>Against you</h3><p class="meta">${esc(h2h)}</p>`}`;
+    if(school!==G.school){try{const sup=Auto.ent(G,school);if(sup&&sup.support&&sup.support.length)body+=`<h3>Support staff</h3><ul class="tlist">${sup.support.map(s=>li(esc(s.name),esc(s.role),String(s.rating))).join('')}</ul><p class="hint">${sup.support.length} people. A program at this level carries that bench. Yours are whoever you have hired.</p>`;}catch(err){}}
   }else if(teamTab==='offers'){
     const x=teamRecruits(school);
     const rec=p=>{const inner=`<span><b>${esc(p.name)}</b><small>${esc(p.pos)} · ${Number.isFinite(+p.cls)?'class of '+esc(p.cls):'transfer'} · ${p.stars||0}★</small></span><em>${p.ovr}</em>`;return `<li>${p.rp?`<button data-act="team-recruit" data-id="${esc(p.id)}">${inner}</button>`:`<div>${inner}</div>`}</li>`;};
@@ -20720,6 +20983,14 @@ const DESK_ACTS={
   'day-preset':el=>rosterPreset(el.dataset.key),
   'day-run':()=>runRoster(),
   'day-staff':()=>staffAuto(),
+  'day-job':el=>{const sel=document.getElementById('job-'+el.dataset.id);return assignJob(el.dataset.id,el.dataset.kind,sel&&sel.value||'calls','',false);},
+  'day-pour':el=>{const j=openJob(el.dataset.id);if(!j)throw Error('Nothing is waiting on them.');return assignJob(el.dataset.id,el.dataset.kind||j.kind,j.job,j.target,false);},
+  'day-pair':()=>{
+    const who=document.getElementById('pair-who'),withEl=document.getElementById('pair-with'),job=document.getElementById('pair-job');
+    if(!who||!job||!job.value)throw Error('Pick who, and pick a job.');
+    const v=String(who.value||'hc:hc'),i=v.indexOf(':');
+    return assignJob(v.slice(i+1)||'hc',v.slice(0,i)||'hc',job.value,withEl?withEl.value:'',true);
+  },
   'day-circle':el=>{dayCircle=el.dataset.id;dayDesk='chem';},
   'cmd-player':el=>cmdPlayer(el.dataset.id,el.dataset.key),
   'cmd-staff':el=>cmdStaff(el.dataset.role,el.dataset.key),
@@ -21025,7 +21296,7 @@ const PRD=[
   ['Rivalries: two conference rivals plus one out-of-conference rival per school','built'],['Start-year picker: any recruiting class from 2015 to 2026, or today','built'],['Big 12 with real 2026-27 rosters','built'],['The American and the SoCon with made-up rosters','built'],
   ['Historic recruiting classes 2015 to 2025 load year by year','built'],['Full top 100 for the classes of 2015, 2016, 2017 and 2018','built'],['Real head coaches at every program, with coaching impact','built'],['NIL locked before 2022, unlocked from 2022','built'],
   ['Career mode: assistant to head coach, separate legacies','built'],['4PN signup link-out (no email stored)','built'],['Developer QA tab','built'],
-  ['2014-15 rosters for 64 programs and the 2014-15 conferences','built'],['2014-15 rosters for the other 62 programs (generated for now)','pending'],['The day runs through your inbox: staff, players, recruits, other programs, media, AD, sponsors and boosters','built'],['Two blocks of your own time a day, or one recruiting push','built'],['Sponsor deals and fundraising campaigns','built'],['Branching conversations with recruits, and emails that write back','built'],['Schedule requests: other programs say yes, no or counter','built'],['Assistants scout recruits and events, and file reports','built'],['Seven-player shortlist, six players off the bench','built'],['Press conferences, AD check-ins, five kinds of player talk','built'],['Monday plan: starter, doghouse, calls, take-away','built'],['One plain sentence per possession; installable sets; scouting note','built'],['Athletic director goals, ultimatums and season reviews','built'],['League-wide coaching carousel, coaching tree, staff moves','built'],['Offseason by weeks, firing, leaving, assistant jobs, résumé','built'],['Historic rosters for start years other than 2014','pending'],
+  ['2014-15 rosters for 64 programs and the 2014-15 conferences','built'],['2014-15 rosters for the other 62 programs (generated for now)','pending'],['The day runs through your inbox: staff, players, recruits, other programs, media, AD, sponsors and boosters','built'],['A full day of your own time, or one recruiting push','built'],['Sponsor deals and fundraising campaigns','built'],['Branching conversations with recruits, and emails that write back','built'],['Schedule requests: other programs say yes, no or counter','built'],['Assistants scout recruits and events, and file reports','built'],['Seven-player shortlist, six players off the bench','built'],['Press conferences, AD check-ins, five kinds of player talk','built'],['Monday plan: starter, doghouse, calls, take-away','built'],['One plain sentence per possession; installable sets; scouting note','built'],['Athletic director goals, ultimatums and season reviews','built'],['League-wide coaching carousel, coaching tree, staff moves','built'],['Offseason by weeks, firing, leaving, assistant jobs, résumé','built'],['Historic rosters for start years other than 2014','pending'],
   ['2018 class from a PN/4PN file (current file is ESPN)','pending'],
   ['Twelve hidden preferences, families and coaches with their own opinions, talks you lead','built'],['Assistants with seven skills, assignments, advice and a record','built'],['Three meetings a week that change the game, practice and recruiting','built'],['One event record, sealed seasons, spare save','built'],['Every other program runs itself: needs, budget, plan, transfers, standing','built'],
   ['Live AI dialogue (needs a server and a paid key)','pending'],
