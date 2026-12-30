@@ -21803,30 +21803,53 @@ function onKey(e){
 
 /* ---------------- boot ---------------- */
 (function boot(){
+  function wire(){
+    document.addEventListener('click',onClick);
+    document.addEventListener('change',onChange);
+    document.addEventListener('input',onInput);
+    document.addEventListener('keydown',onKey);
+    addEventListener('scroll',onScroll,{passive:true});
+    addEventListener('resize',onScroll,{passive:true});
+  }
+  function paint(){
+    try{render();}
+    catch(e){
+      G=null;CID=null;
+      try{
+        const raw=localStorage.getItem('program-builder-careers-v1');
+        if(raw){const idx=JSON.parse(raw);if(idx&&typeof idx==='object'){idx.active=null;localStorage.setItem('program-builder-careers-v1',JSON.stringify(idx));}}
+      }catch(_){}
+      try{render();toast('That career could not open, so you are back at the start screen.',true);}
+      catch(e2){
+        const app=document.getElementById('app');
+        if(app)app.innerHTML='<div style="padding:48px 20px;max-width:520px;margin:0 auto"><p class="kicker">Program Builder</p><h1>The gym did not open</h1><p>'+String((e2&&e2.message)||e2||(e&&e.message)||e)+'</p></div>';
+      }
+    }
+  }
+  wire();
   try{
     Careers.migrate(localStorage);
     const id=Careers.activeId(localStorage);
     if(id){const game=Careers.load(localStorage,id);if(game){G=game;CID=id;document.documentElement.classList.add('intro-done');}}
   }catch(e){G=null;CID=null;}
-  document.addEventListener('click',onClick);
-  document.addEventListener('change',onChange);
-  document.addEventListener('input',onInput);
-  document.addEventListener('keydown',onKey);
-  addEventListener('scroll',onScroll,{passive:true});
-  addEventListener('resize',onScroll,{passive:true});
-  try{render();}
-  catch(e){
-    G=null;CID=null;
-    try{
-      const raw=localStorage.getItem('program-builder-careers-v1');
-      if(raw){const idx=JSON.parse(raw);if(idx&&typeof idx==='object'){idx.active=null;localStorage.setItem('program-builder-careers-v1',JSON.stringify(idx));}}
-    }catch(_){}
-    try{render();toast('That career could not open, so you are back at the start screen.',true);}
-    catch(e2){
-      const app=document.getElementById('app');
-      if(app)app.innerHTML='<div style="padding:48px 20px;max-width:520px;margin:0 auto"><p class="kicker">Program Builder</p><h1>The gym did not open</h1><p>'+String((e2&&e2.message)||e2||(e&&e.message)||e)+'</p></div>';
-    }
-  }
+  if(G){paint();return;}
+  fetch('georgia-tech-s2.json').then(r=>{
+    if(!r.ok)throw Error('The Georgia Tech save could not be loaded.');
+    return r.text();
+  }).then(text=>{
+    G=Core.loadSave(text);
+    if(typeof Coach!=='undefined')Coach.ensure(G);
+    if(typeof Prog!=='undefined')Prog.ensure(G);
+    if(typeof House!=='undefined')House.ensure(G);
+    if(typeof Wellness!=='undefined')Wellness.ensure(G);
+    CID=Careers.create(localStorage,G);
+    try{Careers.rename(localStorage,CID,{label:'Georgia Tech · Season 2',note:'Keil Moore. Season 1 was 26–1 and a national championship. Roster and recruiting are from that save.'});}catch(e){}
+    tab='hub';
+    document.documentElement.classList.add('intro-done');
+    save();
+    paint();
+    toast('Georgia Tech, Season '+G.season+', Week '+G.week+'. '+G.roster.length+' players.');
+  }).catch(()=>paint());
 })();
 })();
 
