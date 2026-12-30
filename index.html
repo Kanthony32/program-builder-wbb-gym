@@ -21322,7 +21322,7 @@ function onClick(e){
   if(act==='gt-s2'){
     const prev=CID;
     toast('Opening your Georgia Tech save…');
-    fetch('georgia-tech-s2.json').then(r=>{
+    fetch('https://cdn.jsdelivr.net/gh/Kanthony32/program-builder-wbb-gym@8b36ba7/georgia-tech-s2.json').then(r=>{
       if(!r.ok)throw Error('The Georgia Tech save could not be loaded.');
       return r.text();
     }).then(text=>{
@@ -21833,7 +21833,7 @@ function onKey(e){
     if(id){const game=Careers.load(localStorage,id);if(game){G=game;CID=id;document.documentElement.classList.add('intro-done');}}
   }catch(e){G=null;CID=null;}
   if(G){paint();return;}
-  fetch('georgia-tech-s2.json').then(r=>{
+  fetch('https://cdn.jsdelivr.net/gh/Kanthony32/program-builder-wbb-gym@8b36ba7/georgia-tech-s2.json').then(r=>{
     if(!r.ok)throw Error('The Georgia Tech save could not be loaded.');
     return r.text();
   }).then(text=>{
