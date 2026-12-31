@@ -1,0 +1,61 @@
+<!-- MASTER PATCH - V8 QUICK PASS + MINUTES FIX + SAVE EXPORT -->
+<script>
+// Master: advisor load 2.5 per player, threshold 85, GPA delta 0.038 / 0.0022
+// Load W7/W15 88, W6/W14 72, else 50, FR +5
+// Tutor Tier 0 x1.00 $0, Tier 1 x1.20 $1,500/mo, Tier 2 x1.35 $3,000/mo, private +0.15
+// INELIGIBLE -0.08, Dean's List +0.01, Game 40 min, Max expectation 35 mpg
+function clampExpectedMinutes(m) {
+  let v = m;
+  if (v > 40) v = v * 40 / 48;
+  return Math.min(35, Math.max(0, v));
+}
+function masterNormalizeOnLoad() {
+  if (window.roster) window.roster.forEach(p => {
+    if (p.expectedMinutes != null) p.expectedMinutes = clampExpectedMinutes(p.expectedMinutes);
+    if (p.expectedMpg != null) p.expectedMpg = clampExpectedMinutes(p.expectedMpg);
+    if (p.promise && p.promise.metric === 'MPG') p.promise.threshold = clampExpectedMinutes(p.promise.threshold);
+  });
+  if (window.promises) window.promises.forEach(pr => {
+    if (pr.metric === 'MPG') pr.threshold = clampExpectedMinutes(pr.threshold);
+  });
+  if (window.profiles) window.profiles.forEach(p => {
+    if (p.expectedMinutes != null) p.expectedMinutes = clampExpectedMinutes(p.expectedMinutes);
+  });
+}
+function masterUpdateHudAcad(office, atRiskCount) {
+  const el = document.getElementById('hud-acad');
+  if (el && office) el.textContent = 'GPA ' + office.teamAvgGpa.toFixed(2) + ' | ' + atRiskCount + ' at risk | Advisor ' + Math.round(office.advisorLoad) + '%';
+}
+function masterAdvanceSummary(promisesDue, atRiskCount, activeGrants) {
+  const el = document.getElementById('advance-summary');
+  if (el) el.textContent = 'Promises due: ' + promisesDue + ' | Players at risk: ' + atRiskCount + ' | Active media grants: ' + activeGrants;
+}
+function exportSave() {
+  const out = {};
+  Object.keys(localStorage).forEach(k => { out[k] = localStorage.getItem(k); });
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'program-builder-save-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+function importSave(input) {
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = () => {
+    const obj = JSON.parse(reader.result);
+    Object.keys(obj).forEach(k => localStorage.setItem(k, obj[k]));
+    location.reload();
+  };
+  reader.readAsText(file);
+}
+// Run once on load so old 48s and 40s in an existing save become 35 max
+masterNormalizeOnLoad();
+</script>
+<div id="master-save-bar" style="margin-top:12px">
+  <button onclick="exportSave()">Export Save</button>
+  <button onclick="document.getElementById('master-import-file').click()">Import Save</button>
+  <input type="file" id="master-import-file" style="display:none" onchange="importSave(this)">
+  <span id="advance-summary" class="small"></span>
+</div>
+<!-- END MASTER PATCH -->
