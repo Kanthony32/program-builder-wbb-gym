@@ -22196,5 +22196,4572 @@ function onKey(e){
 
 </script>
 
+<script>
+/**
+ * Complete Morale / Chemistry Event Library — MOR_051 to MOR_100
+ * Wired for the existing Event Engine / Inbox / storyline system.
+ */
+(function () {
+  window.MORALE_EVENTS = window.MORALE_EVENTS || [];
+  const NEW = [
+  {
+    "id": "MOR_051",
+    "category": "morale_chemistry",
+    "subcategory": "playing_time",
+    "title": "Bench Veteran Requests Meeting",
+    "severity": "medium",
+    "cooldown_days": 30,
+    "triggers": {
+      "min_games_played": 8,
+      "role": "starter",
+      "avg_min_below_expected": 6,
+      "min_age_class": "JR"
+    },
+    "prompt": "{player_a} knocks on your office door after film session, clearly frustrated about seeing minutes slip to the bench unit.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Promise a starting spot next game",
+        "effects": {
+          "player_a_morale": 15,
+          "promise_flag": "start_next_3",
+          "locker_room_harmony": -3
+        }
+      },
+      {
+        "id": "B",
+        "label": "Challenge them to earn it in practice",
+        "effects": {
+          "player_a_morale": -5,
+          "player_a_work_ethic_check": true,
+          "team_respect": 4
+        }
+      },
+      {
+        "id": "C",
+        "label": "Explain the tactical matchup fit calmly",
+        "effects": {
+          "player_a_morale": 2,
+          "player_a_basketball_iq_trust": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_052",
+    "category": "morale_chemistry",
+    "subcategory": "hierarchy",
+    "title": "Freshman Star Chafing at Senior Lead",
+    "severity": "high",
+    "cooldown_days": 45,
+    "triggers": {
+      "player_a_class": "FR",
+      "player_a_usage_pct_min": 24,
+      "player_b_class": "SR",
+      "min_tension": 40
+    },
+    "prompt": "During a tense scrimmage, {player_a} waived off {player_b}'s play-call and waved the offense into an iso. Words were exchanged before assistants stepped in.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Back the senior captain publicly",
+        "effects": {
+          "player_b_morale": 12,
+          "player_a_morale": -10,
+          "locker_room_hierarchy": 8
+        }
+      },
+      {
+        "id": "B",
+        "label": "Empower the freshman to read the floor",
+        "effects": {
+          "player_a_morale": 14,
+          "player_b_morale": -14,
+          "team_chemistry": -6
+        }
+      },
+      {
+        "id": "C",
+        "label": "Sit both down for a joint film reset",
+        "effects": {
+          "player_a_b_bond": 10,
+          "team_chemistry": 5,
+          "coach_authority": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_053",
+    "category": "morale_chemistry",
+    "subcategory": "bonding",
+    "title": "Road Trip Team Dinner Request",
+    "severity": "low",
+    "cooldown_days": 28,
+    "triggers": {
+      "upcoming_away_game": true,
+      "team_morale_below": 70
+    },
+    "prompt": "The captains suggest carving out the night before the road game for a players-only dinner downtown to clear the air after a sluggish stretch.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Approve it and cover the tab from team ops",
+        "effects": {
+          "team_chemistry": 10,
+          "team_morale": 8,
+          "budget_ops": -1500
+        }
+      },
+      {
+        "id": "B",
+        "label": "Approve it, but enforce an early curfew",
+        "effects": {
+          "team_chemistry": 5,
+          "team_discipline": 4
+        }
+      },
+      {
+        "id": "C",
+        "label": "Decline and run extra walk-through film",
+        "effects": {
+          "team_morale": -6,
+          "tactical_familiarity": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_054",
+    "category": "morale_chemistry",
+    "subcategory": "nil_tension",
+    "title": "NIL Deal Sparks Subtle Resentment",
+    "severity": "medium",
+    "cooldown_days": 60,
+    "triggers": {
+      "player_a_nil_rank": 1,
+      "locker_room_harmony_below": 65
+    },
+    "prompt": "After {player_a}'s new local commercial aired during pregame, a couple of rotation wings joked\u2014a little too loudly\u2014about 'getting paid to miss defensive rotations.'",
+    "options": [
+      {
+        "id": "A",
+        "label": "Address the whole group on team equity",
+        "effects": {
+          "team_chemistry": 6,
+          "player_a_morale": 4
+        }
+      },
+      {
+        "id": "B",
+        "label": "Pull {player_a} aside to lead by effort",
+        "effects": {
+          "player_a_defensive_focus": 8,
+          "player_a_morale": -2
+        }
+      },
+      {
+        "id": "C",
+        "label": "Let the players sort it out naturally",
+        "effects": {
+          "team_chemistry": -4,
+          "variance_high": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_055",
+    "category": "morale_chemistry",
+    "subcategory": "slump",
+    "title": "Shooter in a Crisis of Confidence",
+    "severity": "medium",
+    "cooldown_days": 21,
+    "triggers": {
+      "player_a_3pt_last_5_below": 0.22,
+      "player_a_min_3pa": 15
+    },
+    "prompt": "{player_a} has stayed an hour late after every practice for a week, visibly pressing after missing 14 of the last 17 threes.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Draw up an early pin-down for an easy look",
+        "effects": {
+          "player_a_confidence": 12,
+          "player_a_morale": 8,
+          "gameplan_predictability": 2
+        }
+      },
+      {
+        "id": "B",
+        "label": "Tell them to hunt rim attacks instead",
+        "effects": {
+          "player_a_confidence": 4,
+          "player_a_fg_efficiency": 3
+        }
+      },
+      {
+        "id": "C",
+        "label": "Give them a mental reset day off shooting",
+        "effects": {
+          "player_a_fatigue": -15,
+          "player_a_confidence": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_056",
+    "category": "morale_chemistry",
+    "subcategory": "conflict",
+    "title": "Post-Game Press Conference Slip",
+    "severity": "high",
+    "cooldown_days": 50,
+    "triggers": {
+      "last_game_result": "loss",
+      "loss_margin_min": 10
+    },
+    "prompt": "In the postgame scrum, {player_a} hinted that 'some guys aren't following the scouting report on weak-side tags.' It's already making the rounds on social media.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Fine/suspend for one half and issue reset",
+        "effects": {
+          "team_discipline": 12,
+          "player_a_morale": -18,
+          "team_respect": 5
+        }
+      },
+      {
+        "id": "B",
+        "label": "Handle internally without public punishment",
+        "effects": {
+          "player_a_morale": 2,
+          "team_chemistry": -5,
+          "locker_room_tension": 6
+        }
+      },
+      {
+        "id": "C",
+        "label": "Make them apologize directly to the room",
+        "effects": {
+          "team_chemistry": 8,
+          "player_a_morale": -6
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_057",
+    "category": "morale_chemistry",
+    "subcategory": "leadership",
+    "title": "Quiet Star Steps Up as Vocal Leader",
+    "severity": "low",
+    "cooldown_days": 45,
+    "triggers": {
+      "player_a_ovr_rank": 1,
+      "player_a_leadership_below": 65,
+      "win_streak_min": 3
+    },
+    "prompt": "Normally soft-spoken, {player_a} stayed in the middle of the huddle after practice to run through weak-side coverages with two freshmen.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Praise it in front of the entire staff",
+        "effects": {
+          "player_a_leadership": 8,
+          "team_chemistry": 6
+        }
+      },
+      {
+        "id": "B",
+        "label": "Officially name them a game-day co-captain",
+        "effects": {
+          "player_a_leadership": 12,
+          "player_a_morale": 10,
+          "current_captain_morale": -4
+        }
+      },
+      {
+        "id": "C",
+        "label": "Keep it low-key and let it build organically",
+        "effects": {
+          "player_a_leadership": 5,
+          "locker_room_harmony": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_058",
+    "category": "morale_chemistry",
+    "subcategory": "playing_time",
+    "title": "Walk-On Earned Respect in Scout Team",
+    "severity": "low",
+    "cooldown_days": 60,
+    "triggers": {
+      "has_walk_on": true,
+      "practice_intensity_min": 75
+    },
+    "prompt": "Your coaching staff notes that walk-on {player_a} has dominated the scout team all week, pushing the starting guards to their limit in full-court pickup.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Reward them with first-half rotation minutes",
+        "effects": {
+          "player_a_morale": 20,
+          "team_morale": 8,
+          "on_court_risk": 3
+        }
+      },
+      {
+        "id": "B",
+        "label": "Publicly award the 'Practice Jersey' belt",
+        "effects": {
+          "team_effort": 6,
+          "player_a_morale": 10
+        }
+      },
+      {
+        "id": "C",
+        "label": "Keep them strictly on scout team prep",
+        "effects": {
+          "player_a_morale": -4,
+          "opponent_scout_prep": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_059",
+    "category": "morale_chemistry",
+    "subcategory": "transfer_rumor",
+    "title": "Parent Calls About Role Uncertainty",
+    "severity": "medium",
+    "cooldown_days": 45,
+    "triggers": {
+      "player_a_class": [
+        "FR",
+        "SO"
+      ],
+      "avg_min_below": 12
+    },
+    "prompt": "{player_a}'s parent reached out to your director of ops asking why their kid isn't closing halves given what was discussed during recruiting.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Schedule a transparent development call",
+        "effects": {
+          "player_a_morale": 6,
+          "transfer_risk": -10,
+          "staff_time": -1
+        }
+      },
+      {
+        "id": "B",
+        "label": "Reiterate that playing time goes to practice",
+        "effects": {
+          "player_a_morale": -6,
+          "transfer_risk": 8,
+          "program_standard": 5
+        }
+      },
+      {
+        "id": "C",
+        "label": "Ignore and speak only with the player",
+        "effects": {
+          "player_a_morale": -2,
+          "player_a_independence": 4,
+          "parent_satisfaction": -12
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_060",
+    "category": "morale_chemistry",
+    "subcategory": "fatigue_stress",
+    "title": "Finals Week Burnout Setting In",
+    "severity": "medium",
+    "cooldown_days": 90,
+    "triggers": {
+      "calendar_week": [
+        "finals_fall",
+        "finals_spring"
+      ]
+    },
+    "prompt": "Midway through finals week, the gym feels dead. Legs are heavy, passes are lazy, and two starters are visibly running on four hours of sleep.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Cancel live contact; walk-through only",
+        "effects": {
+          "team_fatigue": -18,
+          "team_morale": 10,
+          "academic_standing": 5
+        }
+      },
+      {
+        "id": "B",
+        "label": "Shorten practice to 45 high-energy minutes",
+        "effects": {
+          "team_fatigue": -8,
+          "team_focus": 5
+        }
+      },
+      {
+        "id": "C",
+        "label": "Push through to build mental toughness",
+        "effects": {
+          "team_fatigue": 10,
+          "team_morale": -10,
+          "injury_risk": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_061",
+    "category": "morale_chemistry",
+    "subcategory": "conflict",
+    "title": "Two Bigs Clashing Over Rebounds",
+    "severity": "medium",
+    "cooldown_days": 35,
+    "triggers": {
+      "pos_a": [
+        "PF",
+        "C"
+      ],
+      "pos_b": [
+        "PF",
+        "C"
+      ],
+      "same_unit": true
+    },
+    "prompt": "In practice, {player_a} and {player_b} knocked each other to the floor fighting for the exact same uncontested defensive rebound\u2014the second time this week.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Define strict box-out vs. glass-chaser roles",
+        "effects": {
+          "team_rebounding": 5,
+          "player_a_b_bond": 4
+        }
+      },
+      {
+        "id": "B",
+        "label": "Split their minutes to separate them",
+        "effects": {
+          "lineup_flexibility": -4,
+          "locker_room_tension": -5
+        }
+      },
+      {
+        "id": "C",
+        "label": "Embrace the edge\u2014reward whoever grabs it",
+        "effects": {
+          "practice_intensity": 8,
+          "injury_risk": 3,
+          "player_a_b_tension": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_062",
+    "category": "morale_chemistry",
+    "subcategory": "chemistry",
+    "title": "Backcourt Develops Natural Two-Man Game",
+    "severity": "low",
+    "cooldown_days": 40,
+    "triggers": {
+      "player_a_pos": "PG",
+      "player_b_pos": [
+        "SG",
+        "SF"
+      ],
+      "minutes_together_min": 180
+    },
+    "prompt": "The film guys flag that {player_a} and {player_b} have completed three straight weeks of blind back-cuts and early-clock DHOs without a single miscue.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Build an extra set specifically for them",
+        "effects": {
+          "pair_chemistry": 15,
+          "offensive_efficiency": 4
+        }
+      },
+      {
+        "id": "B",
+        "label": "Have them teach the timing to the 2nd unit",
+        "effects": {
+          "team_chemistry": 8,
+          "bench_iq": 5
+        }
+      },
+      {
+        "id": "C",
+        "label": "Keep them paired in all high-leverage units",
+        "effects": {
+          "clutch_offense": 6,
+          "bench_spacing": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_063",
+    "category": "morale_chemistry",
+    "subcategory": "morale",
+    "title": "Injury Return Sparks Locker Room Boost",
+    "severity": "low",
+    "cooldown_days": 30,
+    "triggers": {
+      "player_returning_from_injury": true,
+      "days_out_min": 14
+    },
+    "prompt": "{player_a} was cleared for non-contact warmups today, and the entire gym erupted when they drained their first wing jumper.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Ease them back with a 10-minute cap",
+        "effects": {
+          "team_morale": 8,
+          "player_a_morale": 10,
+          "reinjury_risk": -5
+        }
+      },
+      {
+        "id": "B",
+        "label": "Hold them out one extra week to be sure",
+        "effects": {
+          "player_a_morale": -5,
+          "reinjury_risk": -12
+        }
+      },
+      {
+        "id": "C",
+        "label": "Let them play full go if they feel ready",
+        "effects": {
+          "player_a_morale": 15,
+          "reinjury_risk": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_064",
+    "category": "morale_chemistry",
+    "subcategory": "discipline",
+    "title": "Missed Curfew Before Conference Opener",
+    "severity": "high",
+    "cooldown_days": 60,
+    "triggers": {
+      "is_conference_game": true,
+      "team_discipline_below": 75
+    },
+    "prompt": "Team security reports that {player_a} returned to the hotel 45 minutes past curfew the night before your conference opener.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Suspend {player_a} for the entire game",
+        "effects": {
+          "team_discipline": 15,
+          "player_a_morale": -20,
+          "game_win_prob": -8
+        }
+      },
+      {
+        "id": "B",
+        "label": "Bench them for the first half only",
+        "effects": {
+          "team_discipline": 8,
+          "player_a_morale": -10,
+          "game_win_prob": -3
+        }
+      },
+      {
+        "id": "C",
+        "label": "Handle with extra conditioning post-trip",
+        "effects": {
+          "team_discipline": -6,
+          "player_a_morale": 4,
+          "locker_room_cynicism": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_065",
+    "category": "morale_chemistry",
+    "subcategory": "bonding",
+    "title": "Alumni Legend Visits Practice",
+    "severity": "low",
+    "cooldown_days": 90,
+    "triggers": {
+      "is_home_week": true
+    },
+    "prompt": "A former program All-American stopped by the gym and offered to speak to the team about handling March pressure and staying loyal to the jersey.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Give them 20 minutes after practice",
+        "effects": {
+          "team_morale": 10,
+          "program_culture": 8
+        }
+      },
+      {
+        "id": "B",
+        "label": "Have them run a skill session with guards",
+        "effects": {
+          "guard_skill_boost": 4,
+          "team_morale": 6
+        }
+      },
+      {
+        "id": "C",
+        "label": "Keep practice closed; photo op only",
+        "effects": {
+          "tactical_prep": 4,
+          "team_morale": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_066",
+    "category": "morale_chemistry",
+    "subcategory": "playing_time",
+    "title": "Bench Spark Wants Green Light",
+    "severity": "medium",
+    "cooldown_days": 25,
+    "triggers": {
+      "role": "sixth_man",
+      "pts_per_36_min": 19
+    },
+    "prompt": "{player_a} is lighting up second units and asks you directly for more freedom to pull early-clock threes instead of resetting the offense.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Grant the green light on the bench unit",
+        "effects": {
+          "player_a_morale": 12,
+          "bench_scoring": 5,
+          "turnover_risk": 3
+        }
+      },
+      {
+        "id": "B",
+        "label": "Keep them tied to the offensive structure",
+        "effects": {
+          "player_a_morale": -6,
+          "tactical_consistency": 5
+        }
+      },
+      {
+        "id": "C",
+        "label": "Challenge them to earn it via defense",
+        "effects": {
+          "player_a_defense_effort": 8,
+          "player_a_morale": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_067",
+    "category": "morale_chemistry",
+    "subcategory": "slump",
+    "title": "Losing Streak Frays Locker Room",
+    "severity": "high",
+    "cooldown_days": 21,
+    "triggers": {
+      "loss_streak_min": 3
+    },
+    "prompt": "After three straight losses, nobody speaks on the bus ride back. You need to break the tension before tomorrow's shootaround.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Host a blunt, open-floor players meeting",
+        "effects": {
+          "team_chemistry": 10,
+          "team_morale": 6,
+          "coach_vulnerability": 5
+        }
+      },
+      {
+        "id": "B",
+        "label": "Run a brutal defensive shell drill next day",
+        "effects": {
+          "team_defense": 6,
+          "team_fatigue": 12,
+          "team_morale": -8
+        }
+      },
+      {
+        "id": "C",
+        "label": "Keep the tone steady and stick to process",
+        "effects": {
+          "team_morale": 4,
+          "tactical_familiarity": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_068",
+    "category": "morale_chemistry",
+    "subcategory": "culture",
+    "title": "Rookie Initiates Community Clinic",
+    "severity": "low",
+    "cooldown_days": 75,
+    "triggers": {
+      "player_a_class": "FR",
+      "is_home_week": true
+    },
+    "prompt": "{player_a} asked if the team can spend Saturday morning hosting a free youth clinic at the local rec center.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Make it mandatory team community day",
+        "effects": {
+          "team_chemistry": 8,
+          "program_reputation": 10,
+          "team_fatigue": 4
+        }
+      },
+      {
+        "id": "B",
+        "label": "Make it optional for interested players",
+        "effects": {
+          "team_chemistry": 4,
+          "program_reputation": 5
+        }
+      },
+      {
+        "id": "C",
+        "label": "Postpone until the offseason",
+        "effects": {
+          "team_rest": 5,
+          "player_a_morale": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_069",
+    "category": "morale_chemistry",
+    "subcategory": "conflict",
+    "title": "Social Media Subtle Shot",
+    "severity": "medium",
+    "cooldown_days": 40,
+    "triggers": {
+      "player_a_morale_below": 45
+    },
+    "prompt": "A screenshot circulates of {player_a} liking a post about 'coaches who don't know how to use athletic wings.' It hasn't hit beat writers yet, but the team saw it.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Call them in immediately; demand deletion",
+        "effects": {
+          "team_discipline": 6,
+          "player_a_morale": -8
+        }
+      },
+      {
+        "id": "B",
+        "label": "Ask what's really bothering them directly",
+        "effects": {
+          "player_a_morale": 6,
+          "locker_room_harmony": 4
+        }
+      },
+      {
+        "id": "C",
+        "label": "Ignore it completely to deny it oxygen",
+        "effects": {
+          "player_a_morale": -2,
+          "team_chemistry": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_070",
+    "category": "morale_chemistry",
+    "subcategory": "chemistry",
+    "title": "Film Session Laughs Break Tension",
+    "severity": "low",
+    "cooldown_days": 30,
+    "triggers": {
+      "team_morale_between": [
+        50,
+        80
+      ]
+    },
+    "prompt": "A hilarious blooper of an assistant coach getting crossed up on a drill demo goes viral in the film room, lifting everyone's spirits.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Lean into it and keep the room loose",
+        "effects": {
+          "team_morale": 8,
+          "team_chemistry": 6
+        }
+      },
+      {
+        "id": "B",
+        "label": "Smile, then quickly pivot back to scouting",
+        "effects": {
+          "team_morale": 3,
+          "tactical_prep": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_071",
+    "category": "morale_chemistry",
+    "subcategory": "playing_time",
+    "title": "Redshirt Candidate Wants to Play Now",
+    "severity": "medium",
+    "cooldown_days": 60,
+    "triggers": {
+      "has_redshirt_candidate": true,
+      "games_played_below": 5
+    },
+    "prompt": "{player_a} has been dominating live scrimmages and asks to burn the redshirt plan to help the team right now.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Burn the redshirt and add to rotation",
+        "effects": {
+          "player_a_morale": 18,
+          "eligibility_remaining": -1,
+          "roster_depth": 6
+        }
+      },
+      {
+        "id": "B",
+        "label": "Stick to the redshirt development plan",
+        "effects": {
+          "player_a_morale": -10,
+          "long_term_growth": 8,
+          "transfer_risk": 5
+        }
+      },
+      {
+        "id": "C",
+        "label": "Promise to revisit if injuries hit",
+        "effects": {
+          "player_a_morale": 0,
+          "locker_room_trust": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_072",
+    "category": "morale_chemistry",
+    "subcategory": "leadership",
+    "title": "Veteran Takes Freshman Under Wing",
+    "severity": "low",
+    "cooldown_days": 50,
+    "triggers": {
+      "player_a_class": "SR",
+      "player_b_class": "FR",
+      "same_position": true
+    },
+    "prompt": "You catch {player_a} walking {player_b} through footwork on the baseline 30 minutes before practice officially starts.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Pair them as official locker room mentors",
+        "effects": {
+          "player_b_growth_rate": 10,
+          "team_chemistry": 8
+        }
+      },
+      {
+        "id": "B",
+        "label": "Give {player_a} a rest day as recognition",
+        "effects": {
+          "player_a_fatigue": -12,
+          "player_a_morale": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_073",
+    "category": "morale_chemistry",
+    "subcategory": "morale",
+    "title": "Homesickness Hits Out-of-State Guard",
+    "severity": "medium",
+    "cooldown_days": 60,
+    "triggers": {
+      "player_a_distance_from_home_miles_min": 600,
+      "player_a_class": "FR"
+    },
+    "prompt": "Student services mentions {player_a} has been quiet around campus and missing family during their first winter away from home.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Approve a 48-hour weekend trip home",
+        "effects": {
+          "player_a_morale": 20,
+          "team_chemistry": 4,
+          "missed_practice_days": 2
+        }
+      },
+      {
+        "id": "B",
+        "label": "Connect them with team family dinner host",
+        "effects": {
+          "player_a_morale": 10,
+          "team_chemistry": 6
+        }
+      },
+      {
+        "id": "C",
+        "label": "Offer campus counseling & keep on schedule",
+        "effects": {
+          "player_a_morale": 4,
+          "routine_stability": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_074",
+    "category": "morale_chemistry",
+    "subcategory": "culture",
+    "title": "Debate Over Pre-Game Music Control",
+    "severity": "low",
+    "cooldown_days": 30,
+    "triggers": {
+      "team_morale_above": 45
+    },
+    "prompt": "Minor locker room turf war: the upperclassmen want classic hip-hop on the speaker pregame, while the freshmen keep sneaking in new wave tracks.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Seniority rules\u2014captains keep the aux",
+        "effects": {
+          "senior_morale": 6,
+          "freshman_morale": -3
+        }
+      },
+      {
+        "id": "B",
+        "label": "Rotate playlists by game day",
+        "effects": {
+          "team_chemistry": 6,
+          "team_morale": 4
+        }
+      },
+      {
+        "id": "C",
+        "label": "Coach hijacks the aux with old-school R&B",
+        "effects": {
+          "team_morale": 5,
+          "coach_swag": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_075",
+    "category": "morale_chemistry",
+    "subcategory": "hierarchy",
+    "title": "Contract/Transfer Portal Whisper",
+    "severity": "high",
+    "cooldown_days": 90,
+    "triggers": {
+      "month": [
+        "february",
+        "march"
+      ],
+      "player_a_ovr_min": 80,
+      "player_a_class": [
+        "SO",
+        "JR"
+      ]
+    },
+    "prompt": "An agent-adjacent rumor hits the grapevine: a high-major rival is floating a massive NIL pitch to {player_a} ahead of the spring portal window.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Meet directly and map out next year's role",
+        "effects": {
+          "transfer_risk": -15,
+          "player_a_morale": 8
+        }
+      },
+      {
+        "id": "B",
+        "label": "Loop in the collective to match the value",
+        "effects": {
+          "transfer_risk": -20,
+          "nil_budget_strain": 10
+        }
+      },
+      {
+        "id": "C",
+        "label": "Refuse to negotiate mid-season",
+        "effects": {
+          "program_integrity": 10,
+          "transfer_risk": 12,
+          "player_a_morale": -8
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_076",
+    "category": "morale_chemistry",
+    "subcategory": "playing_time",
+    "title": "Starter Demoted After Sluggish Month",
+    "severity": "high",
+    "cooldown_days": 30,
+    "triggers": {
+      "player_a_recently_benched": true,
+      "role": "starter"
+    },
+    "prompt": "After moving {player_a} to the second unit ahead of tip-off, they sit at the far end of the bench with a towel over their head during the entire pregame walk-through.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Reaffirm their path back to starting",
+        "effects": {
+          "player_a_morale": 10,
+          "locker_room_trust": 4
+        }
+      },
+      {
+        "id": "B",
+        "label": "Leave them alone to process it",
+        "effects": {
+          "player_a_morale": -6,
+          "player_a_self_motivation_check": true
+        }
+      },
+      {
+        "id": "C",
+        "label": "Warn them body language won't be tolerated",
+        "effects": {
+          "team_discipline": 8,
+          "player_a_morale": -12
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_077",
+    "category": "morale_chemistry",
+    "subcategory": "chemistry",
+    "title": "Transfer Portal Additions Form Clique",
+    "severity": "medium",
+    "cooldown_days": 45,
+    "triggers": {
+      "min_transfers": 3,
+      "team_chemistry_below": 65
+    },
+    "prompt": "During film and team meals, the incoming transfers sit strictly together while the returning players cluster at their own table. The locker room feels split down the middle.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Mix up travel roommates and locker stalls",
+        "effects": {
+          "team_chemistry": 10,
+          "initial_friction": 4
+        }
+      },
+      {
+        "id": "B",
+        "label": "Run a competitive off-court retreat",
+        "effects": {
+          "team_chemistry": 14,
+          "budget_ops": -2500,
+          "team_fatigue": 5
+        }
+      },
+      {
+        "id": "C",
+        "label": "Let winning solve the divide naturally",
+        "effects": {
+          "team_chemistry": -4,
+          "variance_high": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_078",
+    "category": "morale_chemistry",
+    "subcategory": "nil_tension",
+    "title": "Sponsor Requests Only One Star for Shoot",
+    "severity": "low",
+    "cooldown_days": 45,
+    "triggers": {
+      "player_a_nil_rank": 1,
+      "is_home_week": true
+    },
+    "prompt": "A major local sponsor wants {player_a} to miss Friday afternoon treatment for a solo photoshoot, sparking chatter about special treatment.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Approve it\u2014boosts program brand",
+        "effects": {
+          "program_reputation": 6,
+          "player_a_morale": 8,
+          "team_chemistry": -4
+        }
+      },
+      {
+        "id": "B",
+        "label": "Counter-offer a group shoot with starters",
+        "effects": {
+          "team_chemistry": 8,
+          "player_a_morale": 2
+        }
+      },
+      {
+        "id": "C",
+        "label": "Decline until the offseason",
+        "effects": {
+          "team_discipline": 6,
+          "player_a_morale": -8
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_079",
+    "category": "morale_chemistry",
+    "subcategory": "conflict",
+    "title": "Point Guard Calls Out Big Man's Screens",
+    "severity": "medium",
+    "cooldown_days": 28,
+    "triggers": {
+      "player_a_pos": "PG",
+      "player_b_pos": [
+        "PF",
+        "C"
+      ],
+      "team_turnover_rate_high": true
+    },
+    "prompt": "Midway through a half-court set, {player_a} slams the ball and yells at {player_b} to 'actually hold a screen instead of slipping early.'",
+    "options": [
+      {
+        "id": "A",
+        "label": "Pull both into a live ball-screen clinic",
+        "effects": {
+          "pick_and_roll_efficiency": 6,
+          "player_a_b_bond": 6
+        }
+      },
+      {
+        "id": "B",
+        "label": "Correct {player_b}'s screening angle publicly",
+        "effects": {
+          "player_a_morale": 6,
+          "player_b_morale": -10
+        }
+      },
+      {
+        "id": "C",
+        "label": "Tell {player_a} to manage tone as a leader",
+        "effects": {
+          "player_b_morale": 6,
+          "player_a_leadership": 5,
+          "player_a_morale": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_080",
+    "category": "morale_chemistry",
+    "subcategory": "bonding",
+    "title": "Snowed-In Airport Layover",
+    "severity": "low",
+    "cooldown_days": 90,
+    "triggers": {
+      "upcoming_away_game": true,
+      "month": [
+        "december",
+        "january",
+        "february"
+      ]
+    },
+    "prompt": "A winter storm delays the team charter by six hours. Stranded at the gate, players start a heated card tournament and trivia session.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Join the games and keep the mood light",
+        "effects": {
+          "team_chemistry": 12,
+          "team_morale": 10,
+          "team_fatigue": 6
+        }
+      },
+      {
+        "id": "B",
+        "label": "Pull out laptops and run film at the gate",
+        "effects": {
+          "tactical_prep": 8,
+          "team_morale": -6
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_081",
+    "category": "morale_chemistry",
+    "subcategory": "morale",
+    "title": "Senior Night Emotion Peaks Early",
+    "severity": "low",
+    "cooldown_days": 365,
+    "triggers": {
+      "is_senior_night": true
+    },
+    "prompt": "The locker room is unusually quiet and emotional before Senior Night warmups. Several underclassmen look tight, worried about ruining the moment for the vets.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Frame it as a celebration of their work",
+        "effects": {
+          "team_morale": 12,
+          "senior_morale": 15,
+          "clutch_composure": 5
+        }
+      },
+      {
+        "id": "B",
+        "label": "Keep the pregame routine strictly business",
+        "effects": {
+          "tactical_focus": 8,
+          "senior_morale": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_082",
+    "category": "morale_chemistry",
+    "subcategory": "slump",
+    "title": "Defensive Identity Crisis",
+    "severity": "high",
+    "cooldown_days": 35,
+    "triggers": {
+      "def_rating_last_3_worst": true
+    },
+    "prompt": "After giving up 85+ points in three straight outings, players are visibly pointing fingers in transition defense instead of matching up.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Strip the playbook back to base shell rules",
+        "effects": {
+          "defensive_efficiency": 8,
+          "team_chemistry": 5,
+          "tactical_complexity": -5
+        }
+      },
+      {
+        "id": "B",
+        "label": "Bench the worst offender to send a message",
+        "effects": {
+          "team_defense": 6,
+          "player_a_morale": -15
+        }
+      },
+      {
+        "id": "C",
+        "label": "Film session focusing only on effort clips",
+        "effects": {
+          "team_effort": 10,
+          "team_morale": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_083",
+    "category": "morale_chemistry",
+    "subcategory": "playing_time",
+    "title": "Defensive Specialist Wants Offensive Touches",
+    "severity": "medium",
+    "cooldown_days": 40,
+    "triggers": {
+      "player_a_def_ovr_min": 80,
+      "player_a_usage_pct_below": 14
+    },
+    "prompt": "{player_a} routinely guards the opponent's best perimeter threat for 30 minutes a night, and asks if you can run at least two sets for them each half.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Add a baseline flare or back-cut package",
+        "effects": {
+          "player_a_morale": 12,
+          "offensive_variety": 4
+        }
+      },
+      {
+        "id": "B",
+        "label": "Reaffirm their elite 3-and-D role value",
+        "effects": {
+          "player_a_morale": 2,
+          "tactical_efficiency": 4
+        }
+      },
+      {
+        "id": "C",
+        "label": "Promise touches if they push in transition",
+        "effects": {
+          "player_a_pace_effort": 8,
+          "player_a_morale": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_084",
+    "category": "morale_chemistry",
+    "subcategory": "discipline",
+    "title": "Late to Morning Lift Session",
+    "severity": "medium",
+    "cooldown_days": 21,
+    "triggers": {
+      "player_a_work_ethic_below": 65
+    },
+    "prompt": "Strength & conditioning flags that {player_a} strolled into 6:30 AM lift 15 minutes late without texting\u2014the second offense this semester.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Make the entire team run penalty sprints",
+        "effects": {
+          "team_discipline": 12,
+          "locker_room_pressure_on_a": 10,
+          "team_morale": -6
+        }
+      },
+      {
+        "id": "B",
+        "label": "Punish {player_a} individually with stairs",
+        "effects": {
+          "team_discipline": 6,
+          "player_a_morale": -8
+        }
+      },
+      {
+        "id": "C",
+        "label": "Check in privately\u2014could be sleep/burnout",
+        "effects": {
+          "player_a_morale": 6,
+          "team_discipline": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_085",
+    "category": "morale_chemistry",
+    "subcategory": "chemistry",
+    "title": "Bench Mob Celebrations Go Viral",
+    "severity": "low",
+    "cooldown_days": 45,
+    "triggers": {
+      "win_streak_min": 2,
+      "team_morale_above": 75
+    },
+    "prompt": "Your bench unit's choreographed celebrations after big stops are blowing up on social media, drawing positive attention to the program's vibe.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Encourage it\u2014energy wins games",
+        "effects": {
+          "team_morale": 10,
+          "home_court_boost": 5,
+          "opponent_irritation": 4
+        }
+      },
+      {
+        "id": "B",
+        "label": "Remind them to act like they've been there",
+        "effects": {
+          "team_discipline": 6,
+          "team_morale": -5
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_086",
+    "category": "morale_chemistry",
+    "subcategory": "leadership",
+    "title": "Assistant Coach Rumored for Head Job",
+    "severity": "medium",
+    "cooldown_days": 90,
+    "triggers": {
+      "month": [
+        "february",
+        "march"
+      ],
+      "win_pct_min": 0.65
+    },
+    "prompt": "Beat writers report your lead assistant is a finalist for a mid-major head coaching job. Players are distracted asking if their recruiter is leaving.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Address it openly and celebrate the opportunity",
+        "effects": {
+          "team_morale": 6,
+          "staff_loyalty": 10
+        }
+      },
+      {
+        "id": "B",
+        "label": "Ask the assistant to table talks until April",
+        "effects": {
+          "tactical_focus": 8,
+          "staff_loyalty": -8
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_087",
+    "category": "morale_chemistry",
+    "subcategory": "hierarchy",
+    "title": "Captain Votes Split Down the Middle",
+    "severity": "medium",
+    "cooldown_days": 180,
+    "triggers": {
+      "is_preseason": true
+    },
+    "prompt": "In anonymous team voting for the final captain spot, the roster split exactly 50/50 between senior leader {player_a} and rising star {player_b}.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Name both as co-captains",
+        "effects": {
+          "team_chemistry": 6,
+          "player_a_morale": 6,
+          "player_b_morale": 6
+        }
+      },
+      {
+        "id": "B",
+        "label": "Break the tie for the senior ({player_a})",
+        "effects": {
+          "player_a_morale": 12,
+          "player_b_morale": -8,
+          "locker_room_hierarchy": 6
+        }
+      },
+      {
+        "id": "C",
+        "label": "Break the tie for the future ({player_b})",
+        "effects": {
+          "player_b_morale": 12,
+          "player_a_morale": -10,
+          "team_chemistry": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_088",
+    "category": "morale_chemistry",
+    "subcategory": "conflict",
+    "title": "Physical Foul in Practice Sparks Shoving",
+    "severity": "high",
+    "cooldown_days": 40,
+    "triggers": {
+      "practice_intensity_min": 80
+    },
+    "prompt": "{player_a} wrapped up {player_b} hard on a drive during a tie-breaker scrimmage. Both squared up before teammates pulled them apart.",
+    "options": [
+      {
+        "id": "A",
+        "label": "End practice immediately and cool off",
+        "effects": {
+          "team_fatigue": -10,
+          "locker_room_tension": 6
+        }
+      },
+      {
+        "id": "B",
+        "label": "Make them run suicides side-by-side",
+        "effects": {
+          "team_discipline": 10,
+          "player_a_b_bond": 6
+        }
+      },
+      {
+        "id": "C",
+        "label": "Kick both out until they resolve it",
+        "effects": {
+          "coach_authority": 8,
+          "player_a_b_tension": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_089",
+    "category": "morale_chemistry",
+    "subcategory": "morale",
+    "title": "Unexpected Road Win Euphoria",
+    "severity": "low",
+    "cooldown_days": 30,
+    "triggers": {
+      "last_game_result": "win",
+      "was_underdog_by_min": 7,
+      "was_away_game": true
+    },
+    "prompt": "After knocking off a ranked opponent on their home floor, the locker room is buzzing with water bottles flying and music rattling the vents.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Give the team tomorrow completely off",
+        "effects": {
+          "team_morale": 15,
+          "team_fatigue": -20,
+          "team_chemistry": 8
+        }
+      },
+      {
+        "id": "B",
+        "label": "Celebrate tonight, watch film at 9 AM",
+        "effects": {
+          "team_morale": 8,
+          "tactical_sharpness": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_090",
+    "category": "morale_chemistry",
+    "subcategory": "culture",
+    "title": "Locker Room Cleanliness Slipping",
+    "severity": "low",
+    "cooldown_days": 60,
+    "triggers": {
+      "team_discipline_below": 65
+    },
+    "prompt": "Equipment staff quietly shows you photos of wet towels, empty bottles, and practice gear left strewn across the locker room floor after a loss.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Strip locker room perks until standards return",
+        "effects": {
+          "team_discipline": 10,
+          "team_morale": -5
+        }
+      },
+      {
+        "id": "B",
+        "label": "Task captains with enforcing cleanup",
+        "effects": {
+          "team_discipline": 6,
+          "player_leadership": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_091",
+    "category": "morale_chemistry",
+    "subcategory": "nil_tension",
+    "title": "Player Skips Study Hall for Podcast Recording",
+    "severity": "medium",
+    "cooldown_days": 45,
+    "triggers": {
+      "player_a_nil_rank_top": 3
+    },
+    "prompt": "Academic advising flags that {player_a} skipped mandatory study hall to record a sponsored podcast episode with an influencer.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Bench for first half of next game",
+        "effects": {
+          "team_discipline": 12,
+          "academic_standing": 8,
+          "player_a_morale": -14
+        }
+      },
+      {
+        "id": "B",
+        "label": "Assign make-up hours with advisor",
+        "effects": {
+          "academic_standing": 4,
+          "team_discipline": 4,
+          "player_a_morale": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_092",
+    "category": "morale_chemistry",
+    "subcategory": "playing_time",
+    "title": "Backup PG Wants Opportunity vs. Rival",
+    "severity": "low",
+    "cooldown_days": 30,
+    "triggers": {
+      "is_rivalry_game": true,
+      "has_backup_pg": true
+    },
+    "prompt": "Backup point guard {player_a} happens to be a hometown kid who grew up hating this rival and asks for extra run in the matchup.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Give them a 12-minute energy spark",
+        "effects": {
+          "player_a_morale": 15,
+          "player_a_effort": 12
+        }
+      },
+      {
+        "id": "B",
+        "label": "Stick strictly to the normal rotation",
+        "effects": {
+          "player_a_morale": -5,
+          "tactical_stability": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_093",
+    "category": "morale_chemistry",
+    "subcategory": "bonding",
+    "title": "Players Organize Film Study Without Coaches",
+    "severity": "low",
+    "cooldown_days": 50,
+    "triggers": {
+      "team_chemistry_min": 75
+    },
+    "prompt": "You walk past the arena late Tuesday night and see four starters huddled around the projector reviewing opponent BLOB sets completely on their own.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Slip out quietly and let them own it",
+        "effects": {
+          "team_chemistry": 10,
+          "team_basketball_iq": 6,
+          "player_ownership": 8
+        }
+      },
+      {
+        "id": "B",
+        "label": "Order them pizza and leave notes",
+        "effects": {
+          "team_morale": 10,
+          "team_chemistry": 8,
+          "budget_ops": -200
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_094",
+    "category": "morale_chemistry",
+    "subcategory": "conflict",
+    "title": "Shot Selection Dispute in Huddle",
+    "severity": "medium",
+    "cooldown_days": 28,
+    "triggers": {
+      "last_game_result": "loss",
+      "player_a_fg_pct_below": 0.3,
+      "player_a_min_fga": 14
+    },
+    "prompt": "After going 4-for-16 in a tight loss, {player_a} gets defensive when {player_b} gently asks for the extra pass on the weak-side wing.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Back {player_b}\u2014ball must find the open man",
+        "effects": {
+          "team_chemistry": 6,
+          "ball_movement": 6,
+          "player_a_morale": -8
+        }
+      },
+      {
+        "id": "B",
+        "label": "Tell {player_a} to keep shooting good looks",
+        "effects": {
+          "player_a_confidence": 8,
+          "player_b_morale": -6
+        }
+      },
+      {
+        "id": "C",
+        "label": "Review the exact possessions on iPad",
+        "effects": {
+          "tactical_clarity": 8,
+          "player_a_b_bond": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_095",
+    "category": "morale_chemistry",
+    "subcategory": "morale",
+    "title": "Academic Honor Roll Recognition",
+    "severity": "low",
+    "cooldown_days": 120,
+    "triggers": {
+      "calendar_week": [
+        "post_finals_fall",
+        "post_finals_spring"
+      ]
+    },
+    "prompt": "Three rotation players made the Dean's List this semester, leading the entire athletic department in team GPA.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Publicly spotlight them in team meeting",
+        "effects": {
+          "team_morale": 8,
+          "program_culture": 10
+        }
+      },
+      {
+        "id": "B",
+        "label": "Reward the team with a half-day off",
+        "effects": {
+          "team_morale": 12,
+          "team_fatigue": -12
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_096",
+    "category": "morale_chemistry",
+    "subcategory": "slump",
+    "title": "Heavy Legs After Back-to-Back Road Trips",
+    "severity": "medium",
+    "cooldown_days": 30,
+    "triggers": {
+      "consecutive_away_games_min": 2,
+      "team_fatigue_min": 75
+    },
+    "prompt": "Your athletic trainer warns that GPS load tracking shows three starters are deep in the red zone for fatigue.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Mandatory ice baths and zero-contact day",
+        "effects": {
+          "team_fatigue": -22,
+          "injury_risk": -8,
+          "tactical_prep": -4
+        }
+      },
+      {
+        "id": "B",
+        "label": "Limit starters' practice reps by 50%",
+        "effects": {
+          "team_fatigue": -12,
+          "bench_readiness": 6
+        }
+      },
+      {
+        "id": "C",
+        "label": "Push through full practice anyway",
+        "effects": {
+          "team_fatigue": 8,
+          "injury_risk": 10,
+          "team_morale": -8
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_097",
+    "category": "morale_chemistry",
+    "subcategory": "transfer_rumor",
+    "title": "Veteran Eyes Early Pro Options",
+    "severity": "medium",
+    "cooldown_days": 90,
+    "triggers": {
+      "month": [
+        "january",
+        "february"
+      ],
+      "player_a_ovr_min": 84
+    },
+    "prompt": "A pro scout sits courtside for two straight games. Afterward, {player_a} asks how their draft stock projects if they keep playing inside the current system.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Promise to highlight their pro-ready reads",
+        "effects": {
+          "player_a_morale": 12,
+          "player_a_usage": 4
+        }
+      },
+      {
+        "id": "B",
+        "label": "Keep the focus strictly on team winning",
+        "effects": {
+          "team_chemistry": 6,
+          "player_a_morale": -5
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_098",
+    "category": "morale_chemistry",
+    "subcategory": "culture",
+    "title": "New Uniform Reveal Hype",
+    "severity": "low",
+    "cooldown_days": 120,
+    "triggers": {
+      "is_home_game": true,
+      "is_rivalry_or_ranked": true
+    },
+    "prompt": "The equipment manager drops off brand-new blackout alternate uniforms ahead of Saturday's marquee home matchup.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Stage a surprise locker room reveal",
+        "effects": {
+          "team_morale": 12,
+          "home_crowd_energy": 6
+        }
+      },
+      {
+        "id": "B",
+        "label": "Save them for the conference tournament",
+        "effects": {
+          "postseason_hype": 8,
+          "team_morale": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_099",
+    "category": "morale_chemistry",
+    "subcategory": "leadership",
+    "title": "Sixth Man Embraces Bench Leader Role",
+    "severity": "low",
+    "cooldown_days": 45,
+    "triggers": {
+      "role": "sixth_man",
+      "player_a_morale_min": 75
+    },
+    "prompt": "{player_a} tells the staff they've stopped worrying about starting and want to win Sixth Player of the Year while anchoring the young second unit.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Name them official 'Bench Captain'",
+        "effects": {
+          "bench_chemistry": 12,
+          "player_a_morale": 10,
+          "team_morale": 6
+        }
+      },
+      {
+        "id": "B",
+        "label": "Promise closing-lineup minutes when hot",
+        "effects": {
+          "player_a_morale": 8,
+          "clutch_flexibility": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "MOR_100",
+    "category": "morale_chemistry",
+    "subcategory": "chemistry",
+    "title": "Full-Roster Buy-In Before March",
+    "severity": "high",
+    "cooldown_days": 180,
+    "triggers": {
+      "month": [
+        "february",
+        "march"
+      ],
+      "team_chemistry_min": 85,
+      "team_morale_min": 80
+    },
+    "prompt": "At the peak of the grind, there isn't a single complaint in the locker room. Bench players are screaming defensive calls, and starters are diving on the floor in practice.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Bottle the energy\u2014grant a team-wide boost",
+        "effects": {
+          "team_morale": 10,
+          "team_chemistry": 10,
+          "tournament_composure": 12
+        }
+      },
+      {
+        "id": "B",
+        "label": "Keep the edge sharp with tougher drills",
+        "effects": {
+          "tactical_sharpness": 10,
+          "team_fatigue": 5
+        }
+      }
+    ]
+  }
+];
+  NEW.forEach(ev => {
+    if (!window.MORALE_EVENTS.some(e => e.id === ev.id)) {
+      window.MORALE_EVENTS.push(ev);
+    }
+  });
+  console.log(`Morale events ready: ${window.MORALE_EVENTS.length} total`);
+})();
+
+</script>
+<script>
+/* ============================================================
+   Program Builder 3.2 — Additive Systems
+   Task Capacity · Autonomous Ops · War Room · Morale Events
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ---------- 1. Task Capacity Rules ---------- */
+  const CORE_DAILY_LIMIT = 7;
+  window.TaskCapacity = {
+    canAssign(staff, task, assignments) {
+      if (!staff) return { ok: false, reason: 'No staff selected' };
+      if (staff.isCore !== false && task && task.startHour >= 13 && task.startHour < 15)
+        return { ok: false, reason: 'Practice is locked (1–3 PM)' };
+      const used = staff.hoursUsedToday || 0;
+      if (staff.isCore !== false && used + (task?.duration || 1) > CORE_DAILY_LIMIT)
+        return { ok: false, reason: 'Exceeds 7-hour daily capacity' };
+      const conflict = (assignments || []).some(a =>
+        a.staffId === staff.id && a.startHour === task?.startHour && a.status !== 'cancelled'
+      );
+      if (conflict) return { ok: false, reason: 'Time conflict' };
+      return { ok: true };
+    },
+    quality(staff, task, ctx = {}) {
+      const S = staff.competency || staff.rating || 70;
+      const P = ctx.preparation || 65;
+      const R = ctx.resources || 70;
+      const T = Math.min(100, ((task?.duration || 1) / 2) * 50);
+      const E = ctx.engagement || 60;
+      return Math.round(0.25 * S + 0.20 * P + 0.20 * R + 0.15 * T + 0.20 * E);
+    }
+  };
+
+  /* ---------- 2. Autonomous Operations ---------- */
+  window.AutonomousOps = {
+    generate(state) {
+      const recs = [];
+      (state.board || []).forEach(p => {
+        if ((p.daysSinceContact || 0) > 14 && p.status !== 'Committed')
+          recs.push({ type: 'recruiting_followup', priority: 'high', title: `Follow up with ${p.name}`, ownerRole: 'Recruiting Coordinator', duration: 0.5, reason: `${p.daysSinceContact} days silent` });
+      });
+      (state.roster || []).forEach(p => {
+        if ((p.recentDev || 0) < 2 && (p.morale || 70) < 65)
+          recs.push({ type: 'dev_intervention', priority: 'medium', title: `Development check — ${p.name}`, ownerRole: 'Director of Player Development', duration: 1, reason: 'Stagnating + low morale' });
+        if ((p.academics || 80) < 65)
+          recs.push({ type: 'academic_review', priority: 'high', title: `Academic review — ${p.name}`, ownerRole: 'Academic Advisor', duration: 0.5, reason: 'Eligibility risk' });
+      });
+      return recs;
+    },
+    toInbox(recs) {
+      return recs.map(r => ({
+        time: 'Now', title: r.title,
+        body: `${r.reason}. Recommended owner: ${r.ownerRole} (${r.duration}h)`,
+        tone: r.priority === 'high' ? 'bad' : 'neutral', action: 'approve_task'
+      }));
+    }
+  };
+
+  /* ---------- 3. War Room Priorities ---------- */
+  window.WarRoom = window.WarRoom || {};
+  window.WarRoom.build = function (state) {
+    const list = [];
+    (state.tasks || []).filter(t => t.priority === 'high' && t.status !== 'completed')
+      .slice(0, 3).forEach(t => list.push({ type: 'task', text: t.title, urgency: 'high' }));
+    const recs = window.AutonomousOps.generate(state);
+    recs.slice(0, 2).forEach(r => list.push({ type: 'recommendation', text: r.title, urgency: r.priority }));
+    (state.activeEvents || []).slice(0, 2).forEach(e => list.push({ type: 'event', text: e.title, urgency: e.severity || 'medium' }));
+    (state.staff || []).forEach(s => {
+      if ((s.hoursUsedToday || 0) >= 6.5)
+        list.push({ type: 'capacity', text: `${s.name} near daily limit`, urgency: 'medium' });
+    });
+    return list.slice(0, 8);
+  };
+
+  /* ---------- 4. Daily Brief Helper ---------- */
+  window.generateDailyBrief = function (state) {
+    const priorities = window.WarRoom.build(state);
+    const recs = window.AutonomousOps.generate(state);
+    return {
+      priorities,
+      recommendations: recs,
+      inboxItems: window.AutonomousOps.toInbox(recs)
+    };
+  };
+
+  /* ---------- 5. Hook into existing advance / paint if present ---------- */
+  const origPaint = window.paint;
+  if (typeof origPaint === 'function') {
+    window.paint = function () {
+      try {
+        if (window.G) {
+          window.G._brief = generateDailyBrief(window.G);
+        }
+      } catch (e) { /* silent */ }
+      return origPaint.apply(this, arguments);
+    };
+  }
+
+  console.log('%cProgram Builder 3.2 systems loaded', 'color:#c9a227;font-weight:bold');
+  console.log('Use generateDailyBrief(G) for War Room / Inbox recommendations');
+})();
+
+/* ---------- 6. Morale Event Scanner ---------- */
+window.scanMoraleEvents = function (state) {
+  if (!window.MORALE_EVENTS || !state) return [];
+  const active = [];
+  const roster = state.roster || [];
+  const week = state.week || 1;
+  window.MORALE_EVENTS.forEach(ev => {
+    // Very light trigger check — expand as needed
+    if (ev.triggers && ev.triggers.min_games_played && (state.gamesPlayed || 0) < ev.triggers.min_games_played) return;
+    // Cooldown placeholder
+    if (state._eventCooldowns && state._eventCooldowns[ev.id] > week) return;
+    active.push(ev);
+  });
+  return active.slice(0, 3); // surface a few
+};
+
+// Hook into brief
+const _origBrief = window.generateDailyBrief;
+window.generateDailyBrief = function (state) {
+  const base = _origBrief ? _origBrief(state) : { priorities: [], recommendations: [], inboxItems: [] };
+  const events = scanMoraleEvents(state);
+  events.forEach(ev => {
+    base.inboxItems.push({
+      time: 'Now',
+      title: ev.title,
+      body: ev.prompt.replace(/\{player_a\}/g, (state.roster||[{name:'A player'}])[0].name || 'A player'),
+      tone: ev.severity === 'high' ? 'bad' : 'neutral',
+      action: 'morale_event',
+      eventId: ev.id
+    });
+  });
+  return base;
+};
+
+/* ---------- 7. Morale Event → Inbox Bridge ---------- */
+window.postMoraleEvent = function (g, ev) {
+  if (!window.Inbox || !g) return null;
+  try {
+    const box = Inbox.box ? Inbox.box(g) : null;
+    if (!box) return null;
+    // Avoid duplicate open events
+    if ((box.items || []).some(i => i.eventId === ev.id && i.st === 'open')) return null;
+    const player = (g.roster || [])[0];
+    const prompt = (ev.prompt || '').replace(/\{player_a\}/g, player ? player.name : 'A player');
+    const options = (ev.options || []).map(o => ({
+      k: o.id,
+      l: o.label,
+      n: '',
+      fx: Object.entries(o.effects || {}).map(([k, v]) => {
+        if (k.includes('morale')) return ['morale', v, player && player.id];
+        if (k.includes('chemistry')) return ['chem', v];
+        if (k.includes('discipline')) return ['disc', v];
+        if (k.includes('budget')) return ['cost', -v];
+        return null;
+      }).filter(Boolean)
+    }));
+    const item = {
+      id: `mor${Date.now()}`,
+      key: 'morale',
+      t: 'player',
+      from: { n: player ? player.name : 'Player', r: 'Roster' },
+      s: ev.title,
+      b: prompt,
+      o: options,
+      eventId: ev.id,
+      severity: ev.severity,
+      st: 'open',
+      season: g.season,
+      week: g.week,
+      day: (g.pg && g.pg.cal && g.pg.cal.day) || 0
+    };
+    box.items = box.items || [];
+    box.items.unshift(item);
+    // Set cooldown
+    g._eventCooldowns = g._eventCooldowns || {};
+    g._eventCooldowns[ev.id] = (g.week || 1) + (ev.cooldown_days || 30) / 7;
+    return item;
+  } catch (e) { return null; }
+};
+
+/* Scan and post on paint / day end */
+const _origPaint2 = window.paint;
+if (typeof _origPaint2 === 'function') {
+  window.paint = function () {
+    try {
+      if (window.G && window.scanMoraleEvents) {
+        const events = scanMoraleEvents(window.G);
+        events.forEach(ev => postMoraleEvent(window.G, ev));
+      }
+    } catch (e) {}
+    return _origPaint2.apply(this, arguments);
+  };
+}
+
+/* ---------- 8. Capacity check wrapper ---------- */
+const _origUseSlot = window.useSlot;
+if (typeof _origUseSlot === 'function') {
+  window.useSlot = function (g, n) {
+    // Extra capacity warning for core staff
+    if (window.TaskCapacity && g && g.staff) {
+      const core = g.staff.find(s => s.isCore !== false);
+      if (core) {
+        const check = TaskCapacity.canAssign(core, { duration: n || 1, startHour: 10 }, []);
+        if (!check.ok) throw new Error(check.reason);
+      }
+    }
+    return _origUseSlot.apply(this, arguments);
+  };
+}
+
+console.log('%c3.2 wiring active: morale events → Inbox, capacity checks on slots', 'color:#c9a227');
+
+</script>
+<script>
+/**
+ * Business & Brand Engine — Program Builder 3.2
+ * Coupled feedback system for Attention, Fan Base, Media, Boosters.
+ * $850k starting balance, 0–100 tiers, ledger, 5pm Inbox opportunities.
+ */
+(function () {
+  'use strict';
+
+  const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, Math.round(v)));
+
+  const OPPORTUNITIES_CATALOG = [
+    { id: "local_diner", name: "Local Diner Sponsorship", minTier: "Local", minAttention: 0, payout: 8000, payoutType: "one_time", attentionDelta: 2, mediaDelta: 1, fanDelta: 1, boosterDelta: 0, tradeoff: { type: "none", description: "Low risk community tie-in." } },
+    { id: "youth_camp", name: "Community Youth Camp", minTier: "Local", minAttention: 0, payout: 6000, payoutType: "one_time", attentionDelta: 3, mediaDelta: 1, fanDelta: 4, boosterDelta: 2, tradeoff: { type: "academics", amount: -2, moraleBoost: 5, description: "Morale +, Academics -2 if unmanaged." } },
+    { id: "national_apparel", name: "National Apparel Deal", minTier: "National", minAttention: 60, minStandingTopN: 4, payout: 65000, payoutType: "one_time", attentionDelta: 12, mediaDelta: 8, fanDelta: 6, boosterDelta: 5, tradeoff: { type: "effort", targets: 2, amount: -3, description: "Player appearances → Effort -3 for 2 players." } },
+    { id: "premier_tv", name: "Premier TV Game", minTier: "Premier", minAttention: 80, payout: 95000, payoutType: "one_time", attentionDelta: 18, mediaDelta: 16, fanDelta: 10, boosterDelta: 8, tradeoff: { type: "loss_penalty", lossMorale: -8, description: "High pressure — loss = Morale -8." } },
+    { id: "booster_gala", name: "Booster Gala", minTier: "Local", minAttention: 0, payoutType: "scaled_booster", isBoosterDeal: true, attentionDelta: 3, boosterDelta: 5, tradeoff: { type: "decline_penalty", boosterDecline: -8, description: "Declining dips Booster Happiness." } },
+    { id: "facility_film", name: "Upgrade: Film Room", minTier: "Local", minAttention: 0, cost: 40000, payoutType: "upgrade", upgradeKey: "filmRoom", carries: { gameplan: 6, development: 4 }, tradeoff: { type: "expense", description: "Gameplan +6 carry, Development +4 carry." } },
+    { id: "facility_weight", name: "Upgrade: Weight Room", minTier: "Local", minAttention: 0, cost: 35000, payoutType: "upgrade", upgradeKey: "weightRoom", carries: { medical: 6, effort: 3 }, tradeoff: { type: "expense", description: "Medical +6 carry, Effort +3 carry." } }
+  ];
+
+  function getTier(attention) {
+    if (attention >= 80) return { tier: "Premier", next: null, toNext: 0 };
+    if (attention >= 60) return { tier: "National", next: "Premier", toNext: 80 - attention };
+    if (attention >= 40) return { tier: "Regional", next: "National", toNext: 60 - attention };
+    return { tier: "Local", next: "Regional", toNext: 40 - attention };
+  }
+
+  function ensureBusiness(g) {
+    g.business = g.business || {
+      balance: 850000,
+      attention: 45,
+      fanBase: 50,
+      mediaExposure: 40,
+      boosterHappiness: 55,
+      baselinePrestige: 40,
+      banners: { conference: 0, national: 0 },
+      ledger: [],
+      upgrades: {},
+      rivalryBuzz: 0,
+      lastDay: null
+    };
+    return g.business;
+  }
+
+  function recalculateAttention(state, ctx = {}) {
+    const { starPower = 50, standingRank = 8, winPct = 0.5, rivalryBuzz = 0 } = ctx;
+    const standingScore = clamp(100 - (standingRank - 1) * 7);
+    const legacyFloor = state.baselinePrestige + (state.banners.conference * 3) + (state.banners.national * 8);
+    const target =
+      (state.mediaExposure * 0.35) +
+      (state.fanBase * 0.30) +
+      ((standingScore * 0.6 + winPct * 100 * 0.4) * 0.20) +
+      (starPower * 0.15) +
+      rivalryBuzz;
+    const next = state.attention + (target - state.attention) * 0.22;
+    return clamp(Math.max(next, legacyFloor * 0.75));
+  }
+
+  function recordLedger(state, day, item, amount) {
+    const newBalance = state.balance + amount;
+    state.balance = newBalance;
+    state.ledger = state.ledger || [];
+    state.ledger.push({ day, item, amount, balanceAfter: newBalance });
+    if (state.ledger.length > 40) state.ledger = state.ledger.slice(-40);
+  }
+
+  function processBusinessDay(g, dayContext = {}) {
+    const state = ensureBusiness(g);
+    const {
+      day = g.week || 1,
+      isHomeGame = false,
+      gameResult = null,
+      isRivalry = false,
+      winStreak = 0,
+      lossStreak = 0,
+      starPower = 50,
+      standingRank = 8,
+      winPct = 0.5
+    } = dayContext;
+
+    // Decay / drift
+    state.mediaExposure = clamp(state.mediaExposure * 0.97);
+    state.fanBase = clamp(state.fanBase * 0.98);
+    state.boosterHappiness = clamp(state.boosterHappiness * 0.985);
+
+    // Game effects
+    if (gameResult === "win") {
+      state.fanBase = clamp(state.fanBase + (isRivalry ? 8 : 5));
+      state.mediaExposure = clamp(state.mediaExposure + (isRivalry ? 6 : 4));
+      state.boosterHappiness = clamp(state.boosterHappiness + 4);
+      if (isRivalry) state.rivalryBuzz = Math.min(14, state.rivalryBuzz + 6);
+    } else if (gameResult === "loss") {
+      state.fanBase = clamp(state.fanBase - (isRivalry ? 7 : 4));
+      state.mediaExposure = clamp(state.mediaExposure - 3);
+      state.boosterHappiness = clamp(state.boosterHappiness - 5);
+    }
+
+    if (winStreak >= 3) state.fanBase = clamp(state.fanBase + 3);
+    if (lossStreak >= 3) state.boosterHappiness = clamp(state.boosterHappiness - 4);
+
+    // Recalculate attention
+    state.attention = recalculateAttention(state, { starPower, standingRank, winPct, rivalryBuzz: state.rivalryBuzz });
+    if (state.rivalryBuzz > 0) state.rivalryBuzz = Math.max(0, state.rivalryBuzz - 1);
+
+    // Ticket / merch income (simplified)
+    if (isHomeGame) {
+      const tier = getTier(state.attention);
+      const mult = tier.tier === "Premier" ? 1.25 : tier.tier === "National" ? 1.1 : 1;
+      const tickets = Math.round(12000 * (state.fanBase / 70) * mult);
+      recordLedger(state, day, "Home tickets", tickets);
+    }
+
+    // Booster pressure
+    if (state.boosterHappiness < 35 && window.postMoraleEvent) {
+      // Could fire a pressure event; left as hook
+    }
+
+    state.lastDay = day;
+    return state;
+  }
+
+  function availableOpportunities(g) {
+    const state = ensureBusiness(g);
+    const tier = getTier(state.attention).tier;
+    const rank = 8; // placeholder; wire to real standing later
+    return OPPORTUNITIES_CATALOG.filter(o => {
+      if (o.minAttention && state.attention < o.minAttention) return false;
+      if (o.minTier === "National" && !["National", "Premier"].includes(tier)) return false;
+      if (o.minTier === "Premier" && tier !== "Premier") return false;
+      if (o.minStandingTopN && rank > o.minStandingTopN) return false;
+      return true;
+    });
+  }
+
+  function acceptOpportunity(g, id) {
+    const state = ensureBusiness(g);
+    const opp = OPPORTUNITIES_CATALOG.find(o => o.id === id);
+    if (!opp) return { ok: false, reason: "Unknown opportunity" };
+    if (opp.cost && state.balance < opp.cost) return { ok: false, reason: "Insufficient funds" };
+
+    if (opp.payout) recordLedger(state, g.week || 1, opp.name, opp.payout);
+    if (opp.cost) recordLedger(state, g.week || 1, opp.name, -opp.cost);
+
+    state.attention = clamp(state.attention + (opp.attentionDelta || 0));
+    state.mediaExposure = clamp(state.mediaExposure + (opp.mediaDelta || 0));
+    state.fanBase = clamp(state.fanBase + (opp.fanDelta || 0));
+    state.boosterHappiness = clamp(state.boosterHappiness + (opp.boosterDelta || 0));
+
+    if (opp.upgradeKey) state.upgrades[opp.upgradeKey] = true;
+
+    // Tradeoff hooks (extend as needed)
+    if (opp.tradeoff && opp.tradeoff.type === "loss_penalty") {
+      state._pendingLossPenalty = opp.tradeoff.lossMorale || -8;
+    }
+
+    return { ok: true, opp, balance: state.balance };
+  }
+
+  window.Business = {
+    ensure: ensureBusiness,
+    processDay: processBusinessDay,
+    recalculateAttention,
+    availableOpportunities,
+    acceptOpportunity,
+    getTier,
+    catalog: OPPORTUNITIES_CATALOG
+  };
+
+  // Hook into daily brief / paint if present
+  const _origBrief = window.generateDailyBrief;
+  if (typeof _origBrief === "function") {
+    window.generateDailyBrief = function (state) {
+      const base = _origBrief(state);
+      if (window.Business && state) {
+        Business.processDay(state, { day: state.week });
+        base.business = Business.ensure(state);
+        base.opportunities = Business.availableOpportunities(state);
+      }
+      return base;
+    };
+  }
+
+  console.log("%cBusiness & Brand Engine loaded", "color:#c9a227;font-weight:bold");
+})();
+
+</script>
+<script>
+/**
+ * Business Tab UI for Program Builder 3.2
+ * Renders meters, tier, ledger, and opportunity cards.
+ * Patches the existing TABS list and render bodies at runtime.
+ */
+(function () {
+  'use strict';
+
+  function money(n) {
+    const v = Math.round(n || 0);
+    return (v < 0 ? '−' : '') + '$' + Math.abs(v).toLocaleString();
+  }
+
+  function bar(label, value, max = 100) {
+    const pct = Math.max(0, Math.min(100, (value / max) * 100));
+    const color = pct >= 80 ? '#c9a227' : pct >= 60 ? '#4caf50' : pct >= 40 ? '#ff9800' : '#e57373';
+    return `<div class="murow"><b>${label}</b><div class="bar"><i style="width:${pct}%;background:${color}"></i></div><small>${Math.round(value)}</small></div>`;
+  }
+
+  window.businessHTML = function () {
+    if (!window.Business || !window.G) {
+      return `<article class="card"><p class="kicker">Business</p><h2>Engine not loaded</h2><p class="meta">Business systems are still initializing.</p></article>`;
+    }
+    const g = window.G;
+    const b = Business.ensure(g);
+    const tier = Business.getTier(b.attention);
+    const opps = Business.availableOpportunities(g);
+    const recent = (b.ledger || []).slice(-8).reverse();
+
+    const meters = [
+      bar('Attention', b.attention),
+      bar('Fan Base', b.fanBase),
+      bar('Media Exposure', b.mediaExposure),
+      bar('Booster Happiness', b.boosterHappiness)
+    ].join('');
+
+    const tierBlock = `
+      <article class="card reveal">
+        <header><div><p class="kicker">Brand tier</p><h3>${tier.tier}</h3></div>
+          <span class="badge ${tier.tier === 'Premier' ? 'gold' : tier.tier === 'National' ? 'good' : 'neutral'}">${tier.tier}</span>
+        </header>
+        <p class="meta">Attention ${Math.round(b.attention)} · ${tier.next ? `${tier.toNext} points to ${tier.next}` : 'At the top'}</p>
+        <div class="meters">${meters}</div>
+      </article>`;
+
+    const balanceBlock = `
+      <article class="card reveal">
+        <header><div><p class="kicker">Treasury</p><h3>${money(b.balance)}</h3></div></header>
+        <p class="meta">Starting balance was $850,000. Upgrades and deals move the ledger.</p>
+        ${recent.length ? `<ul class="plain">${recent.map(l => `<li><b>${esc(l.item)}</b> <small>${l.amount >= 0 ? '+' : ''}${money(l.amount)}</small></li>`).join('')}</ul>` : '<p class="meta">No entries yet.</p>'}
+      </article>`;
+
+    const oppCards = opps.length ? opps.map(o => `
+      <article class="card reveal">
+        <header><div><p class="kicker">${o.minTier || 'Open'}</p><h3>${esc(o.name)}</h3></div>
+          <span class="badge ${o.payout ? 'good' : 'neutral'}">${o.payout ? money(o.payout) : o.cost ? money(-o.cost) : 'Deal'}</span>
+        </header>
+        <p class="meta">${esc(o.tradeoff && o.tradeoff.description || 'No major tradeoff.')}</p>
+        <div class="row"><button class="primary" data-act="biz-accept" data-id="${esc(o.id)}">Accept</button></div>
+      </article>`).join('') : `<article class="card"><p class="meta">No opportunities available at your current tier and attention.</p></article>`;
+
+    return `
+      <section class="rboard">
+        <div class="ihead"><div><h2>Business & Brand</h2><p>Coupled meters. Every win, deal, and rivalry moves the building.</p></div></div>
+        <div class="cards three">${tierBlock}${balanceBlock}</div>
+        <h3 style="margin:18px 0 8px">Available opportunities</h3>
+        <div class="cards three">${oppCards}</div>
+      </section>`;
+  };
+
+  // Patch tab list and render bodies
+  if (typeof TABS !== 'undefined' && Array.isArray(TABS)) {
+    if (!TABS.some(t => t[0] === 'business')) {
+      TABS.push(['business', 'Business']);
+    }
+  }
+
+  // Hook render so the new tab is recognized
+  const origRender = window.render;
+  if (typeof origRender === 'function') {
+    window.render = function () {
+      // Ensure bodies map includes business when G is present
+      if (window.G && typeof businessHTML === 'function') {
+        // The bodies object is local to render(); we re-bind by wrapping the call
+      }
+      return origRender.apply(this, arguments);
+    };
+  }
+
+  // Direct patch: intercept the bodies lookup by wrapping the HTML functions
+  // Safer approach: listen for tab changes and inject content if needed
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-act="tab"][data-tab="business"]');
+    if (!el) return;
+    e.stopImmediatePropagation();
+    window.tab = 'business';
+    if (typeof render === 'function') render();
+    // After render, replace main content if the bodies map didn't know about us
+    setTimeout(() => {
+      const main = document.querySelector('main');
+      if (main && window.tab === 'business' && window.Business) {
+        main.innerHTML = businessHTML();
+      }
+    }, 30);
+  }, true);
+
+  // Handle accept buttons
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-act="biz-accept"]');
+    if (!el || !window.Business || !window.G) return;
+    e.preventDefault();
+    const id = el.dataset.id;
+    const res = Business.acceptOpportunity(window.G, id);
+    if (res.ok) {
+      if (typeof toast === 'function') toast(`${res.opp.name} accepted. Balance ${money(res.balance)}`);
+      if (typeof save === 'function') save();
+      // Refresh the tab
+      const main = document.querySelector('main');
+      if (main) main.innerHTML = businessHTML();
+    } else {
+      if (typeof toast === 'function') toast(res.reason || 'Could not accept', true);
+    }
+  });
+
+  console.log('%cBusiness tab UI ready', 'color:#c9a227');
+})();
+
+</script>
+<script>
+/**
+ * HC–Player Communication Engine — Program Builder 3.2
+ * Multi-turn branching dialogues, archetypes, trust, promises, and 5pm resolution.
+ * Fully additive; plugs into existing Inbox / day loop without rewriting core systems.
+ */
+(function () {
+  'use strict';
+
+  const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, Math.round(v)));
+
+  // Base trees (playing time, usage, NIL, check-in, broken promise)
+  const BASE_TREES = {
+    playing_time: {
+      id: "playing_time",
+      category: "Role & Minutes",
+      triggerLabel: "Minutes Concern",
+      opening: { speaker: "player", mood: "frustrated", text: "Coach, I appreciate the opportunity here, but I feel like I've been sitting way too much lately. I'm trying to figure out where I actually stand in the rotation." },
+      choices: [
+        {
+          id: "pt_honest_tactical", tone: "Direct / Tactical", label: "Break down the exact defensive/spacing reason.",
+          playerReply: "I hear what you're saying on the ball-screen tags. So if I clean up my weak-side rotation in practice this week, am I getting back into the main unit?",
+          followUps: [
+            { id: "pt_confirm_earn", label: "Yes—clean it up on film and the spot is open.", effects: { trust: 8, respect: 7, morale: 4, effort: 8, addPromise: { type: "review_minutes", label: "Review rotation after next 2 games", daysOut: 7 } } },
+            { id: "pt_no_guarantees", label: "I can't promise minutes, only a fair look.", effects: { trust: 4, respect: 8, morale: -2, archetypeBonus: { Competitor: { morale: 6 }, Sensitive: { morale: -6 } } } }
+          ]
+        },
+        {
+          id: "pt_promise_minutes", tone: "Promise", label: "Promise a bigger role over the next 3 games.",
+          playerReply: "Alright, that's all I wanted to hear. I'll stay ready—just hold up your end when we tip off.",
+          effects: { trust: 6, morale: 14, effort: 5, addPromise: { type: "start_or_mpg", label: "Play 22+ MPG over next 3 games", daysOut: 10 }, ripple: { type: "competitor_morale", amount: -4 } }
+        },
+        {
+          id: "pt_challenge_compete", tone: "Firm / Challenging", label: "Tell them to quit worrying about minutes and earn it.",
+          playerReply: "You think I haven't been competing? I've been the first one in the gym all month.",
+          followUps: [
+            { id: "pt_double_down", label: "Show it in live scrimmages, not just shootarounds.", effects: { respect: 6, trust: -5, morale: -6, archetypeBonus: { Competitor: { effort: 10, morale: 4 }, Mercenary: { transferRisk: 12 } } } },
+            { id: "pt_soften_acknowledge", label: "I see the work—just need it to translate on defense.", effects: { trust: 5, respect: 4, morale: 5 } }
+          ]
+        }
+      ]
+    },
+    shot_selection_usage: {
+      id: "shot_selection_usage",
+      category: "Tactics & Role",
+      triggerLabel: "Offensive Role / Touches",
+      opening: { speaker: "player", mood: "guarded", text: "Feel like I'm just standing in the weak-side corner watching guys dribble right now. I know I can create advantages if you let me touch it in the middle third." },
+      choices: [
+        { id: "usg_design_action", tone: "Collaborative", label: "Offer to add a Zoom/pin-down look for them.", playerReply: "I love that. Coming off a flare or handoff with space gives me way better reads than just spotting up.", effects: { trust: 10, respect: 8, morale: 12, gameplanCarry: 3 } },
+        {
+          id: "usg_sell_spacing", tone: "Direct / Tactical", label: "Explain how their gravity opens the lane for the team.",
+          playerReply: "I get spacing, Coach, I really do. I just don't want scouts thinking all I can do is stand still and catch-and-shoot.",
+          followUps: [
+            { id: "usg_pro_film", label: "Show them NBA/pro clips of high-IQ off-ball scorers.", effects: { respect: 10, trust: 6, morale: 6 } },
+            { id: "usg_team_first", label: "Remind them winning raises everyone's stock.", effects: { respect: 4, morale: -2, archetypeBonus: { "Team-First": { morale: 8 }, Leader: { morale: 6 } } } }
+          ]
+        }
+      ]
+    },
+    nil_and_portal_pressure: {
+      id: "nil_and_portal_pressure",
+      category: "Business & Future",
+      triggerLabel: "NIL / Portal Whisper",
+      opening: { speaker: "player", mood: "serious", text: "Coach, I'm going to be straight with you. People around me are talking about what the market looks like this spring. I want to be here—but I need to know the program is invested in me." },
+      choices: [
+        { id: "nil_loop_collective", tone: "Transactional", label: "Offer to bring your concern to the collective.", playerReply: "I appreciate you going to bat for me. I'm not trying to blow up the locker room—I just want fair value.", effects: { trust: 8, morale: 10, transferRisk: -15, businessTieIn: { type: "collective_review", estimatedCost: 25000 } } },
+        { id: "nil_sell_development", tone: "Direct / Long-Term", label: "Pitch the pro development plan and loyalty.", playerReply: "I trust your track record, I really do. Just hard to ignore numbers when my family is looking at them.", effects: { respect: 8, trust: 4, transferRisk: -5, archetypeBonus: { Mercenary: { transferRisk: 15, morale: -8 }, "Team-First": { transferRisk: -18, morale: 8 } } } },
+        { id: "nil_draw_line", tone: "Firm", label: "Say you won't negotiate mid-season.", playerReply: "Understood. We'll leave it alone until April, then.", effects: { respect: 6, trust: -6, morale: -10, transferRisk: 20 } }
+      ]
+    },
+    check_in_leadership: {
+      id: "check_in_leadership",
+      category: "Leadership & Culture",
+      triggerLabel: "Coach Check-In (Proactive)",
+      opening: { speaker: "player", mood: "open", text: "You wanted to see me, Coach? Everything good?" },
+      choices: [
+        { id: "chk_praise_voice", tone: "Supportive", label: "Praise their voice in the locker room lately.", playerReply: "Means a lot that you noticed. Guys have been locked in—just trying to keep everybody pulling the same way.", effects: { trust: 8, morale: 10, leadership: 6 } },
+        {
+          id: "chk_push_standard", tone: "Firm / Leadership", label: "Ask them to hold teammates accountable on defense.",
+          playerReply: "I've been hesitant to step on toes, especially with the older guys. You want me to speak up right in the huddle?",
+          followUps: [
+            { id: "chk_back_them", label: "Yes—you have my backing in front of the room.", effects: { respect: 10, leadership: 10, morale: 6 } },
+            { id: "chk_private_only", label: "Pull guys aside 1-on-1 first, then bring it to me.", effects: { trust: 7, leadership: 5, teamChemistry: 5 } }
+          ]
+        }
+      ]
+    },
+    broken_promise: {
+      id: "broken_promise",
+      category: "Accountability",
+      triggerLabel: "Broken Promise Confrontation",
+      opening: { speaker: "player", mood: "angry", text: "Coach, you looked me in the eye and promised me {promiseLabel}. That didn't happen. Hard to buy into everything else if the word doesn't hold." },
+      choices: [
+        { id: "bp_own_it", tone: "Accountable", label: "Own the mistake plainly—no excuses.", playerReply: "I'm still frustrated, I'm not gonna lie. But at least you didn't spin me.", effects: { trust: 4, respect: 6, morale: -4, transferRisk: 5 } },
+        { id: "bp_blame_circumstance", tone: "Defensive", label: "Blame matchups and how the games unfolded.", playerReply: "Yeah, it's always matchups when it's time to keep a promise. I got it.", effects: { trust: -18, respect: -10, morale: -15, transferRisk: 25 } }
+      ]
+    }
+  };
+
+  // Extra trees
+  const EXTRA_TREES = {
+    shooting_slump: {
+      id: "shooting_slump",
+      category: "Confidence & Mechanics",
+      triggerLabel: "Shooting Slump",
+      opening: { speaker: "player", mood: "defeated", text: "Every time it leaves my hands right now I feel like I'm overthinking the release. I know I'm hurting us when the rhythm stops." },
+      choices: [
+        {
+          id: "slp_green_light_reset", tone: "Supportive", label: "Tell them to keep shooting—slumps are variance, not talent.",
+          playerReply: "Easy to say when you're not the one hearing the rim clang on TV. You still want me hunting shots in the first five minutes?",
+          followUps: [
+            { id: "slp_paint_touches_first", label: "Get two rim/free-throw looks first, then let it fly.", effects: { trust: 8, respect: 7, morale: 8, archetypeBonus: { Sensitive: { morale: 6 }, Competitor: { effort: 5 } } } },
+            { id: "slp_strict_green", label: "Yes—don't hesitate on a single clean look.", effects: { trust: 6, morale: 12, archetypeBonus: { Mercenary: { morale: 4 } } } }
+          ]
+        },
+        {
+          id: "slp_film_and_footwork", tone: "Direct / Tactical", label: "Pull up balance and hop-pocket clips—fix the setup first.",
+          playerReply: "So you think my legs are fading before the catch? That actually makes sense on the fourth-quarter misses.",
+          followUps: [
+            { id: "slp_short_reps", label: "Short, game-speed reps only—no marathon shooting.", effects: { respect: 10, trust: 7, morale: 5, gameplanCarry: 2 } },
+            { id: "slp_demand_efficiency", label: "No more contested pull-ups until the percentage climbs.", effects: { respect: 6, trust: -4, morale: -7, archetypeBonus: { Competitor: { morale: 3 } } } }
+          ]
+        },
+        { id: "slp_reduce_load", tone: "Transactional", label: "Shift them to a secondary playmaker role for a week.", playerReply: "Taking a step back as a scorer? I'll do it if it helps us win, just don't bury me in the corner forever.", effects: { trust: 3, respect: 5, morale: -5, addPromise: { type: "reassess_usage", label: "Re-evaluate primary scoring sets in 7 days", daysOut: 7 }, ripple: { type: "bench_shooter_morale", amount: 4 } } }
+      ]
+    },
+    missed_curfew_discipline: {
+      id: "missed_curfew_discipline",
+      category: "Accountability & Standards",
+      triggerLabel: "Missed Curfew / Discipline",
+      opening: { speaker: "player", mood: "defensive", text: "Look, I know I crossed the line last night and I'm not trying to duck it. I just hope we're handling this like adults and not turning it into a circus." },
+      choices: [
+        { id: "curf_suspend_standard", tone: "Firm / Challenging", label: "Enforce the standard—first-half benching, no debate.", playerReply: "I expected that. I'll take the hit and make sure I'm locked in when my number is called.", effects: { trust: -4, respect: 10, morale: -10, archetypeBonus: { Leader: { respect: 6, morale: 2 }, Sensitive: { morale: -6, transferRisk: 8 } }, ripple: { type: "team_discipline", amount: 6 } } },
+        { id: "curf_private_accountability", tone: "Direct / Tactical", label: "Skip the suspension—own it to the captains and run extra.", playerReply: "Facing the room is honestly harder than sitting, Coach. Let's do it before shootaround so we can move on.", effects: { trust: 6, respect: 4, morale: -2, ripple: { type: "team_chemistry", amount: 4 } } },
+        {
+          id: "curf_zero_tolerance", tone: "Transactional", label: "Full-game inactive plus a formal accountability contract.",
+          playerReply: "A full game? Feels steep compared to how other stuff gets brushed off around here.",
+          followUps: [
+            { id: "curf_hold_line", label: "The standard applies to everyone—sign off and reset.", effects: { trust: -12, respect: 8, morale: -16, transferRisk: 14, ripple: { type: "team_discipline", amount: 10 } } },
+            { id: "curf_conditional_probation", label: "Keep the inactive tag; clear the slate after 3 clean weeks.", effects: { trust: -2, respect: 6, morale: -8, addPromise: { type: "clean_conduct", label: "3-week discipline check before full trust returns", daysOut: 21 } } }
+          ]
+        }
+      ]
+    },
+    heavy_fatigue: {
+      id: "heavy_fatigue",
+      category: "Health & Load Management",
+      triggerLabel: "Heavy Fatigue",
+      opening: { speaker: "player", mood: "guarded", text: "My legs haven't felt right since the second road trip. I'm not asking out of anything—I just don't want to cost us a close game because I'm a step late." },
+      choices: [
+        { id: "fat_minute_cap", tone: "Collaborative", label: "Cap minutes for two games and protect your recovery.", playerReply: "Appreciate you listening to the GPS numbers instead of forcing me to gut it out. I'll give you maximum burst in shorter stints.", effects: { trust: 10, respect: 6, morale: 6, effort: 6, addPromise: { type: "load_cap", label: "Keep minutes under cap for next 2 games", daysOut: 6 }, ripple: { type: "bench_depth_morale", amount: 5 } } },
+        { id: "fat_push_through_streak", tone: "Firm / Challenging", label: "Tell them we need every ounce right now—treatment after.", playerReply: "Say less. Tape 'em up and put me in the starting five—we'll sleep when the stretch ends.", effects: { trust: -5, respect: 5, morale: -4, archetypeBonus: { Competitor: { morale: 7, trust: 4 }, "Team-First": { effort: 8 }, Sensitive: { morale: -9 } } } },
+        { id: "fat_film_only_day", tone: "Supportive", label: "Shut down live contact today; film and pool recovery only.", playerReply: "That actually helps a ton. My hips feel locked up from those flights.", effects: { trust: 7, respect: 5, morale: 7, gameplanCarry: -1 } }
+      ]
+    },
+    pre_rivalry_hype: {
+      id: "pre_rivalry_hype",
+      category: "Big-Game Edge",
+      triggerLabel: "Pre-Rivalry Hype",
+      opening: { speaker: "player", mood: "open", text: "Group chat's already loud and their guards are talking on social. You want us playing ice-cold execution tomorrow, or do you want some edge?" },
+      choices: [
+        { id: "riv_channel_edge", tone: "Collaborative", label: "Channel the edge into physicality—zero cheap shots.", playerReply: "Love that. Hit first on the glass, talk with the scoreboard, and don't hand them freebies at the line.", effects: { trust: 7, respect: 8, morale: 9, effort: 9, ripple: { type: "team_chemistry", amount: 5 } } },
+        { id: "riv_execution_first", tone: "Direct / Tactical", label: "Noise doesn't guard actions—stick to the scouting report.", playerReply: "Fair. Let them chase highlight clips while we execute the coverages.", effects: { trust: 4, respect: 9, morale: 3, archetypeBonus: { Leader: { morale: 6 } } } },
+        { id: "riv_challenge_spotlight", tone: "Transactional", label: "Put the matchup on them—this is why you came here.", playerReply: "Now we're talking. Tell the staff to clear the side—I want the toughest assignment all night.", effects: { trust: 6, respect: 6, morale: 12, archetypeBonus: { Mercenary: { morale: 6, effort: 6 } }, ripple: { type: "competitor_morale", amount: -3 } } }
+      ]
+    }
+  };
+
+  window.DIALOGUE_TREES = Object.assign({}, BASE_TREES, EXTRA_TREES);
+
+  window.resolveDialogueOutcome = function (playerRel, choiceEffects, day) {
+    const archMod = (choiceEffects.archetypeBonus && choiceEffects.archetypeBonus[playerRel.archetype]) || {};
+    const next = Object.assign({}, playerRel, { lastMeetingDay: day });
+    next.trust = clamp((next.trust || 60) + (choiceEffects.trust || 0) + (archMod.trust || 0));
+    next.respect = clamp((next.respect || 65) + (choiceEffects.respect || 0) + (archMod.respect || 0));
+    next.morale = clamp((next.morale || 68) + (choiceEffects.morale || 0) + (archMod.morale || 0));
+    if (choiceEffects.addPromise) {
+      next.openPromises = (next.openPromises || []).concat([{
+        id: `PROM_${day}_${Date.now()}`,
+        ...choiceEffects.addPromise,
+        deadlineDay: day + (choiceEffects.addPromise.daysOut || 7),
+        createdDay: day
+      }]);
+    }
+    return {
+      playerRel: next,
+      deltas: {
+        trust: next.trust - (playerRel.trust || 60),
+        respect: next.respect - (playerRel.respect || 65),
+        morale: next.morale - (playerRel.morale || 68),
+        effort: (choiceEffects.effort || 0) + (archMod.effort || 0),
+        leadership: (choiceEffects.leadership || 0) + (archMod.leadership || 0),
+        transferRisk: (choiceEffects.transferRisk || 0) + (archMod.transferRisk || 0)
+      },
+      ripple: choiceEffects.ripple || null,
+      businessTieIn: choiceEffects.businessTieIn || null
+    };
+  };
+
+  // Promise evaluation
+  function evaluatePromise(promise, stats, currentDay) {
+    const isPast = currentDay >= promise.deadlineDay;
+    switch (promise.type) {
+      case "start_or_mpg": {
+        const target = promise.targetMpg ?? 22;
+        const met = (stats.avgMinutes ?? 0) >= target || (stats.startedLastNGames ?? 0) >= (promise.minGames ?? 1);
+        return met ? "kept" : (isPast ? "broken" : "pending");
+      }
+      case "load_cap": {
+        const cap = promise.maxCapMpg ?? 20;
+        if ((stats.avgMinutes ?? 0) > cap) return "broken";
+        return isPast ? "kept" : "pending";
+      }
+      case "clean_conduct":
+        return (stats.conductIncidents ?? 0) > 0 ? "broken" : (isPast ? "kept" : "pending");
+      case "review_minutes":
+        return stats.reviewedRotation ? "kept" : (isPast ? "broken" : "pending");
+      case "reassess_usage":
+        return stats.reassessedUsage ? "kept" : (isPast ? "broken" : "pending");
+      default:
+        return isPast ? "kept" : "pending";
+    }
+  }
+
+  window.checkPlayerPromises = function ({ day, roster, dialogueTrees = window.DIALOGUE_TREES }) {
+    const rosterUpdates = {}, inboxEvents = [], pendingMeetings = [];
+    for (const player of roster || []) {
+      const rel = player.rel || {};
+      const promises = Array.isArray(rel.openPromises) ? rel.openPromises : [];
+      if (!promises.length) continue;
+      const stats = player.windowStats || {};
+      let nextRel = Object.assign({}, rel);
+      const remaining = [], statusLog = [];
+      for (const promise of promises) {
+        const verdict = evaluatePromise(promise, stats, day);
+        if (verdict === "pending") { remaining.push(promise); continue; }
+        if (verdict === "kept") {
+          nextRel.trust = clamp((nextRel.trust ?? 60) + 8);
+          nextRel.respect = clamp((nextRel.respect ?? 65) + 4);
+          nextRel.morale = clamp((nextRel.morale ?? 68) + 6);
+          statusLog.push({ promiseId: promise.id, verdict: "kept", label: promise.label });
+          continue;
+        }
+        nextRel.trust = clamp((nextRel.trust ?? 60) - 14);
+        nextRel.morale = clamp((nextRel.morale ?? 68) - 12);
+        statusLog.push({ promiseId: promise.id, verdict: "broken", label: promise.label });
+        const base = dialogueTrees && dialogueTrees.broken_promise;
+        const openingText = ((base && base.opening && base.opening.text) || "Coach, you looked me in the eye and promised me {promiseLabel}. That didn't happen.").replace("{promiseLabel}", promise.label);
+        const meetingPayload = {
+          treeId: "broken_promise", playerId: player.id, playerName: player.name, promiseId: promise.id, promiseType: promise.type, deadlineDay: promise.deadlineDay,
+          opening: { speaker: "player", mood: (base && base.opening && base.opening.mood) || "angry", text: openingText },
+          choices: (base && base.choices) || []
+        };
+        pendingMeetings.push(meetingPayload);
+        inboxEvents.push({
+          id: `PROM_BROKEN_${player.id}_${promise.id}_${day}`,
+          type: "dialogue_trigger", severity: "high", dropTime: "17:00", playerId: player.id,
+          title: `Broken Promise: ${player.name}`,
+          body: `${player.name} is calling out your missed commitment ("${promise.label}"). Office meeting queued.`,
+          meetingPayload
+        });
+      }
+      nextRel.openPromises = remaining;
+      rosterUpdates[player.id] = { rel: nextRel, statusLog };
+    }
+    return { rosterUpdates, inboxEvents, pendingMeetings };
+  };
+
+  // Minimal window stats (placeholder; real box scores can be wired later)
+  window.attachPromiseWindowStatsToRoster = function ({ roster, boxScoresByPlayer = {}, currentDay, programFlags = {} }) {
+    return (roster || []).map(p => {
+      const logs = boxScoresByPlayer[p.id] || [];
+      const recent = logs.slice(-3);
+      const avg = recent.length ? recent.reduce((s, g) => s + (g.minutes || 0), 0) / recent.length : 0;
+      let starts = 0;
+      for (let i = recent.length - 1; i >= 0; i--) { if (recent[i].started) starts++; else break; }
+      return Object.assign({}, p, {
+        windowStats: {
+          gamesPlayed: recent.length,
+          avgMinutes: Math.round(avg * 10) / 10,
+          startedLastNGames: starts,
+          usagePct: 0,
+          conductIncidents: 0,
+          reviewedRotation: false,
+          reassessedUsage: false
+        }
+      });
+    });
+  };
+
+  // Unified 5pm tick
+  window.runEndOfDayTick = function ({ day, roster = [], boxScoresByPlayer = {}, businessState, dayContext = {}, programFlags = {} }) {
+    const enriched = window.attachPromiseWindowStatsToRoster({ roster, boxScoresByPlayer, currentDay: day, programFlags });
+    const promiseResults = window.checkPlayerPromises({ day, roster: enriched });
+    const nextRoster = enriched.map(p => {
+      const u = promiseResults.rosterUpdates[p.id];
+      return u ? Object.assign({}, p, { rel: u.rel }) : p;
+    });
+    let businessResults = { state: businessState, inboxEvents: [], daySummaryLine: "" };
+    if (window.Business && businessState) {
+      businessResults.state = Business.processDay({ business: businessState }, Object.assign({ day }, dayContext));
+      // Note: processDay mutates; re-ensure for safety
+      businessResults.state = Business.ensure({ business: businessResults.state });
+    }
+    const inboxQueue = [...(promiseResults.inboxEvents || []), ...(businessResults.inboxEvents || [])]
+      .map(e => Object.assign({ day, dropTime: e.dropTime || "17:00", severity: e.severity || "low", read: false }, e))
+      .sort((a, b) => (({ high: 3, medium: 2, low: 1 }[b.severity] || 0) - ({ high: 3, medium: 2, low: 1 }[a.severity] || 0)));
+    const brokenCount = promiseResults.pendingMeetings.length;
+    const keptCount = Object.values(promiseResults.rosterUpdates).reduce((s, u) => s + (u.statusLog || []).filter(x => x.verdict === "kept").length, 0);
+    return {
+      day, roster: nextRoster, businessState: businessResults.state, inboxQueue,
+      pendingMeetings: promiseResults.pendingMeetings,
+      daySummary: { lines: [`Promises: ${keptCount} kept${brokenCount ? `, ${brokenCount} broken` : ""}`], counts: { inboxItems: inboxQueue.length, meetingsQueued: brokenCount, promisesKept: keptCount, promisesBroken: brokenCount } }
+    };
+  };
+
+  // Ensure players have a rel object
+  window.ensurePlayerRel = function (player) {
+    player.rel = player.rel || { trust: 60, respect: 65, morale: player.morale || 68, archetype: "Competitor", openPromises: [], lastMeetingDay: -10 };
+    return player.rel;
+  };
+
+  console.log("%cHC–Player Dialogue Engine loaded (" + Object.keys(window.DIALOGUE_TREES).length + " trees)", "color:#c9a227;font-weight:bold");
+})();
+
+/* ---------- Expanded trees & deeper branches ---------- */
+(function () {
+  if (!window.DIALOGUE_TREES) return;
+
+  // Deeper follow-ups on existing trees
+  const pt = window.DIALOGUE_TREES.playing_time;
+  if (pt && pt.choices) {
+    const promise = pt.choices.find(c => c.id === 'pt_promise_minutes');
+    if (promise && !promise.followUps) {
+      promise.followUps = [
+        { id: 'pt_promise_hold', label: 'I will hold up my end. Get ready.', effects: { trust: 4, morale: 6, effort: 4 } },
+        { id: 'pt_promise_conditional', label: 'Only if your defensive metrics improve.', effects: { respect: 6, trust: -2, morale: -4, archetypeBonus: { Competitor: { effort: 8 } } } }
+      ];
+    }
+  }
+
+  // New tree: transfer portal pressure
+  window.DIALOGUE_TREES.transfer_portal = {
+    id: 'transfer_portal',
+    category: 'Retention',
+    triggerLabel: 'Portal Rumors',
+    opening: { speaker: 'player', mood: 'serious', text: 'Coach, agents and other programs have been reaching out. I wanted to hear it from you first before anything moves.' },
+    choices: [
+      { id: 'tp_reassure', tone: 'Supportive', label: 'Tell them you are building the roster around them.', playerReply: 'That helps. I just need to know I am not going to get buried when the portal opens.', effects: { trust: 10, morale: 8, transferRisk: -12 }, followUps: [
+        { id: 'tp_role_clarity', label: 'You are in the top 6. That is not changing.', effects: { trust: 6, respect: 5, addPromise: { type: 'start_or_mpg', label: 'Remain in top 6 rotation through portal window', daysOut: 21 } } },
+        { id: 'tp_earn_it', label: 'Minutes are earned every week. Keep working.', effects: { respect: 7, trust: -3, morale: -5, archetypeBonus: { Competitor: { effort: 10 }, Sensitive: { transferRisk: 10 } } } }
+      ]},
+      { id: 'tp_open_door', tone: 'Direct', label: 'If you want to explore, I will not stand in the way.', playerReply: 'Appreciate the honesty. I will take a few calls and come back to you.', effects: { trust: 4, respect: 6, morale: -8, transferRisk: 18 } }
+    ]
+  };
+
+  // New tree: leadership conflict
+  window.DIALOGUE_TREES.leadership_conflict = {
+    id: 'leadership_conflict',
+    category: 'Locker Room',
+    triggerLabel: 'Captain Conflict',
+    opening: { speaker: 'player', mood: 'frustrated', text: 'The other captains and I are not on the same page. Practices have been tense and it is starting to show in games.' },
+    choices: [
+      { id: 'lc_mediate', tone: 'Collaborative', label: 'Sit both of you down tomorrow and clear it.', playerReply: 'I will be there. Just make sure it is not me getting blamed for everything.', effects: { trust: 6, respect: 5, teamChemistry: 8 }, followUps: [
+        { id: 'lc_equal_voice', label: 'Both of you talk. I will referee.', effects: { respect: 8, morale: 4 } },
+        { id: 'lc_your_side', label: 'I hear you. I will back your standard.', effects: { trust: 8, morale: 6, ripple: { type: 'competitor_morale', amount: -3 } } }
+      ]},
+      { id: 'lc_challenge', tone: 'Firm', label: 'Leaders solve this themselves. Bring me a plan.', playerReply: 'Fine. We will handle it. Just do not be surprised if it gets louder first.', effects: { respect: 7, trust: -2, morale: -4, archetypeBonus: { Leader: { respect: 6, effort: 5 } } } }
+    ]
+  };
+
+  console.log('%cDialogue trees expanded (' + Object.keys(window.DIALOGUE_TREES).length + ' total)', 'color:#c9a227');
+})();
+
+</script>
+<script>
+/**
+ * Dialogue Modal UI + 5pm Tick Wiring — Program Builder 3.2
+ * Additive: launches meetings from roster, runs end-of-day tick on day-end.
+ */
+(function () {
+  'use strict';
+
+  // ---------- Dialogue Modal ----------
+  let activeMeeting = null;
+
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
+
+  function openDialogue(player, treeId) {
+    if (!window.DIALOGUE_TREES || !player) return;
+    const tree = window.DIALOGUE_TREES[treeId];
+    if (!tree) return;
+    ensurePlayerRel(player);
+    activeMeeting = { player, tree, turn: 1, history: [] };
+    renderDialogueModal();
+  }
+
+  function renderDialogueModal() {
+    if (!activeMeeting) return;
+    const { player, tree } = activeMeeting;
+    const rel = player.rel;
+    let html = `
+      <div class="overlay" id="dlg-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center">
+        <article class="card" style="max-width:520px;width:92%;max-height:80vh;overflow:auto;background:#1a1f2e;color:#eee;padding:18px;border-radius:12px">
+          <header style="display:flex;justify-content:space-between;align-items:center">
+            <div><p class="kicker" style="margin:0;color:#c9a227">${esc(tree.category)}</p><h3 style="margin:4px 0">${esc(player.name)}</h3></div>
+            <button id="dlg-close" style="background:none;border:0;color:#aaa;font-size:20px;cursor:pointer">×</button>
+          </header>
+          <p class="meta" style="color:#aaa">Trust ${rel.trust} · Respect ${rel.respect} · ${rel.archetype}</p>
+          <div id="dlg-body">
+            <p style="background:#252a3a;padding:12px;border-radius:8px"><b>${esc(tree.opening.speaker === 'player' ? player.name : 'Coach')}:</b> ${esc(tree.opening.text)}</p>
+            <div class="choices" style="margin-top:12px">`;
+    (tree.choices || []).forEach(ch => {
+      html += `<button class="chip" data-choice="${esc(ch.id)}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;background:#2a3142;border:1px solid #3e4d63;color:#eee;border-radius:8px;cursor:pointer">${esc(ch.label)}</button>`;
+    });
+    html += `</div></div></article></div>`;
+    document.body.insertAdjacentHTML('beforeend', html);
+    document.getElementById('dlg-close').onclick = closeDialogue;
+    document.querySelectorAll('#dlg-overlay [data-choice]').forEach(btn => {
+      btn.onclick = () => choose(btn.dataset.choice);
+    });
+  }
+
+  function choose(choiceId) {
+    if (!activeMeeting) return;
+    const { player, tree } = activeMeeting;
+    const choice = (tree.choices || []).find(c => c.id === choiceId);
+    if (!choice) return;
+    const day = (window.G && window.G.week) || 1;
+    const outcome = resolveDialogueOutcome(player.rel, choice.effects || {}, day);
+    player.rel = outcome.playerRel;
+    // Show reply
+    const body = document.getElementById('dlg-body');
+    if (body) {
+      body.innerHTML = `<p style="background:#252a3a;padding:12px;border-radius:8px"><b>${esc(player.name)}:</b> ${esc(choice.playerReply || '…')}</p>
+        <p class="meta" style="margin-top:10px;color:#c9a227">Trust ${outcome.deltas.trust >= 0 ? '+' : ''}${outcome.deltas.trust} · Morale ${outcome.deltas.morale >= 0 ? '+' : ''}${outcome.deltas.morale}</p>
+        <div class="row" style="margin-top:14px"><button class="primary" id="dlg-done">Close</button></div>`;
+      document.getElementById('dlg-done').onclick = closeDialogue;
+    }
+    if (typeof toast === 'function') toast(`${player.name}: meeting complete`);
+    if (typeof save === 'function') save();
+  }
+
+  function closeDialogue() {
+    const ov = document.getElementById('dlg-overlay');
+    if (ov) ov.remove();
+    activeMeeting = null;
+  }
+
+  
+  function showTreePicker(player) {
+    if (!window.DIALOGUE_TREES) return;
+    const trees = Object.values(window.DIALOGUE_TREES);
+    let html = `<div class="overlay" id="tree-picker" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;display:flex;align-items:center;justify-content:center">
+      <article class="card" style="max-width:480px;width:90%;background:#1a1f2e;color:#eee;padding:16px;border-radius:12px">
+        <header style="display:flex;justify-content:space-between"><h3>Talk to ${esc(player.name)}</h3><button id="pick-close" style="background:none;border:0;color:#aaa;font-size:18px">×</button></header>
+        <div style="margin-top:10px;max-height:60vh;overflow:auto">`;
+    trees.forEach(t => {
+      html += `<button class="chip" data-tree="${esc(t.id)}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;background:#2a3142;border:1px solid #3e4d63;color:#eee;border-radius:8px">${esc(t.triggerLabel || t.id)}<small style="display:block;opacity:.7">${esc(t.category)}</small></button>`;
+    });
+    html += `</div></article></div>`;
+    document.body.insertAdjacentHTML('beforeend', html);
+    document.getElementById('pick-close').onclick = () => document.getElementById('tree-picker').remove();
+    document.querySelectorAll('#tree-picker [data-tree]').forEach(btn => {
+      btn.onclick = () => {
+        document.getElementById('tree-picker').remove();
+        openDialogue(player, btn.dataset.tree);
+      };
+    });
+  }
+
+  window.openDialogue = openDialogue;
+
+  // Quick launcher button on roster cards (injected after render)
+  const origRender = window.render;
+  if (typeof origRender === 'function') {
+    window.render = function () {
+      const ret = origRender.apply(this, arguments);
+      setTimeout(() => {
+        if (window.tab === 'roster' && window.G && window.G.roster) {
+          document.querySelectorAll('.card').forEach(card => {
+            const nameEl = card.querySelector('h3');
+            if (!nameEl) return;
+            const name = nameEl.textContent.trim();
+            const player = window.G.roster.find(p => p.name === name);
+            if (!player || card.querySelector('.dlg-launch')) return;
+            const btn = document.createElement('button');
+            btn.className = 'chip dlg-launch';
+            btn.textContent = 'Talk';
+            btn.style.marginTop = '8px';
+            btn.onclick = () => showTreePicker(player);
+            card.appendChild(btn);
+          });
+        }
+      }, 50);
+      return ret;
+    };
+  }
+
+  // ---------- 5pm Tick Wiring ----------
+  const origDayEnd = window.DESK_ACTS && window.DESK_ACTS['day-end'];
+  if (origDayEnd) {
+    window.DESK_ACTS['day-end'] = function () {
+      const result = origDayEnd.apply(this, arguments);
+      try {
+        if (window.G && window.runEndOfDayTick && window.Business) {
+          const tick = runEndOfDayTick({
+            day: window.G.week || 1,
+            roster: window.G.roster || [],
+            boxScoresByPlayer: {},
+            businessState: Business.ensure(window.G),
+            dayContext: {}
+          });
+          // Surface inbox items
+          if (tick.inboxQueue && tick.inboxQueue.length && window.Inbox && Inbox.box) {
+            const box = Inbox.box(window.G);
+            tick.inboxQueue.forEach(ev => {
+              box.items = box.items || [];
+              box.items.unshift({
+                id: ev.id || `tick${Date.now()}`,
+                key: 'tick',
+                t: 'player',
+                from: { n: ev.playerName || 'Program', r: 'Office' },
+                s: ev.title || 'End of day',
+                b: ev.body || '',
+                o: [],
+                st: 'open',
+                season: window.G.season,
+                week: window.G.week
+              });
+            });
+          }
+          if (typeof toast === 'function' && tick.daySummary) {
+            toast(tick.daySummary.lines.join(' · '));
+          }
+        }
+      } catch (e) { console.warn('5pm tick error', e); }
+      return result;
+    };
+  }
+
+  console.log('%cDialogue modal + 5pm tick wiring active', 'color:#c9a227');
+})();
+
+</script>
+<script>
+/**
+ * Player Relationship & Intervention Engine V2 — Additive layer
+ * Adds 3-turn Minutes Drop and Shooting Slump trees with archetype overlays,
+ * automatic trigger hooks, and promise/business coupling.
+ */
+(function () {
+  'use strict';
+
+  if (!window.DIALOGUE_TREES) window.DIALOGUE_TREES = {};
+
+  // ---------- minutes_drop_v2 ----------
+  window.DIALOGUE_TREES.minutes_drop_v2 = {
+    id: 'minutes_drop_v2',
+    category: 'Role & Minutes',
+    triggerLabel: 'Minutes Drop',
+    staffCost: 1.0,
+    openingByArchetype: {
+      alpha_scorer: "Coach, I saw the box scores. Going from {{minutes.seasonAvg}} to {{minutes.last3Avg}} minutes isn't an accident. What's going on?",
+      culture_glue: "I know we're trying different looks, Coach, and I want us to win—but my role has shrunk over the last three games. I just want to know where I stand.",
+      mercenary_portal_risk: "My family and my rep already noticed the drop. I didn't come here to play {{minutes.last3Avg}} minutes a night. What's the plan?"
+    },
+    choices: [
+      {
+        id: 't1_data', tone: 'Data-Backed', label: 'Show the film on defensive slippage.',
+        routesTo: 't2_pushback_data',
+        trustByArch: { alpha_scorer: 2, culture_glue: 4, mercenary_portal_risk: -1 },
+        playerReplyByArch: {
+          alpha_scorer: "Fine, put the film on. If it's about stops, I'll take the tough assignment—just don't tell me I can't score my way onto the floor.",
+          culture_glue: "Fair enough. I can clean up the closeouts. Just tell me what benchmark gets me back in the closing group.",
+          mercenary_portal_risk: "Tape cuts both ways. I've seen other players make mistakes and stay out there. Are you actually looking to play me?"
+        }
+      },
+      {
+        id: 't1_empathetic', tone: 'Empathetic', label: 'Acknowledge the communication gap.',
+        routesTo: 't2_pushback_matchup',
+        trustByArch: { alpha_scorer: -1, culture_glue: 5, mercenary_portal_risk: 0 },
+        playerReplyByArch: {
+          alpha_scorer: "Matchups are fine once, not three games in a row. When the game is tight, I should be out there.",
+          culture_glue: "I appreciate you saying that. I just don't want to guess game to game what my job is.",
+          mercenary_portal_risk: "Communication helps, Coach, but scouts and collectives don't watch our meetings—they watch minutes."
+        }
+      },
+      {
+        id: 't1_firm', tone: 'Firm', label: 'Minutes are earned, not grandfathered.',
+        routesTo: 't2_pushback_challenge',
+        trustByArch: { alpha_scorer: 1, culture_glue: -2, mercenary_portal_risk: -5 },
+        playerReplyByArch: {
+          alpha_scorer: "Say less. I'll bring it tomorrow—and when I win those reps, I expect the minutes to match.",
+          culture_glue: "I've always brought it in practice. I just want to make sure the standard is the same for everybody.",
+          mercenary_portal_risk: "If practice is all that matters, fine. But don't be surprised if I start thinking about where I'm actually valued."
+        }
+      },
+      {
+        id: 't1_direct_fix', tone: 'Direct Reset', label: 'Map a clear path back to target minutes.',
+        routesTo: 't2_pushback_commit',
+        trustByArch: { alpha_scorer: 4, culture_glue: 3, mercenary_portal_risk: 4 },
+        playerReplyByArch: {
+          alpha_scorer: "That's what I wanted to hear. Give me the number and I'll handle my end.",
+          culture_glue: "Thank you, Coach. Having a clear plan makes it easy to lock in with the group.",
+          mercenary_portal_risk: "Alright. If you mean {{minutes.targetFloor}}, let's make it real—not just coach talk."
+        }
+      }
+    ],
+    turn2Choices: [
+      {
+        id: 't2_promise_minutes', tone: 'Formal Promise', label: 'Guarantee target minutes over next 3 games.',
+        routesTo: 't3_promise_set',
+        trustByArch: { alpha_scorer: 6, culture_glue: 5, mercenary_portal_risk: 7 },
+        effects: { addPromise: { type: 'minutes_floor', label: 'Minutes floor over next 3 games', daysOut: 10 } }
+      },
+      {
+        id: 't2_promise_film', tone: 'Conditional', label: 'Start next game if defensive marks are hit.',
+        routesTo: 't3_conditional_set',
+        trustByArch: { alpha_scorer: 4, culture_glue: 6, mercenary_portal_risk: 2 },
+        effects: { addPromise: { type: 'start_next_game_conditional', label: 'Conditional start if practice metrics hit', daysOut: 7 } }
+      },
+      {
+        id: 't2_no_promise_honest', tone: 'Honest Boundary', label: 'No hard number while rotation is tight.',
+        routesTo: 't3_boundary_close',
+        trustByArch: { alpha_scorer: -4, culture_glue: 1, mercenary_portal_risk: -6 }
+      },
+      {
+        id: 't2_hardline', tone: 'Hardline', label: 'Win your minutes back.',
+        routesTo: 't3_hardline_close',
+        trustByArch: { alpha_scorer: -6, culture_glue: -5, mercenary_portal_risk: -10 }
+      }
+    ]
+  };
+
+  // ---------- shooting_slump_v2 ----------
+  window.DIALOGUE_TREES.shooting_slump_v2 = {
+    id: 'shooting_slump_v2',
+    category: 'Confidence & Mechanics',
+    triggerLabel: 'Shooting Slump',
+    staffCost: 1.0,
+    openingByArchetype: {
+      alpha_scorer: "Coach, I know the numbers look ugly—{{shooting.last3Pct}} over the last three—but I'm not losing confidence. You want me passing up open looks?",
+      culture_glue: "I've been rushing some of my catches lately, Coach, and I hate feeling like I'm hurting the spacing. How do you want to handle it?",
+      mercenary_portal_risk: "Everyone's talking about the slump like I forgot how to shoot. Half of those were bad spacing or late clocks. What are we changing?"
+    },
+    choices: [
+      {
+        id: 't1_data', tone: 'Data-Backed', label: 'Clean up the shot diet from the chart.',
+        routesTo: 't2_pushback_shot_diet',
+        trustByArch: { alpha_scorer: 2, culture_glue: 4, mercenary_portal_risk: -1 }
+      },
+      {
+        id: 't1_empathetic', tone: 'Empathetic', label: 'Shooters go cold—trust the next clean one.',
+        routesTo: 't2_pushback_rhythm',
+        trustByArch: { alpha_scorer: 0, culture_glue: 6, mercenary_portal_risk: 1 }
+      },
+      {
+        id: 't1_firm', tone: 'Firm', label: 'Hunt paint or kick-outs until the rim opens.',
+        routesTo: 't2_pushback_discipline',
+        trustByArch: { alpha_scorer: -2, culture_glue: 1, mercenary_portal_risk: -4 }
+      },
+      {
+        id: 't1_direct_fix', tone: 'Direct Reset', label: 'Lock in game-speed reps and cleaner looks.',
+        routesTo: 't2_pushback_reset',
+        trustByArch: { alpha_scorer: 3, culture_glue: 4, mercenary_portal_risk: 3 }
+      }
+    ],
+    turn2Choices: [
+      {
+        id: 't2_promise_green_light', tone: 'Formal Promise', label: 'Protect green light for next 2 games.',
+        routesTo: 't3_promise_volume',
+        trustByArch: { alpha_scorer: 7, culture_glue: 4, mercenary_portal_risk: 8 },
+        effects: { addPromise: { type: 'shot_volume_floor', label: 'Protected shot volume next 2 games', daysOut: 7 } }
+      },
+      {
+        id: 't2_promise_action', tone: 'Conditional', label: 'Two designed actions early next game.',
+        routesTo: 't3_conditional_actions',
+        trustByArch: { alpha_scorer: 5, culture_glue: 6, mercenary_portal_risk: 3 },
+        effects: { addPromise: { type: 'designed_actions_next_game', label: 'Designed actions next game', daysOut: 5 } }
+      },
+      {
+        id: 't2_no_promise_honest', tone: 'Honest Boundary', label: 'No volume guarantees—earn rhythm in practice.',
+        routesTo: 't3_boundary_close',
+        trustByArch: { alpha_scorer: -4, culture_glue: 2, mercenary_portal_risk: -5 }
+      },
+      {
+        id: 't2_hardline', tone: 'Hardline', label: 'Shorten stint until the cold streak is managed.',
+        routesTo: 't3_hardline_close',
+        trustByArch: { alpha_scorer: -7, culture_glue: -4, mercenary_portal_risk: -9 }
+      }
+    ]
+  };
+
+  // ---------- Relationship state helpers ----------
+  window.ensureRelationship = function (player) {
+    player.relationship = player.relationship || {
+      trust: 60,
+      trustDelta7d: 0,
+      riskBand: 'amber',
+      lastMeetingDate: null,
+      openPromiseIds: [],
+      cooldowns: {},
+      flags: []
+    };
+    const t = player.relationship.trust;
+    player.relationship.riskBand = t >= 70 ? 'green' : t >= 45 ? 'amber' : 'red';
+    return player.relationship;
+  };
+
+  // ---------- Automatic trigger scanner ----------
+  window.scanRelationshipTriggers = function (g) {
+    if (!g || !g.roster) return [];
+    const triggers = [];
+    const day = g.week || 1;
+    g.roster.forEach(p => {
+      const rel = window.ensureRelationship(p);
+      // Minutes drop (simplified)
+      if ((p.recentMinDrop || 0) >= 20 && !(rel.cooldowns.minutes_drop > day)) {
+        triggers.push({
+          triggerId: `trg_min_${p.id}_${day}`,
+          playerId: p.id,
+          playerName: p.name,
+          triggerType: 'minutes_drop',
+          treeId: 'minutes_drop_v2',
+          priority: 'action_required',
+          title: `${p.name} — minutes declining`,
+          body: `Minutes have dropped. Trust is ${rel.trust}. Suggested: Playing time discussion.`,
+          hcHourCost: 1.0
+        });
+      }
+      // Shooting slump (simplified)
+      if ((p.recentFgDrop || 0) >= 10 && !(rel.cooldowns.shooting_slump > day)) {
+        triggers.push({
+          triggerId: `trg_slp_${p.id}_${day}`,
+          playerId: p.id,
+          playerName: p.name,
+          triggerType: 'shooting_slump',
+          treeId: 'shooting_slump_v2',
+          priority: 'action_required',
+          title: `${p.name} — shooting slump`,
+          body: `Efficiency has fallen. Suggested: Confidence and shooting conversation.`,
+          hcHourCost: 1.0
+        });
+      }
+      // Trust decline
+      if (rel.trust < 45 && !(rel.cooldowns.trust_decline > day)) {
+        triggers.push({
+          triggerId: `trg_trust_${p.id}_${day}`,
+          playerId: p.id,
+          playerName: p.name,
+          triggerType: 'trust_decline',
+          treeId: 'check_in_leadership',
+          priority: 'advisory',
+          title: `${p.name} — trust low`,
+          body: `Trust is ${rel.trust}. Relationship repair recommended.`,
+          hcHourCost: 0.5
+        });
+      }
+    });
+    return triggers;
+  };
+
+  // ---------- Hook into daily brief / paint ----------
+  const origBrief = window.generateDailyBrief;
+  if (typeof origBrief === 'function') {
+    window.generateDailyBrief = function (state) {
+      const base = origBrief(state);
+      if (window.scanRelationshipTriggers && state) {
+        const triggers = scanRelationshipTriggers(state);
+        base.relationshipTriggers = triggers;
+        triggers.forEach(t => {
+          base.inboxItems = base.inboxItems || [];
+          base.inboxItems.push({
+            time: 'Now',
+            title: t.title,
+            body: t.body,
+            tone: t.priority === 'action_required' ? 'bad' : 'neutral',
+            action: 'open_dialogue',
+            treeId: t.treeId,
+            playerId: t.playerId
+          });
+        });
+      }
+      return base;
+    };
+  }
+
+  console.log('%cRelationship Engine V2 loaded (minutes_drop_v2 + shooting_slump_v2 + triggers)', 'color:#c9a227;font-weight:bold');
+})();
+
+</script>
+<script>
+/**
+ * Deterministic Off-Court Network Generator — Program Builder 3.2
+ * Generates stable family, HS/AAU coaches, position-coach bond, and NIL advisor
+ * from playerId + worldSeed. Manual overrides always win.
+ */
+(function () {
+  'use strict';
+
+  const POOLS = {
+    parentFirstFemale: ["Denise","Tamika","Rachel","Angela","Monique","Carla","Tanya","Kimberly","Sharon","Lydia","Brenda","Nadia","Kendra","Tiffany","Simone","Yolanda","Patricia","Valerie","Rhonda","Alicia","Erika","Sandra","Michelle","Carmen"],
+    parentFirstMale: ["Marcus","Derrick","Kevin","Anthony","Terrence","Raymond","Keith","Victor","Greg","Darren","Andre","Maurice","Trevor","Hector","Ronald","Byron","Craig","Devon","Walter","Lionel","Jerome","Shawn","Edwin","Curtis"],
+    coachFirstNeutral: ["Tasha","Ray","Denise","Corey","Kelli","Malik","Jordan","Stacey","Dwayne","Carla","Bret","Lamar","Trina","Gabe","Sherry","Vince","Nicky","Renee","Darryl","Kim","Pat","Chris","Avery","Devon"],
+    surnames: ["Brooks","Vance","Bell","Morales","Jenkins","Carter","Hayes","Rivera","Coleman","Foster","Reed","Simmons","Dixon","Wallace","Grant","Ellis","Howard","Barnes","Henderson","Cruz","Mitchell","Sanders","Webb","Price"],
+    guardianStances: ["protective_of_minutes","development_first","nil_focused","exposure_driven","team_chemistry","academics_first"],
+    advisorAgencies: ["Independent NIL","Baseline Athlete Group","Summit Collective Partners","CourtSide Advisory","NextGen Player Rep","Harbor Sports Marketing"],
+    communicationStyles: ["data_backed","empathetic","direct","demand"],
+    aauCircuits: ["National Circuit","Regional Premier","Independent Showcase","Mid-Atlantic Elite","Southeast Gold"]
+  };
+
+  function hashSeed(input) {
+    let h = 2166136261;
+    for (let i = 0; i < input.length; i++) {
+      h ^= input.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function createRng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const pick = (arr, rand) => arr[Math.floor(rand() * arr.length)];
+  const rangeInt = (min, max, rand) => Math.floor(rand() * (max - min + 1)) + min;
+
+  window.generateOffCourtNetwork = function (player, positionCoaches = [], worldSeed = "2026_27") {
+    if (!player || !player.id) return null;
+    const rand = createRng(hashSeed(`${worldSeed}:${player.id}:network_v1`));
+
+    // Household
+    const roll = rand();
+    const householdStructure =
+      roll < 0.58 ? "two_parent" :
+      roll < 0.82 ? "single_parent_mother" :
+      roll < 0.92 ? "single_parent_father" : "extended_guardian";
+
+    const pickStance = () => {
+      const r = rand();
+      const arch = player.archetype || player.relationship?.archetype || "culture_glue";
+      if (arch === "alpha_scorer" || arch === "Competitor") {
+        return r < 0.45 ? "protective_of_minutes" : r < 0.75 ? "nil_focused" : "development_first";
+      }
+      if (arch === "mercenary_portal_risk" || arch === "Mercenary") {
+        return r < 0.55 ? "nil_focused" : r < 0.85 ? "exposure_driven" : "protective_of_minutes";
+      }
+      return r < 0.55 ? "development_first" : r < 0.85 ? "team_chemistry" : "protective_of_minutes";
+    };
+
+    const makeFirst = (pool) => {
+      let name = pick(pool, rand);
+      if (name === player.firstName) name = pick(pool, rand);
+      return name;
+    };
+
+    const guardians = [];
+    const altSurname = rand() < 0.18 ? pick(POOLS.surnames, rand) : (player.lastName || "Player");
+
+    if (householdStructure === "two_parent") {
+      guardians.push(
+        { guardianId: `g_${player.id}_a`, name: `${makeFirst(POOLS.parentFirstFemale)} ${player.lastName || "Player"}`, relation: "Mother", bondWithHc: rangeInt(48, 78, rand), influence: rangeInt(65, 92, rand), stance: pickStance() },
+        { guardianId: `g_${player.id}_b`, name: `${makeFirst(POOLS.parentFirstMale)} ${altSurname}`, relation: "Father", bondWithHc: rangeInt(42, 76, rand), influence: rangeInt(60, 88, rand), stance: pickStance() }
+      );
+    } else if (householdStructure === "single_parent_mother") {
+      guardians.push({ guardianId: `g_${player.id}_a`, name: `${makeFirst(POOLS.parentFirstFemale)} ${player.lastName || "Player"}`, relation: "Mother", bondWithHc: rangeInt(48, 82, rand), influence: rangeInt(78, 96, rand), stance: pickStance() });
+    } else if (householdStructure === "single_parent_father") {
+      guardians.push({ guardianId: `g_${player.id}_a`, name: `${makeFirst(POOLS.parentFirstMale)} ${player.lastName || "Player"}`, relation: "Father", bondWithHc: rangeInt(45, 80, rand), influence: rangeInt(75, 95, rand), stance: pickStance() });
+    } else {
+      guardians.push({ guardianId: `g_${player.id}_a`, name: `${makeFirst(POOLS.parentFirstFemale)} ${altSurname}`, relation: rand() < 0.5 ? "Grandmother" : "Aunt / Guardian", bondWithHc: rangeInt(50, 82, rand), influence: rangeInt(70, 92, rand), stance: pickStance() });
+    }
+
+    // Advisor
+    const nilTier = player.nilTier || "rotation_nil";
+    const advisorChance = nilTier === "starter_nil" ? 0.75 : nilTier === "rotation_nil" ? 0.35 : 0.05;
+    const advisor = rand() < advisorChance ? {
+      name: `${pick(POOLS.coachFirstNeutral, rand)} ${pick(POOLS.surnames, rand)}`,
+      agency: pick(POOLS.advisorAgencies, rand),
+      stance: (player.archetype === "mercenary_portal_risk" || player.archetype === "Mercenary") ? "hardball" :
+              (player.archetype === "alpha_scorer" || player.archetype === "Competitor") ? "transactional" : "collaborative",
+      leverage: nilTier === "starter_nil" ? rangeInt(60, 88, rand) : rangeInt(35, 65, rand)
+    } : null;
+
+    // Position coach bond
+    const pos = player.pos || player.primaryPosition || "G";
+    const unit = ["PG","CG","SG","G"].includes(pos) ? "Guards" : ["SF","WF","Wing","F"].includes(pos) ? "Wings" : "Bigs";
+    const coach = (positionCoaches.find(c => c.unit === unit) || positionCoaches[0] || { name: "Position Coach", communicationStyle: "direct", unit });
+    const preferredStyle = pick(POOLS.communicationStyles, rand);
+    const styleBonus = coach.communicationStyle === preferredStyle ? 10 : -4;
+    const classBonus = { FR: 0, SO: 5, JR: 9, SR: 12, GR: 12 }[player.cls || player.classYear || "SO"] || 0;
+    const coachBond = Math.max(25, Math.min(95, 52 + styleBonus + classBonus + rangeInt(-10, 12, rand)));
+
+    return {
+      family: { householdStructure, guardians, advisor },
+      highSchoolCoach: { name: `${pick(POOLS.coachFirstNeutral, rand)} ${pick(POOLS.surnames, rand)}`, bondWithHc: rangeInt(38, 86, rand) },
+      aauCoach: { name: `${pick(POOLS.coachFirstNeutral, rand)} ${pick(POOLS.surnames, rand)}`, circuit: pick(POOLS.aauCircuits, rand), bondWithHc: rangeInt(40, 88, rand) },
+      staffAssignments: {
+        positionCoach: { ...coach, bond: coachBond, preferredStyle }
+      },
+      generated: true
+    };
+  };
+
+  // Attach to roster on demand
+  window.ensureOffCourtNetwork = function (player, worldSeed) {
+    if (!player.offCourt || !player.offCourt.generated) {
+      player.offCourt = window.generateOffCourtNetwork(player, [], worldSeed || (window.G && window.G.worldSeed) || "2026_27");
+    }
+    return player.offCourt;
+  };
+
+  console.log('%cOff-court network generator loaded', 'color:#c9a227');
+})();
+
+</script>
+<script>
+/**
+ * Relationship Actions — Program Builder 3.2
+ * Off-court touchpoints that cost staff hours and move bonds / trust / development.
+ * Additive; respects cooldowns and capacity.
+ */
+(function () {
+  'use strict';
+
+  const ACTIONS = {
+    parent_check_in_call: {
+      label: "Parent check-in call",
+      handlers: ["head_coach"],
+      hourCost: { head_coach: 0.25 },
+      cooldownDays: 10,
+      scope: "per_guardian",
+      base: { bond: [4, 8], trust: [2, 4] }
+    },
+    parent_crisis_call: {
+      label: "Parent crisis call",
+      handlers: ["head_coach"],
+      hourCost: { head_coach: 0.5 },
+      cooldownDays: 14,
+      scope: "per_player",
+      base: { bond: [6, 12], trust: [3, 6] },
+      failureIfOverduePromise: { bond: -4, trust: -3 }
+    },
+    aau_coach_text: {
+      label: "AAU coach text",
+      handlers: ["head_coach", "assistant_coach"],
+      hourCost: { head_coach: 0.1, assistant_coach: 0.1 },
+      cooldownDays: 7,
+      scope: "per_coach",
+      base: { bond: [2, 5], trust: [1, 2] },
+      propagateShared: true
+    },
+    aau_coach_clip_share: {
+      label: "AAU clip share",
+      handlers: ["head_coach", "assistant_coach"],
+      hourCost: { head_coach: 0.25, assistant_coach: 0.25 },
+      cooldownDays: 14,
+      scope: "per_coach",
+      base: { bond: [5, 9], trust: [2, 4] },
+      propagateShared: true
+    },
+    hs_coach_touchpoint: {
+      label: "HS coach touchpoint",
+      handlers: ["head_coach", "assistant_coach"],
+      hourCost: { head_coach: 0.15, assistant_coach: 0.15 },
+      cooldownDays: 14,
+      scope: "per_coach",
+      base: { bond: [3, 6], trust: [1, 3] }
+    },
+    pos_coach_film_session: {
+      label: "Position coach film",
+      handlers: ["position_coach"],
+      hourCost: { assistant_coach: 0.5 },
+      cooldownDays: 5,
+      scope: "per_player",
+      base: { bond: [4, 9], trust: [2, 5], dev: [4, 8] }
+    },
+    hc_joined_film_session: {
+      label: "HC + position film",
+      handlers: ["head_coach", "position_coach"],
+      hourCost: { head_coach: 0.5, assistant_coach: 0.5 },
+      cooldownDays: 10,
+      scope: "per_player",
+      base: { bond: [6, 6], trust: [5, 9], dev: [6, 10] }
+    }
+  };
+
+  function randRange(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function canRun(g, actionId, targetKey) {
+    const act = ACTIONS[actionId];
+    if (!act) return { ok: false, reason: "Unknown action" };
+    g._actionCooldowns = g._actionCooldowns || {};
+    const key = `${actionId}:${targetKey}`;
+    const until = g._actionCooldowns[key] || 0;
+    const day = (g.week || 1) * 7 + ((g.pg && g.pg.cal && g.pg.cal.day) || 0);
+    if (until > day) return { ok: false, reason: `On cooldown (${Math.ceil(until - day)} days)` };
+    // Simple capacity check (core HC hours)
+    const cost = act.hourCost.head_coach || 0;
+    if (cost > 0 && window.TaskCapacity) {
+      const check = TaskCapacity.canAssign({ isCore: true, hoursUsedToday: g._hcHoursToday || 0 }, { duration: cost, startHour: 10 }, []);
+      if (!check.ok) return { ok: false, reason: check.reason };
+    }
+    return { ok: true, action: act };
+  }
+
+  function runAction(g, actionId, target) {
+    const check = canRun(g, actionId, target.id || target.name || "unknown");
+    if (!check.ok) return check;
+    const act = check.action;
+    const day = (g.week || 1) * 7 + ((g.pg && g.pg.cal && g.pg.cal.day) || 0);
+
+    // Apply deltas
+    const bondGain = Math.round(randRange(act.base.bond[0], act.base.bond[1]));
+    const trustGain = Math.round(randRange(act.base.trust[0], act.base.trust[1]));
+
+    if (target.bondWithHc !== undefined) target.bondWithHc = Math.min(100, (target.bondWithHc || 50) + bondGain);
+    if (target.rel) {
+      target.rel.trust = Math.min(100, (target.rel.trust || 60) + trustGain);
+    }
+    if (act.base.dev && target.devProgress !== undefined) {
+      target.devProgress = Math.min(100, (target.devProgress || 0) + Math.round(randRange(act.base.dev[0], act.base.dev[1])));
+    }
+
+    // Cooldown
+    g._actionCooldowns[`${actionId}:${target.id || target.name}`] = day + act.cooldownDays;
+
+    // Track hours
+    if (act.hourCost.head_coach) g._hcHoursToday = (g._hcHoursToday || 0) + act.hourCost.head_coach;
+
+    return {
+      ok: true,
+      action: act.label,
+      bondGain,
+      trustGain,
+      hours: act.hourCost
+    };
+  }
+
+  window.RelationshipActions = {
+    ACTIONS,
+    canRun,
+    runAction,
+    list: () => Object.keys(ACTIONS)
+  };
+
+  console.log('%cRelationship actions loaded (' + Object.keys(ACTIONS).length + ')', 'color:#c9a227');
+})();
+
+</script>
+<script>
+/**
+ * Minutes Reality — Program Builder 3.2
+ * All expectations and promises are capped to a 40-minute game.
+ * Nobody plays the full game. Realistic ranges:
+ *   Star / closer: 28–34
+ *   Starter: 22–30
+ *   Rotation: 12–20
+ *   Bench: 4–12
+ */
+(function () {
+  'use strict';
+
+  const GAME_LENGTH = 40;
+  const HARD_CAP = 34;          // absolute max any player should be promised
+  const STAR_CAP = 32;
+  const STARTER_CAP = 28;
+  const ROTATION_CAP = 18;
+
+  function clampMinutes(n, role) {
+    n = Math.max(0, Math.round(Number(n) || 0));
+    if (role === 'star') return Math.min(n, STAR_CAP);
+    if (role === 'starter') return Math.min(n, STARTER_CAP);
+    if (role === 'rotation') return Math.min(n, ROTATION_CAP);
+    return Math.min(n, HARD_CAP);
+  }
+
+  function realisticTarget(player) {
+    // Simple role guess from existing data
+    const isStarter = (player && player.starter) || (player && player.lineup);
+    const ovr = player && (player.ovr || 70);
+    if (ovr >= 85 || isStarter) return clampMinutes(26 + Math.random() * 4, 'star');
+    if (ovr >= 75) return clampMinutes(18 + Math.random() * 6, 'starter');
+    return clampMinutes(10 + Math.random() * 6, 'rotation');
+  }
+
+  // Patch dialogue promise labels that contain high minute numbers
+  if (window.DIALOGUE_TREES && window.DIALOGUE_TREES.playing_time) {
+    const tree = window.DIALOGUE_TREES.playing_time;
+    const promise = (tree.choices || []).find(c => c.id === 'pt_promise_minutes');
+    if (promise && promise.effects && promise.effects.addPromise) {
+      promise.effects.addPromise.label = 'Play 18–24 MPG over next 3 games (40-min game)';
+    }
+  }
+
+  // Patch minutes_drop_v2 template helpers
+  window.minutesHelpers = {
+    GAME_LENGTH,
+    HARD_CAP,
+    clampMinutes,
+    realisticTarget,
+    // Safe values for template substitution
+    seasonAvg: (player) => clampMinutes(player.seasonMinAvg || 22, 'starter'),
+    last3Avg: (player) => clampMinutes(player.last3MinAvg || 16, 'rotation'),
+    targetFloor: (player) => realisticTarget(player)
+  };
+
+  console.log('%cMinutes reality loaded (40-min game, hard cap ' + HARD_CAP + ')', 'color:#c9a227');
+})();
+
+</script>
+<script>
+/**
+ * Player Profile Surface — Program Builder 3.2
+ * Additive UI that shows off-court network, development plan,
+ * role expectations (40-min capped), open promises, and NIL status
+ * on the Roster tab. Hooks into existing ensureOffCourtNetwork and
+ * relationship state.
+ */
+(function () {
+  'use strict';
+
+  function ensureAll(player) {
+    if (window.ensureOffCourtNetwork) window.ensureOffCourtNetwork(player);
+    if (window.ensureRelationship) window.ensureRelationship(player);
+    player.devPlan = player.devPlan || {
+      primaryFocus: 'Shooting mechanics',
+      secondaryFocus: 'Defensive closeouts',
+      progressPct: 42,
+      currentRating: player.ovr || 72,
+      targetCeiling: Math.min(99, (player.ovr || 72) + 8),
+      weeklyHoursAllocated: 4,
+      gameTransferScore: 61,
+      bottleneck: 'Conditioning under fatigue'
+    };
+    player.nil = player.nil || { tier: player.nilTier || 'rotation_nil', pendingReviews: [], retentionPressure: 'Low' };
+    return player;
+  }
+
+  function renderProfileCard(player) {
+    ensureAll(player);
+    const net = player.offCourt || {};
+    const rel = player.relationship || {};
+    const guardians = (net.family && net.family.guardians) || [];
+    const posCoach = (net.staffAssignments && net.staffAssignments.positionCoach) || {};
+
+    let html = `<div class="card" style="margin:12px 0;padding:14px;background:#0a1120;border:1px solid #2a3142;border-radius:12px">
+      <header style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">${player.name || 'Player'} — Profile</h3>
+        <span style="font-size:12px;opacity:.7">${rel.riskBand || 'amber'} trust</span>
+      </header>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;font-size:13px">
+        <div>
+          <b>Off-Court Network</b><br>
+          ${guardians.map(g => `${g.relation}: ${g.name} (bond ${g.bondWithHc})`).join('<br>') || 'No guardians generated'}
+          <br><small>HS: ${net.highSchoolCoach?.name || '—'} · AAU: ${net.aauCoach?.name || '—'}</small>
+        </div>
+        <div>
+          <b>Role vs Reality (40-min)</b><br>
+          Expected: ${window.minutesHelpers ? minutesHelpers.realisticTarget(player) : 22} MPG<br>
+          Trust: ${rel.trust || 60} · Open promises: ${(rel.openPromiseIds || []).length}
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <b>Development</b> — ${player.devPlan.primaryFocus} (${player.devPlan.progressPct}%)
+        <div style="height:6px;background:#222;border-radius:3px;margin-top:4px">
+          <div style="width:${player.devPlan.progressPct}%;height:100%;background:#37c6a8;border-radius:3px"></div>
+        </div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="chip" data-act="parent_check_in" data-pid="${player.id}">Parent Call (0.25h)</button>
+        <button class="chip" data-act="pos_film" data-pid="${player.id}">Position Film (0.5h)</button>
+        <button class="chip" data-act="hc_film" data-pid="${player.id}">HC + Film (1.0h)</button>
+      </div>
+    </div>`;
+    return html;
+  }
+
+  function injectProfiles() {
+    const roster = document.querySelector('#roster, .roster, [data-tab="roster"]');
+    if (!roster || !window.G || !window.G.roster) return;
+    let container = document.getElementById('profile-surface');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'profile-surface';
+      roster.appendChild(container);
+    }
+    container.innerHTML = window.G.roster.slice(0, 6).map(renderProfileCard).join('');
+    container.querySelectorAll('[data-act]').forEach(btn => {
+      btn.onclick = () => {
+        const pid = btn.dataset.pid;
+        const act = btn.dataset.act;
+        const player = window.G.roster.find(p => p.id === pid);
+        if (!player || !window.RelationshipActions) return;
+        const map = { parent_check_in: 'parent_check_in_call', pos_film: 'pos_coach_film_session', hc_film: 'hc_joined_film_session' };
+        const res = RelationshipActions.runAction(window.G, map[act] || act, player);
+        alert(res.ok ? `${res.action}: bond +${res.bondGain}, trust +${res.trustGain}` : res.reason);
+        injectProfiles();
+      };
+    });
+  }
+
+  // Hook into existing paint / tab switch if present
+  const origPaint = window.paint;
+  if (typeof origPaint === 'function') {
+    window.paint = function () {
+      origPaint.apply(this, arguments);
+      setTimeout(injectProfiles, 50);
+    };
+  }
+
+  // Manual trigger
+  window.showPlayerProfiles = injectProfiles;
+
+  console.log('%cPlayer profile surface loaded', 'color:#c9a227');
+})();
+
+</script>
+<script>
+/**
+ * Four Gap Closers — Program Builder 3.2
+ * 1. Automatic trigger density
+ * 2. Live archetype line swapping
+ * 3. Staff capacity friction
+ * 4. Consequence persistence
+ */
+(function () {
+  'use strict';
+
+  // ---------- 1. Trigger density ----------
+  const TRIGGER_RULES = [
+    { type: 'minutes_drop', tree: 'minutes_drop_v2', check: p => (p.recentMinDrop || 0) >= 15, severity: 'high' },
+    { type: 'shooting_slump', tree: 'shooting_slump_v2', check: p => (p.recentFgDrop || 0) >= 8, severity: 'high' },
+    { type: 'trust_low', tree: 'check_in_leadership', check: p => (p.relationship && p.relationship.trust < 50), severity: 'medium' },
+    { type: 'fatigue', tree: 'heavy_fatigue', check: p => (p.fatigue || 0) >= 70, severity: 'medium' },
+    { type: 'promise_due', tree: 'broken_promise', check: p => (p.relationship && (p.relationship.openPromiseIds || []).length > 0), severity: 'high' }
+  ];
+
+  function denseScan(g) {
+    if (!g || !g.roster) return [];
+    const day = (g.week || 1) * 7;
+    const out = [];
+    g.roster.forEach(p => {
+      if (window.ensureRelationship) window.ensureRelationship(p);
+      const rel = p.relationship || {};
+      TRIGGER_RULES.forEach(rule => {
+        if (rule.check(p) && !(rel.cooldowns && rel.cooldowns[rule.type] > day)) {
+          out.push({
+            playerId: p.id,
+            playerName: p.name,
+            triggerType: rule.type,
+            treeId: rule.tree,
+            severity: rule.severity,
+            title: `${p.name} — ${rule.type.replace('_', ' ')}`,
+            body: `Automatic intervention recommended. Severity: ${rule.severity}.`
+          });
+        }
+      });
+    });
+    return out;
+  }
+
+  // ---------- 2. Archetype line swapping ----------
+  function lineFor(player, tree, choiceId) {
+    if (!tree) return '';
+    const arch = (player.archetype || player.relationship?.archetype || 'culture_glue').toLowerCase();
+    const map = {
+      competitor: 'alpha_scorer',
+      alpha: 'alpha_scorer',
+      alpha_scorer: 'alpha_scorer',
+      mercenary: 'mercenary_portal_risk',
+      mercenary_portal_risk: 'mercenary_portal_risk',
+      leader: 'culture_glue',
+      culture_glue: 'culture_glue',
+      sensitive: 'culture_glue'
+    };
+    const key = map[arch] || 'culture_glue';
+    if (tree.openingByArchetype && tree.openingByArchetype[key]) return tree.openingByArchetype[key];
+    const choice = (tree.choices || []).find(c => c.id === choiceId);
+    if (choice && choice.playerReplyByArch && choice.playerReplyByArch[key]) return choice.playerReplyByArch[key];
+    return (choice && choice.playerReply) || (tree.opening && tree.opening.text) || '';
+  }
+
+  // ---------- 3. Staff capacity friction ----------
+  function capacityCheck(g, hours) {
+    g._hcHoursToday = g._hcHoursToday || 0;
+    const used = g._hcHoursToday;
+    const limit = 7;
+    if (used + hours > limit) {
+      return { ok: false, reason: `HC over capacity (${used.toFixed(1)}/${limit} hrs). Meeting blocked.` };
+    }
+    return { ok: true, remaining: limit - used - hours };
+  }
+
+  function bookMeeting(g, hours) {
+    const check = capacityCheck(g, hours);
+    if (!check.ok) return check;
+    g._hcHoursToday = (g._hcHoursToday || 0) + hours;
+    return { ok: true, used: g._hcHoursToday };
+  }
+
+  // ---------- 4. Consequence persistence ----------
+  function markUnresolved(player, triggerType) {
+    if (window.ensureRelationship) window.ensureRelationship(player);
+    player.relationship.flags = player.relationship.flags || [];
+    if (!player.relationship.flags.includes(triggerType + '_unresolved')) {
+      player.relationship.flags.push(triggerType + '_unresolved');
+    }
+    player.relationship.cooldowns = player.relationship.cooldowns || {};
+    player.relationship.cooldowns[triggerType] = ((window.G && window.G.week) || 1) * 7 + 3; // short cooldown so it can reopen
+  }
+
+  function reopenIfNeeded(g) {
+    if (!g || !g.roster) return [];
+    const reopened = [];
+    g.roster.forEach(p => {
+      const flags = (p.relationship && p.relationship.flags) || [];
+      flags.forEach(flag => {
+        if (flag.endsWith('_unresolved')) {
+          const type = flag.replace('_unresolved', '');
+          if (TRIGGER_RULES.some(r => r.type === type && r.check(p))) {
+            reopened.push({ playerId: p.id, playerName: p.name, triggerType: type, note: 'Underlying issue persists — reopened.' });
+          }
+        }
+      });
+    });
+    return reopened;
+  }
+
+  // ---------- Public API ----------
+  window.GapClosers = {
+    denseScan,
+    lineFor,
+    capacityCheck,
+    bookMeeting,
+    markUnresolved,
+    reopenIfNeeded
+  };
+
+  // Hook dense scan into daily brief if present
+  const origBrief = window.generateDailyBrief;
+  if (typeof origBrief === 'function') {
+    window.generateDailyBrief = function (state) {
+      const base = origBrief(state);
+      const triggers = denseScan(state);
+      const reopened = reopenIfNeeded(state);
+      base.denseTriggers = triggers;
+      base.reopened = reopened;
+      triggers.concat(reopened).forEach(t => {
+        base.inboxItems = base.inboxItems || [];
+        base.inboxItems.push({
+          time: 'Now',
+          title: t.title || `${t.playerName} — ${t.triggerType}`,
+          body: t.body || t.note || 'Intervention needed.',
+          tone: 'bad',
+          treeId: t.treeId
+        });
+      });
+      return base;
+    };
+  }
+
+  console.log('%cGap closers loaded (triggers, archetype lines, capacity, persistence)', 'color:#c9a227;font-weight:bold');
+})();
+
+</script>
+<script>
+/**
+ * Day Planner + Cards + Quick Notes + Scout Rotation — Program Builder 3.2
+ * Additive layer covering:
+ * - Day planner capacity coupling
+ * - Full archetype line coverage
+ * - Trigger consolidation
+ * - Player cards (Health / Stats / Bio / Background / Quick Note)
+ * - Quick Note morale system (with spam penalty)
+ * - Assistant coach cards
+ * - Rotating scout assignments per game
+ */
+(function () {
+  'use strict';
+
+  // ---------- Day planner coupling ----------
+  function dayPlannerBlock(g, hours) {
+    const check = window.GapClosers ? GapClosers.capacityCheck(g, hours) : { ok: true };
+    if (!check.ok) {
+      // Surface a visible blocker in the day planner area if present
+      const planner = document.querySelector('.day-planner, #day-planner, [data-tab="day"]');
+      if (planner) {
+        let warn = planner.querySelector('.capacity-warn');
+        if (!warn) {
+          warn = document.createElement('div');
+          warn.className = 'capacity-warn';
+          warn.style.cssText = 'background:#3a1418;color:#ffb9bd;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13px';
+          planner.prepend(warn);
+        }
+        warn.textContent = check.reason || 'HC over capacity — meeting blocked.';
+      }
+      return check;
+    }
+    if (window.GapClosers) GapClosers.bookMeeting(g, hours);
+    return { ok: true };
+  }
+
+  // ---------- Full archetype coverage ----------
+  const ARCH_MAP = {
+    competitor: 'alpha_scorer', alpha: 'alpha_scorer', alpha_scorer: 'alpha_scorer',
+    mercenary: 'mercenary_portal_risk', mercenary_portal_risk: 'mercenary_portal_risk',
+    leader: 'culture_glue', culture_glue: 'culture_glue', sensitive: 'culture_glue',
+    team_first: 'culture_glue', independent: 'alpha_scorer'
+  };
+
+  function fullLineFor(player, tree, choiceId) {
+    if (!tree) return '';
+    const arch = (player.archetype || player.relationship?.archetype || 'culture_glue').toLowerCase();
+    const key = ARCH_MAP[arch] || 'culture_glue';
+    // Opening
+    if (!choiceId && tree.openingByArchetype && tree.openingByArchetype[key]) {
+      return tree.openingByArchetype[key];
+    }
+    // Choice reply
+    const choice = (tree.choices || []).find(c => c.id === choiceId);
+    if (choice && choice.playerReplyByArch && choice.playerReplyByArch[key]) {
+      return choice.playerReplyByArch[key];
+    }
+    // Turn-2 / generic fallback
+    if (tree.turn2Choices) {
+      const t2 = tree.turn2Choices.find(c => c.id === choiceId);
+      if (t2 && t2.playerReplyByArch && t2.playerReplyByArch[key]) return t2.playerReplyByArch[key];
+    }
+    return (choice && choice.playerReply) || (tree.opening && tree.opening.text) || 'Coach, I hear you.';
+  }
+
+  // ---------- Trigger consolidation ----------
+  function consolidateTriggers(triggers) {
+    const byPlayer = {};
+    triggers.forEach(t => {
+      if (!byPlayer[t.playerId]) byPlayer[t.playerId] = { playerId: t.playerId, playerName: t.playerName, items: [] };
+      byPlayer[t.playerId].items.push(t);
+    });
+    return Object.values(byPlayer).map(group => ({
+      playerId: group.playerId,
+      playerName: group.playerName,
+      title: `${group.playerName} — ${group.items.length} concern${group.items.length > 1 ? 's' : ''}`,
+      body: group.items.map(i => i.triggerType.replace('_', ' ')).join(', '),
+      severity: group.items.some(i => i.severity === 'high') ? 'high' : 'medium',
+      treeId: group.items[0].treeId,
+      count: group.items.length
+    }));
+  }
+
+  // ---------- Quick Note system ----------
+  const QUICK_NOTES = [
+    'Good work in practice today.',
+    'You have been working hard in games.',
+    'Proud of the effort I am seeing.',
+    'Keep bringing that energy.',
+    'Your film work is showing up.',
+    'Solid communication on the floor.'
+  ];
+
+  function quickNote(target, note) {
+    const now = Date.now();
+    target._quickNotes = target._quickNotes || [];
+    const threeMonths = 90 * 24 * 60 * 60 * 1000;
+    const recent = target._quickNotes.filter(n => now - n.ts < threeMonths);
+    const count = recent.length;
+    let delta = 0;
+    if (count >= 3) {
+      delta = -5;
+    } else {
+      delta = 1 + Math.floor(Math.random() * 4); // +1 to +4
+    }
+    target._quickNotes.push({ ts: now, note: note || QUICK_NOTES[Math.floor(Math.random() * QUICK_NOTES.length)], delta });
+    if (target.morale !== undefined) target.morale = Math.max(0, Math.min(100, (target.morale || 70) + delta));
+    if (target.relationship && target.relationship.trust !== undefined) {
+      target.relationship.trust = Math.max(0, Math.min(100, target.relationship.trust + Math.round(delta * 0.4)));
+    }
+    return { delta, count: count + 1, note: target._quickNotes.at(-1).note };
+  }
+
+  // ---------- Player card with tabs ----------
+  function renderPlayerCard(player) {
+    if (window.ensureOffCourtNetwork) window.ensureOffCourtNetwork(player);
+    if (window.ensureRelationship) window.ensureRelationship(player);
+    const rel = player.relationship || {};
+    const net = player.offCourt || {};
+    return `
+      <div class="player-card" data-pid="${player.id}" style="margin:10px 0;padding:12px;background:#0a1120;border:1px solid #2a3142;border-radius:12px">
+        <header style="display:flex;justify-content:space-between">
+          <b>${player.name || 'Player'}</b>
+          <span style="font-size:12px;opacity:.7">${rel.riskBand || 'amber'}</span>
+        </header>
+        <div class="tabs" style="display:flex;gap:6px;margin:8px 0;font-size:12px">
+          <button data-tab="health" class="chip">Health</button>
+          <button data-tab="stats" class="chip">Stats</button>
+          <button data-tab="bio" class="chip">Bio</button>
+          <button data-tab="background" class="chip">Background</button>
+          <button data-tab="quick" class="chip">Quick Note</button>
+        </div>
+        <div class="tab-body" data-tab-body="health" style="font-size:13px">Fatigue: ${player.fatigue || 40} · Morale: ${player.morale || 70}</div>
+        <div class="tab-body" data-tab-body="stats" style="display:none;font-size:13px">OVR ${player.ovr || 72} · MPG ~${window.minutesHelpers ? minutesHelpers.realisticTarget(player) : 22}</div>
+        <div class="tab-body" data-tab-body="bio" style="display:none;font-size:13px">${player.pos || 'G'} · ${player.cls || 'SO'} · ${player.hometown || '—'}</div>
+        <div class="tab-body" data-tab-body="background" style="display:none;font-size:13px">${(net.family && net.family.guardians || []).map(g => g.relation + ': ' + g.name).join('<br>') || 'No network'}</div>
+        <div class="tab-body" data-tab-body="quick" style="display:none">
+          <textarea placeholder="Quick note…" style="width:100%;height:50px;background:#111;color:#eee;border:1px solid #333;border-radius:6px;padding:6px"></textarea>
+          <button class="chip send-note" style="margin-top:6px">Send note</button>
+        </div>
+      </div>`;
+  }
+
+  function wirePlayerCards() {
+    document.querySelectorAll('.player-card').forEach(card => {
+      const pid = card.dataset.pid;
+      const player = (window.G && window.G.roster || []).find(p => p.id === pid);
+      if (!player) return;
+      card.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.onclick = () => {
+          card.querySelectorAll('.tab-body').forEach(b => b.style.display = 'none');
+          const body = card.querySelector(`[data-tab-body="${btn.dataset.tab}"]`);
+          if (body) body.style.display = 'block';
+        };
+      });
+      const send = card.querySelector('.send-note');
+      if (send) {
+        send.onclick = () => {
+          const ta = card.querySelector('textarea');
+          const res = quickNote(player, ta.value);
+          alert(res.delta > 0 ? `Morale +${res.delta}` : `Morale ${res.delta} (spam penalty)`);
+          ta.value = '';
+        };
+      }
+    });
+  }
+
+  // ---------- Assistant coach cards ----------
+  function ensureCoaches(g) {
+    g.staff = g.staff || [];
+    const roles = ['Guards', 'Wings', 'Bigs', 'Recruiting'];
+    roles.forEach((role, i) => {
+      if (!g.staff.find(s => s.role === role && s.isAssistant)) {
+        g.staff.push({
+          id: 'ac_' + i,
+          name: ['Coach A', 'Coach B', 'Coach C', 'Coach D'][i],
+          role,
+          isAssistant: true,
+          rating: 72 + i * 3,
+          hoursToday: 0,
+          scoutingNotes: [],
+          recruitsTalked: [],
+          recruitsWatched: [],
+          currentFocus: 'Development'
+        });
+      }
+    });
+    return g.staff.filter(s => s.isAssistant);
+  }
+
+  function renderCoachCard(coach) {
+    return `
+      <div class="coach-card" style="margin:8px 0;padding:10px;background:#0a1120;border:1px solid #2a3142;border-radius:10px;font-size:13px">
+        <b>${coach.name}</b> — ${coach.role}<br>
+        Rating: ${coach.rating} · Focus: ${coach.currentFocus}<br>
+        Scouting notes: ${(coach.scoutingNotes || []).slice(-2).join('; ') || 'None'}<br>
+        Recruits talked: ${(coach.recruitsTalked || []).length} · Watched: ${(coach.recruitsWatched || []).length}
+      </div>`;
+  }
+
+  // ---------- Scout rotation ----------
+  function assignScouts(g) {
+    const coaches = ensureCoaches(g);
+    const games = (g.schedule || g.games || []).filter(gm => !gm.played);
+    games.forEach((gm, i) => {
+      const coach = coaches[i % coaches.length];
+      gm.scoutCoachId = coach.id;
+      gm.scoutCoachName = coach.name;
+      coach.currentFocus = 'Scouting ' + (gm.opponent || 'next opponent');
+      coach.hoursToday = Math.max(coach.hoursToday || 0, 4); // majority of day
+    });
+    return games.map(gm => ({ game: gm.opponent || 'Game', scout: gm.scoutCoachName }));
+  }
+
+  // ---------- Inject surfaces ----------
+  function injectSurfaces() {
+    if (!window.G) return;
+    // Player cards
+    const roster = document.querySelector('#roster, .roster, [data-tab="roster"]');
+    if (roster && !document.getElementById('player-cards')) {
+      const wrap = document.createElement('div');
+      wrap.id = 'player-cards';
+      wrap.innerHTML = (window.G.roster || []).slice(0, 8).map(renderPlayerCard).join('');
+      roster.appendChild(wrap);
+      wirePlayerCards();
+    }
+    // Coach cards
+    const staff = document.querySelector('#staff, .staff, [data-tab="staff"]');
+    if (staff && !document.getElementById('coach-cards')) {
+      const coaches = ensureCoaches(window.G);
+      const wrap = document.createElement('div');
+      wrap.id = 'coach-cards';
+      wrap.innerHTML = '<h4>Assistant Coaches</h4>' + coaches.map(renderCoachCard).join('');
+      staff.appendChild(wrap);
+    }
+    // Scout assignments
+    assignScouts(window.G);
+  }
+
+  // Hook paint
+  const origPaint = window.paint;
+  if (typeof origPaint === 'function') {
+    window.paint = function () {
+      origPaint.apply(this, arguments);
+      setTimeout(injectSurfaces, 80);
+    };
+  }
+
+  window.CardSystems = {
+    dayPlannerBlock,
+    fullLineFor,
+    consolidateTriggers,
+    quickNote,
+    ensureCoaches,
+    assignScouts,
+    injectSurfaces
+  };
+
+  console.log('%cCard systems + day planner + scout rotation loaded', 'color:#c9a227;font-weight:bold');
+})();
+
+</script>
+<script>
+/**
+ * Banner Chase–inspired UI refresh for Program Builder (WBB)
+ * Dark navy management aesthetic. Additive CSS + light structural polish.
+ */
+(function () {
+  'use strict';
+
+  const css = `
+    :root {
+      --bg: #0a0e17;
+      --bg-card: #111827;
+      --bg-elev: #1a2233;
+      --line: #243044;
+      --ink: #e8eef7;
+      --muted: #8b9bb4;
+      --gold: #f5b72e;
+      --gold-2: #ffd46e;
+      --accent: #3b82f6;
+      --green: #37c6a8;
+      --red: #ef4444;
+      --font: "Inter", system-ui, -apple-system, sans-serif;
+      --display: "Inter", system-ui, sans-serif;
+    }
+    body {
+      background: var(--bg) !important;
+      color: var(--ink) !important;
+      font-family: var(--font) !important;
+    }
+    .card, .panel, article.card, .wrow, .plain, .modal {
+      background: var(--bg-card) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 12px !important;
+      color: var(--ink) !important;
+    }
+    h1, h2, h3, .kicker {
+      color: var(--ink) !important;
+      font-family: var(--display) !important;
+      letter-spacing: -0.02em;
+    }
+    .kicker { color: var(--gold) !important; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    button, .chip, .primary {
+      border-radius: 8px !important;
+      font-weight: 600 !important;
+    }
+    .primary, button.primary {
+      background: var(--accent) !important;
+      color: white !important;
+      border: 0 !important;
+    }
+    .chip {
+      background: var(--bg-elev) !important;
+      border: 1px solid var(--line) !important;
+      color: var(--ink) !important;
+    }
+    .topbar, header.top, .nav {
+      background: #0d1420 !important;
+      border-bottom: 1px solid var(--line) !important;
+    }
+    .meta, small, .muted { color: var(--muted) !important; }
+    .gold, .ovr b { color: var(--gold) !important; }
+    /* WBB identity strip */
+    .wbb-banner {
+      background: linear-gradient(90deg, #1e3a5f 0%, #0f1c2e 100%);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 8px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .wbb-banner strong { color: var(--gold-2); }
+  `;
+
+  const style = document.createElement('style');
+  style.id = 'banner-chase-wbb';
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  // Inject a small WBB identity banner near the top of the main app
+  function injectBanner() {
+    if (document.getElementById('wbb-identity')) return;
+    const app = document.getElementById('app') || document.body;
+    const banner = document.createElement('div');
+    banner.id = 'wbb-identity';
+    banner.className = 'wbb-banner';
+    banner.innerHTML = '<strong>WOMEN’S COLLEGE BASKETBALL</strong> · Program Builder · 40-minute games · Roster management & relationships';
+    const first = app.querySelector('h1, .kicker, header') || app.firstChild;
+    if (first && first.parentNode) first.parentNode.insertBefore(banner, first);
+    else app.prepend(banner);
+  }
+
+  // Light polish on existing cards after paint
+  const origPaint = window.paint;
+  if (typeof origPaint === 'function') {
+    window.paint = function () {
+      origPaint.apply(this, arguments);
+      setTimeout(injectBanner, 30);
+    };
+  }
+
+  // Run once on load
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectBanner);
+  } else {
+    setTimeout(injectBanner, 100);
+  }
+
+  console.log('%cBanner Chase–inspired WBB theme loaded', 'color:#f5b72e;font-weight:bold');
+})();
+
+</script>
+<script>
+/**
+ * Pregame & Halftime Speech Engine — Program Builder 3.2 (WBB)
+ * Speech database + possession-level modifiers.
+ * Additive; hooks into existing game flow where possible.
+ */
+(function () {
+  'use strict';
+
+  const SPEECH_DB = [
+    // Pregame
+    {
+      id: 'pre_away_big_stage',
+      phase: 'pregame',
+      tags: ['away', 'ranked_or_tough', 'default'],
+      lines: [
+        "Walking into {home_team}'s building means zero freebies. Their crowd wants us rushed.",
+        "Stay committed to {playstyle} and run plays at {run_plays_freq}%. Value every trip.",
+        "First four minutes set the emotional temperature. Communicate early and rebound together."
+      ],
+      baseDeltas: { focus: 2 },
+      choices: [
+        { id: 'calm_execution', label: 'Calm execution', tone: 'calm', deltas: { focus: 4, to_rate_mult: 0.91, efg_delta: 0.012, variance_mult: 0.92 } },
+        { id: 'high_edge_fire', label: 'High-edge tempo', tone: 'fire', deltas: { morale: 5, foul_rate_mult: 1.07, pace_delta: 3.5, variance_mult: 1.12 } },
+        { id: 'trust_system', label: 'Lean on the system', tone: 'tactical', deltas: { trust: 3, focus: 2.5, to_rate_mult: 0.94, def_contest_delta: 0.015 } }
+      ]
+    },
+    {
+      id: 'pre_low_morale_rally',
+      phase: 'pregame',
+      tags: ['low_morale', 'streak_loss'],
+      lines: [
+        "Forget the last result. We don't carry yesterday's misses onto tonight's floor.",
+        "Control effort, ball security, and body language. Let {playstyle} give us clean rhythm."
+      ],
+      baseDeltas: { morale: 3 },
+      choices: [
+        { id: 'encourage_group', label: 'Back the locker room', tone: 'protective', deltas: { morale: 7, trust: 4, efg_delta: 0.010 } },
+        { id: 'demand_standards', label: 'Demand accountability', tone: 'accountable', deltas: { focus: 6, morale: -2, def_contest_delta: 0.025, to_rate_mult: 0.92 } }
+      ]
+    },
+    {
+      id: 'pre_high_familiarity',
+      phase: 'pregame',
+      tags: ['high_familiarity', 'home'],
+      lines: [
+        "We know every read in this playbook. Play fast, read the tag, punish overhelps.",
+        "{run_plays_freq}% play frequency is our floor tonight—make them guard four actions."
+      ],
+      baseDeltas: { focus: 2.5, trust: 1.5 },
+      choices: [
+        { id: 'green_light', label: 'Green-light reads', tone: 'tactical', deltas: { efg_delta: 0.020, pace_delta: 2.0, variance_mult: 1.06 } },
+        { id: 'lock_defense', label: 'Win with defense', tone: 'calm', deltas: { def_contest_delta: 0.025, foul_rate_mult: 0.92 } }
+      ]
+    },
+    // Halftime
+    {
+      id: 'ht_down_big_foul_trouble',
+      phase: 'halftime',
+      tags: ['down_big', 'foul_trouble'],
+      lines: [
+        "We're down {abs_margin}, not out. Stop trading quick jumpers and get paint touches.",
+        "{foul_player} has {foul_count} fouls—move your feet early and trust the back line.",
+        "Keep {playstyle} rolling and shrink the deficit before the under-12."
+      ],
+      baseDeltas: { focus: 2 },
+      choices: [
+        { id: 'protect_fouls', label: 'Protect foul trouble', tone: 'protective', deltas: { foul_rate_mult: 0.84, def_contest_delta: 0.010, trust: 2 } },
+        { id: 'stay_aggressive', label: 'Live with whistles', tone: 'fire', deltas: { efg_delta: 0.018, foul_rate_mult: 1.12, morale: 3, variance_mult: 1.10 } },
+        { id: 'challenge_starters', label: 'Challenge the starters', tone: 'accountable', deltas: { morale: 4, focus: 4, variance_mult: 1.16, trust: -1 } }
+      ]
+    },
+    {
+      id: 'ht_close_game',
+      phase: 'halftime',
+      tags: ['close_game', 'default'],
+      lines: [
+        "Dead even battle ({score_line}). The team that wins the turnover margin and defensive glass takes this.",
+        "First possession out of the break—execute our set cleanly and get a great shot."
+      ],
+      baseDeltas: { focus: 1.5 },
+      choices: [
+        { id: 'detail_oriented', label: 'Sharpen details', tone: 'calm', deltas: { to_rate_mult: 0.90, def_contest_delta: 0.018, focus: 3 } },
+        { id: 'push_pace', label: 'Raise the tempo', tone: 'fire', deltas: { pace_delta: 3.5, efg_delta: 0.012, fatigue_cost: 4 } }
+      ]
+    },
+    {
+      id: 'ht_up_big',
+      phase: 'halftime',
+      tags: ['up_big'],
+      lines: [
+        "Up {abs_margin}. Do not trade disciplined possessions for highlight plays.",
+        "Protect the paint, avoid lazy reach-ins, and finish the next ten minutes clean."
+      ],
+      baseDeltas: { focus: 2 },
+      choices: [
+        { id: 'stay_sharp', label: 'Keep foot on the gas', tone: 'accountable', deltas: { efg_delta: 0.010, def_contest_delta: 0.020, to_rate_mult: 0.92 } },
+        { id: 'manage_legs', label: 'Conserve energy', tone: 'protective', deltas: { fatigue_cost: -5, pace_delta: -3, foul_rate_mult: 0.90 } }
+      ]
+    }
+  ];
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function querySpeech(phase, tags, usedIds = new Set(), seed = 42) {
+    const candidates = SPEECH_DB.filter(s => s.phase === phase);
+    const tagSet = new Set(tags);
+    const scored = candidates.map(e => {
+      const overlap = e.tags.filter(t => tagSet.has(t)).length;
+      const notUsed = usedIds.has(e.id) ? 0 : 1;
+      return { e, score: notUsed * 10 + overlap };
+    }).sort((a, b) => b.score - a.score);
+    const best = scored[0].score;
+    const top = scored.filter(s => s.score === best).map(s => s.e);
+    return top[Math.floor((seed % top.length))];
+  }
+
+  function renderSpeech(entry, context) {
+    return entry.lines.map(line => line.replace(/\{(\w+)\}/g, (_, k) => context[k] || ''));
+  }
+
+  function applyDeltas(team, deltas) {
+    team.morale = clamp((team.morale || 70) + (deltas.morale || 0), 0, 100);
+    team.focus = clamp((team.focus || 70) + (deltas.focus || 0), 0, 100);
+    team.trust = clamp((team.trust || 72) + (deltas.trust || 0), 0, 100);
+    team.fatigue = clamp((team.fatigue || 20) + (deltas.fatigue_cost || 0), 0, 100);
+    team.efgBonus = (team.efgBonus || 0) + (deltas.efg_delta || 0);
+    team.defContestBonus = (team.defContestBonus || 0) + (deltas.def_contest_delta || 0);
+    team.toRateMult = (team.toRateMult || 1) * (deltas.to_rate_mult || 1);
+    team.foulRateMult = (team.foulRateMult || 1) * (deltas.foul_rate_mult || 1);
+    team.varianceMult = (team.varianceMult || 1) * (deltas.variance_mult || 1);
+    team.paceDelta = (team.paceDelta || 0) + (deltas.pace_delta || 0);
+  }
+
+  function computePossessionProfile(off, def) {
+    const moraleZ = ((off.morale || 70) - 70) / 100;
+    const sharpZ = ((off.practiceSharpness || 72) - 70) / 100;
+    const famZ = ((off.systemFamiliarity || 68) - 65) / 100;
+    const healthZ = ((off.health || 92) - 90) / 100;
+    const focusZ = ((off.focus || 70) - 70) / 100;
+    const fatiguePen = Math.max(0, (off.fatigue || 20) - 25) / 100;
+    const defFatiguePen = Math.max(0, (def.fatigue || 20) - 25) / 100;
+    const playWeight = (off.runPlaysFreq || 80) / 100;
+    const systemSynergy = playWeight * (famZ + 0.5 * ((off.trust || 70) - 70) / 100);
+
+    let efg = 0.505 + ((off.offRating || 104) - (def.defRating || 102)) * 0.0032
+      + 0.045 * sharpZ + 0.035 * healthZ + 0.030 * moraleZ + 0.040 * systemSynergy
+      - 0.055 * fatiguePen + 0.030 * defFatiguePen
+      + (off.efgBonus || 0) - (def.defContestBonus || 0);
+    efg = clamp(efg, 0.34, 0.68);
+
+    let toProb = (0.145 - 0.040 * sharpZ - 0.035 * focusZ - 0.035 * systemSynergy + 0.030 * fatiguePen - 0.020 * moraleZ) * (off.toRateMult || 1);
+    toProb = clamp(toProb, 0.06, 0.28);
+
+    let foulProb = (0.165 + 0.035 * defFatiguePen - 0.025 * ((def.health || 92) - 90) / 100 - 0.025 * ((def.focus || 70) - 70) / 100) * (def.foulRateMult || 1);
+    foulProb = clamp(foulProb, 0.08, 0.30);
+
+    return { efg, toProb, foulProb, variance: (off.varianceMult || 1) };
+  }
+
+  // Simple half simulator for testing / integration
+  function simulateHalf(off, def, seed = 101) {
+    const pace = clamp(((off.pacePref || 70) + (def.pacePref || 70)) / 2 + (off.paceDelta || 0) * 0.5, 58, 84);
+    const poss = Math.round(pace / 2);
+    let scores = { [off.name]: 0, [def.name]: 0 };
+    let to = { [off.name]: 0, [def.name]: 0 };
+    let fouls = { [off.name]: 0, [def.name]: 0 };
+    let rng = seed;
+    const rand = () => { rng = (rng * 1664525 + 1013904223) % 4294967296; return rng / 4294967296; };
+
+    for (let i = 0; i < poss; i++) {
+      for (const [o, d] of [[off, def], [def, off]]) {
+        const prof = computePossessionProfile(o, d);
+        if (rand() < prof.toProb) to[o.name]++;
+        else if (rand() < prof.foulProb) fouls[d.name]++;
+        else if (rand() < prof.efg) scores[o.name] += (rand() < 0.34 ? 3 : 2);
+        o.fatigue = clamp((o.fatigue || 20) + 0.35, 0, 100);
+        d.fatigue = clamp((d.fatigue || 20) + 0.38, 0, 100);
+      }
+    }
+    return { scores, to, fouls };
+  }
+
+  window.SpeechEngine = {
+    SPEECH_DB,
+    querySpeech,
+    renderSpeech,
+    applyDeltas,
+    computePossessionProfile,
+    simulateHalf
+  };
+
+  console.log('%cSpeech engine loaded (' + SPEECH_DB.length + ' entries)', 'color:#f5b72e;font-weight:bold');
+})();
+
+</script>
+<script>
+/**
+ * Final three gap fixes — Program Builder 3.2
+ * 1. Day Planner hard constraint
+ * 2. Full archetype live swapping
+ * 3. Speech UI wiring (pregame + halftime)
+ * NIL deferred to 4.0.
+ */
+(function () {
+  'use strict';
+
+  // ---------- 1. Day Planner hard constraint ----------
+  function enforceCapacity(g) {
+    if (!g) return;
+    g._hcHoursToday = g._hcHoursToday || 0;
+    const limit = 7;
+    const used = g._hcHoursToday;
+    const planner = document.querySelector('.day-planner, #day-planner, [data-tab="day"], .planner');
+    if (!planner) return;
+
+    // Remove old overlay
+    planner.querySelectorAll('.capacity-block').forEach(el => el.remove());
+
+    if (used >= limit) {
+      const overlay = document.createElement('div');
+      overlay.className = 'capacity-block';
+      overlay.style.cssText = `
+        position: absolute; inset: 0; background: rgba(58,20,24,0.85);
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 12px; z-index: 20; pointer-events: none;
+        color: #ffb9bd; font-weight: 700; font-size: 14px; text-align: center; padding: 12px;
+      `;
+      overlay.textContent = `HC at capacity (${used.toFixed(1)} / ${limit} hrs). No more meetings today.`;
+      planner.style.position = planner.style.position || 'relative';
+      planner.appendChild(overlay);
+    }
+
+    // Disable action buttons that cost hours when over limit
+    document.querySelectorAll('[data-act], .send-note, button').forEach(btn => {
+      const cost = parseFloat(btn.dataset.cost || 0);
+      if (cost > 0 && used + cost > limit) {
+        btn.disabled = true;
+        btn.title = 'HC over capacity';
+        btn.style.opacity = '0.45';
+      }
+    });
+  }
+
+  // ---------- 2. Full archetype live swapping ----------
+  function patchAllTrees() {
+    if (!window.DIALOGUE_TREES) return;
+    Object.values(window.DIALOGUE_TREES).forEach(tree => {
+      if (!tree.choices) return;
+      tree.choices.forEach(ch => {
+        if (!ch.playerReplyByArch) {
+          ch.playerReplyByArch = {
+            alpha_scorer: ch.playerReply || 'I hear you, Coach. Show me the minutes.',
+            culture_glue: ch.playerReply || 'I understand. I just want to help the group.',
+            mercenary_portal_risk: ch.playerReply || 'Alright. Just make sure this shows up on the floor.'
+          };
+        }
+        if (ch.followUps) {
+          ch.followUps.forEach(fu => {
+            if (!fu.playerReplyByArch) {
+              fu.playerReplyByArch = {
+                alpha_scorer: fu.playerReply || 'Fine. I’ll earn it.',
+                culture_glue: fu.playerReply || 'That works for the team.',
+                mercenary_portal_risk: fu.playerReply || 'We’ll see if it holds.'
+              };
+            }
+          });
+        }
+      });
+      if (tree.turn2Choices) {
+        tree.turn2Choices.forEach(ch => {
+          if (!ch.playerReplyByArch) {
+            ch.playerReplyByArch = {
+              alpha_scorer: 'Deal. I’ll handle my end.',
+              culture_glue: 'Thank you, Coach. Clear plan helps.',
+              mercenary_portal_risk: 'Alright. Hold up your end.'
+            };
+          }
+        });
+      }
+    });
+  }
+
+  // ---------- 3. Speech UI wiring ----------
+  function openSpeechModal(phase, tags, context, onChoice) {
+    const entry = window.SpeechEngine && SpeechEngine.querySpeech(phase, tags);
+    if (!entry) return;
+    const lines = SpeechEngine.renderSpeech(entry, context || {});
+    let html = `<div class="overlay" id="speech-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center">
+      <article class="card" style="max-width:520px;width:92%;background:#111827;color:#e8eef7;padding:18px;border-radius:14px;border:1px solid #243044">
+        <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 style="margin:0;font-size:18px">${phase === 'pregame' ? 'Pregame Speech' : 'Halftime Speech'}</h3>
+          <button id="speech-close" style="background:none;border:0;color:#8b9bb4;font-size:20px;cursor:pointer">×</button>
+        </header>
+        <div style="font-size:14px;line-height:1.45;margin-bottom:12px">${lines.map(l => `<p style="margin:6px 0">${l}</p>`).join('')}</div>
+        <div style="display:flex;flex-direction:column;gap:8px">`;
+    entry.choices.forEach(ch => {
+      html += `<button class="chip speech-choice" data-id="${ch.id}" style="text-align:left;padding:10px 12px;background:#1a2233;border:1px solid #243044;color:#e8eef7;border-radius:8px;cursor:pointer">
+        <b>${ch.label}</b> <small style="opacity:.7">(${ch.tone})</small>
+      </button>`;
+    });
+    html += `</div></article></div>`;
+    document.body.insertAdjacentHTML('beforeend', html);
+    document.getElementById('speech-close').onclick = () => document.getElementById('speech-modal').remove();
+    document.querySelectorAll('.speech-choice').forEach(btn => {
+      btn.onclick = () => {
+        const choice = entry.choices.find(c => c.id === btn.dataset.id);
+        if (choice && onChoice) onChoice(entry, choice);
+        document.getElementById('speech-modal').remove();
+      };
+    });
+  }
+
+  function wireSpeechButtons() {
+    // Look for existing pregame / halftime triggers and attach
+    document.querySelectorAll('button, .chip').forEach(btn => {
+      const text = (btn.textContent || '').toLowerCase();
+      if (text.includes('pregame') || text.includes('speech') && text.includes('before')) {
+        btn.onclick = () => openSpeechModal('pregame', ['default'], { playstyle: 'Motion', run_plays_freq: 70, home_team: 'Opponent' });
+      }
+      if (text.includes('halftime') || text.includes('second half')) {
+        btn.onclick = () => openSpeechModal('halftime', ['close_game'], { abs_margin: '4', score_line: '32-28', playstyle: 'Motion', run_plays_freq: 70 });
+      }
+    });
+  }
+
+  // ---------- Init ----------
+  function init() {
+    patchAllTrees();
+    if (window.G) enforceCapacity(window.G);
+    wireSpeechButtons();
+  }
+
+  const origPaint = window.paint;
+  if (typeof origPaint === 'function') {
+    window.paint = function () {
+      origPaint.apply(this, arguments);
+      setTimeout(init, 60);
+    };
+  }
+
+  window.FinalFixes = { enforceCapacity, patchAllTrees, openSpeechModal, wireSpeechButtons };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    setTimeout(init, 120);
+  }
+
+  console.log('%cFinal three fixes loaded (capacity hard lock, full archetype, speech UI)', 'color:#37c6a8;font-weight:bold');
+})();
+
+</script>
 </body>
 </html>
