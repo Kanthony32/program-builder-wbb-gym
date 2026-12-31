@@ -9,47 +9,69 @@ body{font-family:system-ui,Arial,sans-serif;background:#0f172a;color:#e2e8f0;mar
 header{background:#1e293b;padding:14px;border-radius:10px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 h1{margin:0;font-size:22px;width:100%}
 .chip{background:#334155;padding:6px 10px;border-radius:20px;font-size:13px}
+.chip.warn{background:#92400e;color:#fef3c7}
 .tabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .tabs button{background:#334155}
 .tabs button.active{background:#3b82f6}
 .card{background:#1e293b;padding:14px;border-radius:10px;margin-top:12px}
+.notice{background:#3b0764;border:1px solid #a855f7;color:#f3e8ff;padding:8px 12px;border-radius:8px;margin-top:10px;font-size:13px;display:none}
+.notice.error{background:#450a0a;border-color:#ef4444;color:#fee2e2}
 table{width:100%;border-collapse:collapse;margin-top:8px}
-th,td{padding:8px;border-bottom:1px solid #334155;text-align:left;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid #334155;text-align:left;font-size:13px}
 button{background:#3b82f6;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;margin:4px 4px 4px 0}
+button:disabled{opacity:0.45;cursor:not-allowed}
 button.secondary{background:#475569}
+button.danger{background:#991b1b}
+button.success{background:#059669}
+input.mpg-input{width:58px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:4px 6px}
 .badge-out{background:#ef4444;padding:3px 7px;border-radius:12px;font-size:11px}
 .badge-media{background:#f59e0b;color:#000;padding:3px 7px;border-radius:12px;font-size:11px}
+.badge-scout{background:#10b981;color:#000;padding:3px 7px;border-radius:12px;font-size:11px;margin-left:6px}
+.badge-home{background:#3b82f6;color:#fff;padding:2px 7px;border-radius:10px;font-size:11px}
+.badge-away{background:#f59e0b;color:#000;padding:2px 7px;border-radius:10px;font-size:11px}
+.badge-done{background:#475569;color:#e2e8f0;padding:2px 7px;border-radius:10px;font-size:11px}
+.badge-ok{background:#10b981;color:#000;padding:2px 7px;border-radius:10px;font-size:11px}
+.badge-fail{background:#ef4444;color:#fff;padding:2px 7px;border-radius:10px;font-size:11px}
 .msg{border-left:3px solid #3b82f6;padding:8px 10px;margin:8px 0;background:#0f172a}
 .msg.CRITICAL{border-color:#ef4444}
 .msg.URGENT{border-color:#f59e0b}
+.wire-item{border-left:3px solid #eab308;padding:6px 10px;margin:6px 0;background:#0f172a;font-size:13px}
+.sub-box{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;margin-top:8px;font-size:12px}
 .small{font-size:12px;color:#94a3b8}
 label{display:block;margin:6px 0}
 .tab{display:none}
 .tab.active{display:block}
+.recruit-row,.sched-row,.list-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #334155;gap:12px;flex-wrap:wrap}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
 </style>
 </head>
 <body>
 <header>
 <h1>Program Builder - WBB-SIM - Master</h1>
 <span class="chip" id="hud-week">Week 7</span>
+<span class="chip" id="hud-record">Record: 0-0</span>
+<span class="chip" id="hud-next-game">Next: Thursday (Home)</span>
 <span class="chip" id="hud-ap">AP: 3 | Hours: 5</span>
-<span class="chip" id="hud-acad">GPA 3.04 | 1 at risk | Advisor 50%</span>
+<span class="chip" id="hud-acad">GPA 3.04 | 0 at risk | Advisor 65%</span>
 <span class="chip">Game: 40 min | Max expectation: 35 mpg</span>
 <span class="chip" id="hud-attention">Attention: 62</span>
-<button onclick="advanceWeek()">Advance Week</button>
+<button id="btn-advance" onclick="advanceGameDay()">Play Thursday Game</button>
 <button onclick="exportSave()">Export Save</button>
 <button onclick="document.getElementById('master-import-file').click()">Import Save</button>
-<input type="file" id="master-import-file" style="display:none" onchange="importSave(this)">
+<button class="danger" onclick="resetSave()">Reset Save</button>
+<input type="file" id="master-import-file" accept="application/json" style="display:none" onchange="importSave(this)">
 </header>
 
+<div id="sim-status" class="notice"></div>
+
 <div class="tabs">
-<button class="active" onclick="showTab('home', this)">Home</button>
-<button onclick="showTab('business', this)">Business</button>
-<button onclick="showTab('roster', this)">Roster / Academics</button>
-<button onclick="showTab('recruiting', this)">Recruiting</button>
-<button onclick="showTab('conversations', this)">Conversations</button>
-<button onclick="showTab('tournaments', this)">Tournaments</button>
-<button onclick="showTab('media', this)">Media</button>
+<button class="active" data-tab="home" onclick="showTab('home', this)">Home</button>
+<button data-tab="business" onclick="showTab('business', this)">Business</button>
+<button data-tab="roster" onclick="showTab('roster', this)">Roster / Academics</button>
+<button data-tab="recruiting" onclick="showTab('recruiting', this)">Recruiting</button>
+<button data-tab="conversations" onclick="showTab('conversations', this)">Conversations</button>
+<button data-tab="tournaments" onclick="showTab('tournaments', this)">Tournaments</button>
+<button data-tab="media" onclick="showTab('media', this)">Media</button>
 </div>
 
 <div id="tab-home" class="tab active">
@@ -58,20 +80,37 @@ label{display:block;margin:6px 0}
 <label><input type="checkbox" disabled id="c1"> Set your tutoring tier</label>
 <label><input type="checkbox" disabled id="c2"> Assign one recruit to scout</label>
 <label><input type="checkbox" disabled id="c3"> Open one conversation</label>
-<label><input type="checkbox" disabled id="c4"> Grant or deny one media request</label>
-<label><input type="checkbox" disabled id="c5"> Advance to Saturday</label>
-<button class="secondary" onclick="document.getElementById('first-week-checklist').remove()">Dismiss</button>
+<label><input type="checkbox" disabled id="c4"> Grant, deny, or complete a media/academic cycle</label>
+<label><input type="checkbox" disabled id="c5"> Advance to next game day</label>
+<button class="secondary" onclick="dismissChecklist()">Dismiss</button>
 <div class="small" id="advance-summary"></div>
 </div>
-<div class="card"><h2>Home</h2><p>Saturday is coming. Check Business, Academics, and Conversations before you advance. Every media hour pulls from Study Hall, Tutoring, and Recovery.</p><div id="home-roster"></div></div>
-<div class="card"><h2>Log</h2><div id="log"></div></div>
+<div class="grid-2">
+<div class="card">
+<h2>This Week's Slate &amp; Scouting</h2>
+<div id="week-schedule"></div>
+</div>
+<div class="card">
+<h2>Press Wire</h2>
+<div id="press-wire"></div>
+</div>
+</div>
+<div class="card">
+<h2>Home</h2>
+<p id="home-intro">Loading next game day...</p>
+<div id="last-boxscore" class="small"></div>
+<div id="ai-rotation-report" class="sub-box">No AI rotation report yet. Play a game to inspect situational subs.</div>
+<div id="home-roster"></div>
+</div>
+<div class="card"><h2>Operations Log</h2><div id="log"></div></div>
 </div>
 
 <div id="tab-business" class="tab">
 <div class="card">
 <h2>Business</h2>
-<p>Budget: $<span id="biz-budget">100000</span> | Attention Score: <span id="biz-attention">62</span> | Heat: <span id="biz-heat">0</span></p>
-<p class="small">Attention Score controls sponsors, boosters / NIL, TV, and the business ecosystem. It is the bridge between sports and business.</p>
+<p>Budget: $<span id="biz-budget">100000</span> | NIL Pool: $<span id="biz-nil-pool">48000</span> | Attention Score: <span id="biz-attention">62</span> | Heat: <span id="biz-heat">0</span>/100</p>
+<p class="small">Tutoring retainers bill on a 4-week cycle (Tier 0 $0, Tier 1 $1,500, Tier 2 $3,000 + $750/private tutor). At 60+ Attention you can pitch renewals; below 50 Heat rises.</p>
+<button class="success" onclick="pitchSponsorRenewal()">Pitch Sponsor / NIL Renewal (1 AP)</button>
 <h3>Sponsors</h3>
 <div id="biz-sponsors"></div>
 <h3>Boosters / NIL</h3>
@@ -82,26 +121,28 @@ label{display:block;margin:6px 0}
 <button onclick="exportSave()">Export Save</button>
 <div id="biz-actions-result" class="small"></div>
 </div>
-<div class="card"><h3>Tutoring - Dr. Carla Mendez</h3><p>Advisor Load: <span id="advisor-load">50%</span> | Mandatory Study Hall: ON</p>
-<button onclick="setTier(0)">Tier 0 - $0 - x1.00</button>
-<button onclick="setTier(1)">Tier 1 - $1,500/mo - x1.20</button>
-<button onclick="setTier(2)">Tier 2 - $3,000/mo - x1.35</button>
-<p class="small">Private tutor: +0.15 | Current tier: <span id="tier-label">1</span></p></div>
+<div class="card"><h3>Tutoring - Dr. Carla Mendez</h3><p>Advisor Load: <span id="advisor-load">65%</span> | Mandatory Study Hall: ON</p>
+<button onclick="setTier(0)">Tier 0 - $0/4wk - x1.00</button>
+<button onclick="setTier(1)">Tier 1 - $1,500/4wk - x1.20</button>
+<button onclick="setTier(2)">Tier 2 - $3,000/4wk - x1.35</button>
+<p class="small">Private tutor: +0.15 (+$750/4wk) | Current tier: <span id="tier-label">1</span></p></div>
 </div>
 
 <div id="tab-roster" class="tab">
 <div class="card">
 <h2>Roster / Academics - All expectations out of 40, capped at 35</h2>
 <button class="secondary" onclick="toggleAtRisk()">At Risk Only: <span id="risk-toggle">OFF</span></button>
+<button onclick="normalizeMinutesTo200()">Normalize Expected MPG to 200</button>
+<span class="chip" id="minutes-sum-chip">Expected MPG Sum: 0 / 200</span>
 <div id="roster-table"></div>
-<p class="small">Total team minutes per game: 5 players x 40 = 200. Top expectation is 35.</p>
+<p class="small">Total team minutes per game: 5 players x 40 = 200. Edit expected MPG directly (capped at 35); ineligible players are locked out of game minutes.</p>
 </div>
 <div class="card"><h2>Academic Inbox</h2><div id="inbox"></div></div>
 <div class="card" id="convo-card" style="display:none"><h2>Conversation - Dr. Mendez</h2><div id="convo-text"></div><div id="convo-choices"></div><button class="secondary" onclick="walkAway()">Walk Away</button></div>
 </div>
 
 <div id="tab-recruiting" class="tab">
-<div class="card"><h2>Recruiting</h2><p class="small">Top 25 nationally are hard to get. They need more attention and earlier relationships. Top 25 are recruited by top 10 programs.</p><div id="recruiting-list"></div></div>
+<div class="card"><h2>Recruiting</h2><p class="small">Assign Scout (1 AP) -> Campus Visit (1 AP) -> NIL Pitch ($5k NIL pool) -> Offer Scholarship (requires 75%+ interest).</p><div id="recruiting-list"></div></div>
 </div>
 
 <div id="tab-conversations" class="tab">
@@ -109,22 +150,38 @@ label{display:block;margin:6px 0}
 </div>
 
 <div id="tab-tournaments" class="tab">
-<div class="card"><h2>Tournaments - 4 Levels</h2><p>Level 1: Local showcase. Level 2: Regional MTE. Level 3: National MTE. Level 4: Premier MTE, most Attention Score. Tournaments feed Attention, sponsors, and recruiting.</p><div id="tournament-list"></div></div>
+<div class="card"><h2>Tournaments - 4 Levels</h2><p class="small">Booking an MTE overrides this week's Thursday/Sunday conference slate (if neither game has been played yet). Costs 1 AP and adds travel drain.</p><div id="tournament-list"></div></div>
 </div>
 
 <div id="tab-media" class="tab">
-<div class="card"><h2>Media</h2><p>Media has 3 tiers: Local, Regional, National. Social has 6 accounts. Access for visibility economy: every grant gives Attention and Likeability, and costs study hours and scouting leaks.</p><div id="media-list"></div></div>
+<div class="card"><h2>Media</h2><p class="small">Granting National media raises Attention fastest but carries a scouting leak penalty against upcoming opponents unless you keep it in-house.</p><div id="media-list"></div></div>
 </div>
 
 <script>
-// MASTER - CONFIRMED BASE + FULL UPDATE
-// Game 40 min, Max expectation 35, Advisor load 2.5 per player, threshold 85
-// Academic GPA delta 0.038 / 0.0022, Load W7/W15 88, W6/W14 72, else 50, FR +5
-// Tutor Tier 0 x1.00 $0, Tier 1 x1.20 $1,500/mo, Tier 2 x1.35 $3,000/mo, private +0.15
-// INELIGIBLE -0.08, Dean's List +0.01
+const SAVE_KEY = 'wbb_sim_master_state_v5';
+const SCHEMA_VERSION = 5;
 const GAME_MINUTES = 40;
+const STINT_MINUTES = 5;
+const CONF_OPPONENTS = [
+  { name: 'Metro State', pace: 'Up-Tempo', scheme: 'ICE Ball-Screen', star: 'G #3' },
+  { name: 'Lakeside Tech', pace: 'Half-Court', scheme: '2-3 Zone', star: 'F #22' },
+  { name: 'Coastal U', pace: 'Fast', scheme: 'Step-Up / Switch', star: 'PG #1' },
+  { name: 'Midwest A&M', pace: 'Physical', scheme: 'Drop Coverage', star: 'C #34' },
+  { name: 'Ridgeway College', pace: 'Balanced', scheme: 'Full-Court Press', star: 'W #11' },
+  { name: 'Harbor City', pace: 'Up-Tempo', scheme: 'Hedge & Plug', star: 'G #5' },
+  { name: 'Valley State', pace: 'Half-Court', scheme: 'Matchup Zone', star: 'F #14' },
+  { name: 'Northern Prep U', pace: 'Fast', scheme: '5-Out Pressure', star: 'PG #10' }
+];
+const TOURNAMENTS = [
+  { id: 'L1', name: 'L1 Local Showcase', attention: 4, recruitBoost: 2, travelDrain: 0.2, fee: 2000 },
+  { id: 'L2', name: 'L2 Regional MTE', attention: 8, recruitBoost: 4, travelDrain: 0.6, fee: 6000 },
+  { id: 'L3', name: 'L3 National MTE', attention: 13, recruitBoost: 7, travelDrain: 1.0, fee: 14000 },
+  { id: 'L4', name: 'L4 Premier MTE', attention: 18, recruitBoost: 10, travelDrain: 1.4, fee: 25000 }
+];
+
+function clampHeat(h) { return Math.min(100, Math.max(0, Number(h) || 0)); }
 function clampExpectedMinutes(m) {
-  let v = m;
+  let v = Number(m) || 0;
   if (v > 40) v = v * 40 / 48;
   return Math.min(35, Math.max(0, v));
 }
@@ -132,67 +189,263 @@ function getTutorMultiplier(tier, hasPrivate) {
   const base = {0: 1.0, 1: 1.20, 2: 1.35}[tier] || 1.0;
   return base + (hasPrivate ? 0.15 : 0);
 }
+function getTutorRetainer(tier) { return {0: 0, 1: 1500, 2: 3000}[tier] || 0; }
 function calendarAcademicLoad(week) {
   if (week === 7 || week === 15) return 88.0;
   if (week === 6 || week === 14) return 72.0;
   return 50.0;
 }
-let state = {
-  week: 7, ap: 3, hours: 5, budget: 100000, attention: 62, heat: 0,
-  office: { advisorLoad: 50, tutoringTier: 1, mandatoryStudyHall: true, teamAvgGpa: 3.04, inbox: [] },
-  mediaRestricted: {}, atRiskOnly: false,
-  sponsors: [
-    { name: 'Local Credit Union', value: 15000, status: 'Active' },
-    { name: 'Regional Sports Med', value: 25000, status: 'Active' }
-  ],
-  nilPool: 48000,
-  promises: [
-    { metric: 'MPG', playerId: 'p1', threshold: 32, deadline_week: 8, status: 'OPEN' },
-    { metric: 'STUDY_HALL_COMPLETE', playerId: 'p1', threshold: 6.0, deadline_week: 8, status: 'OPEN' }
-  ],
-  recruits: [
-    { name: 'Khloe Nicholson', rank: 12, pos: 'G', expectedMinutes: 32, interest: 62 },
-    { name: 'Top 25 Target - PG', rank: 8, pos: 'PG', expectedMinutes: 34, interest: 38 }
-  ],
-  profiles: [
-    { player_id: 'p1', player_name: 'Jordan Ellis', year: 'FR', gpa: 2.56, studyDiscipline: 60, studyHoursScheduled: 6.0, studyHoursRequired: 5.5, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 32 },
-    { player_id: 'p2', player_name: 'Ariana Cole', year: 'JR', gpa: 3.74, studyDiscipline: 92, studyHoursScheduled: 5.0, studyHoursRequired: 4.0, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 30 },
-    { player_id: 'p3', player_name: 'Maya Lin', year: 'SO', gpa: 3.12, studyDiscipline: 74, studyHoursScheduled: 6.0, studyHoursRequired: 5.0, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 24 }
-  ]
-};
-function log(msg) {
-  const el = document.getElementById('log');
-  el.innerHTML = '<div>' + msg + '</div>' + el.innerHTML;
+
+function showNotice(text, isError = false) {
+  const el = document.getElementById('sim-status');
+  if (!el) return;
+  el.textContent = text;
+  el.className = isError ? 'notice error' : 'notice';
+  el.style.display = text ? 'block' : 'none';
 }
+
+function getDefaultRoster() {
+  return [
+    { player_id: 'p1', player_name: 'Jordan Ellis', year: 'FR', pos: 'G', rating: 84, gpa: 2.56, studyDiscipline: 60, studyHoursScheduled: 6.0, studyHoursRequired: 5.5, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 32, actualMpg: 0, gamesPlayed: 0, fatigue: 0 },
+    { player_id: 'p2', player_name: 'Ariana Cole', year: 'JR', pos: 'W', rating: 86, gpa: 3.74, studyDiscipline: 92, studyHoursScheduled: 5.0, studyHoursRequired: 4.0, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 30, actualMpg: 0, gamesPlayed: 0, fatigue: 0 },
+    { player_id: 'p3', player_name: 'Maya Lin', year: 'SO', pos: 'PG', rating: 82, gpa: 3.12, studyDiscipline: 74, studyHoursScheduled: 6.0, studyHoursRequired: 5.0, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 24, actualMpg: 0, gamesPlayed: 0, fatigue: 0 },
+    { player_id: 'p4', player_name: 'Sienna Brooks', year: 'SR', pos: 'F', rating: 83, gpa: 3.38, studyDiscipline: 85, studyHoursScheduled: 5.0, studyHoursRequired: 4.2, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 26, actualMpg: 0, gamesPlayed: 0, fatigue: 0 },
+    { player_id: 'p5', player_name: 'Tessa Morales', year: 'JR', pos: 'C', rating: 81, gpa: 2.95, studyDiscipline: 78, studyHoursScheduled: 5.5, studyHoursRequired: 4.5, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 22, actualMpg: 0, gamesPlayed: 0, fatigue: 0 },
+    { player_id: 'p6', player_name: 'Nadia Okafor', year: 'SO', pos: 'G', rating: 79, gpa: 3.21, studyDiscipline: 80, studyHoursScheduled: 5.0, studyHoursRequired: 4.5, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 18, actualMpg: 0, gamesPlayed: 0, fatigue: 0 },
+    { player_id: 'p7', player_name: 'Camille Hayes', year: 'FR', pos: 'W', rating: 78, gpa: 2.78, studyDiscipline: 68, studyHoursScheduled: 6.0, studyHoursRequired: 5.5, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 15, actualMpg: 0, gamesPlayed: 0, fatigue: 0 },
+    { player_id: 'p8', player_name: 'Devon Price', year: 'SR', pos: 'PG', rating: 77, gpa: 3.45, studyDiscipline: 88, studyHoursScheduled: 4.5, studyHoursRequired: 4.0, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 12, actualMpg: 0, gamesPlayed: 0, fatigue: 0 },
+    { player_id: 'p9', player_name: 'Elena Rostova', year: 'JR', pos: 'F', rating: 76, gpa: 3.05, studyDiscipline: 76, studyHoursScheduled: 5.0, studyHoursRequired: 4.5, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 10, actualMpg: 0, gamesPlayed: 0, fatigue: 0 },
+    { player_id: 'p10', player_name: 'Brianna Tate', year: 'SO', pos: 'C', rating: 75, gpa: 2.84, studyDiscipline: 72, studyHoursScheduled: 5.5, studyHoursRequired: 5.0, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 8, actualMpg: 0, gamesPlayed: 0, fatigue: 0 },
+    { player_id: 'p11', player_name: 'Zoe Kwan', year: 'FR', pos: 'G', rating: 74, gpa: 3.52, studyDiscipline: 84, studyHoursScheduled: 5.5, studyHoursRequired: 5.0, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 6, actualMpg: 0, gamesPlayed: 0, fatigue: 0 },
+    { player_id: 'p12', player_name: 'Imani Grant', year: 'FR', pos: 'F', rating: 73, gpa: 2.69, studyDiscipline: 70, studyHoursScheduled: 6.0, studyHoursRequired: 5.5, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: 4, actualMpg: 0, gamesPlayed: 0, fatigue: 0 }
+  ];
+}
+
+function buildOpponentRoster(baseRating) {
+  const names = ['K. Vance', 'T. Brooks', 'M. Reyes', 'S. Patel', 'D. Lin', 'A. Foster', 'C. Reid', 'N. Ortiz'];
+  const posList = ['PG', 'G', 'W', 'F', 'C', 'G', 'W', 'F'];
+  return names.map((name, i) => ({
+    name, pos: posList[i], rating: Math.max(68, baseRating - i * 2 + (i < 5 ? 3 : -2)),
+    starter: i < 5, minutes: 0, fatigue: 0, fouls: 0, fouledOut: false
+  }));
+}
+
+function getDefaultMediaRequests() {
+  return [
+    { id: 'm1', tier: 'Local', outlet: 'Metro Beat Radio', hoursPerPlayer: 0.5, attentionGain: 3, heatDelta: 0, status: 'PENDING', targets: ['p1', 'p2'] },
+    { id: 'm2', tier: 'Regional', outlet: 'Tri-State Hoops Network', hoursPerPlayer: 1.5, attentionGain: 7, heatDelta: 2, status: 'PENDING', targets: ['p1', 'p3'] },
+    { id: 'm3', tier: 'National', outlet: 'PrimeTime College Tip', hoursPerPlayer: 2.5, attentionGain: 12, heatDelta: 6, status: 'PENDING', targets: ['p1', 'p2', 'p4'] }
+  ];
+}
+
+function getWeekSchedule(week) {
+  if (state && state.bookedTournament) {
+    const t = state.bookedTournament;
+    return [
+      { day: 'THU', dayName: 'Thursday', opponent: t.name + ' (Game 1)', pace: 'Tournament', scheme: 'Scouted MTE', star: 'Roster', baseRating: 82, isHome: false, isConference: false, travelDrain: t.travelDrain / 2, attentionBonus: Math.ceil(t.attention / 2) },
+      { day: 'SUN', dayName: 'Sunday', opponent: t.name + ' (Final)', pace: 'Tournament', scheme: 'Bracket Final', star: 'All-Tourney', baseRating: 84, isHome: false, isConference: false, travelDrain: t.travelDrain / 2, attentionBonus: Math.floor(t.attention / 2) }
+    ];
+  }
+  const oppA = CONF_OPPONENTS[(week * 2) % CONF_OPPONENTS.length];
+  const oppB = CONF_OPPONENTS[(week * 2 + 1) % CONF_OPPONENTS.length];
+  const thuHome = week % 2 === 1;
+  return [
+    { day: 'THU', dayName: 'Thursday', opponent: oppA.name, pace: oppA.pace, scheme: oppA.scheme, star: oppA.star, baseRating: 80 + (week % 4), isHome: thuHome, isConference: true, travelDrain: thuHome ? 0 : 0.5, attentionBonus: 1 },
+    { day: 'SUN', dayName: 'Sunday', opponent: oppB.name, pace: oppB.pace, scheme: oppB.scheme, star: oppB.star, baseRating: 81 + ((week + 1) % 5), isHome: !thuHome, isConference: true, travelDrain: !thuHome ? 0 : 0.5, attentionBonus: 2 }
+  ];
+}
+
+function getNextGame() {
+  const sched = getWeekSchedule(state.week);
+  return sched[state.nextGameIndex] || sched[0];
+}
+
+function getDefaultState() {
+  return {
+    week: 7, nextGameIndex: 0, pendingTravelDrain: 0,
+    wins: 0, losses: 0, lastBoxscore: '', lastAiReport: null,
+    bookedTournament: null,
+    ap: 3, hours: 5, budget: 100000, attention: 62, heat: 0,
+    office: { advisorLoad: 65, tutoringTier: 1, mandatoryStudyHall: true, teamAvgGpa: 3.04, inbox: [] },
+    mediaRestricted: {}, atRiskOnly: false,
+    mediaRequests: getDefaultMediaRequests(),
+    checklist: { c1: false, c2: false, c3: false, c4: false, c5: false, dismissed: false },
+    logs: [], pressWire: ['Westview Market Intelligence: Conference slate enters Week 7 with Attention at 62.'],
+    sponsors: [
+      { name: 'Local Credit Union', value: 15000, status: 'Active', minAttention: 40 },
+      { name: 'Regional Sports Med', value: 25000, status: 'Active', minAttention: 55 }
+    ],
+    nilPool: 48000,
+    promises: [
+      { id: 'pr1', metric: 'MPG', playerId: 'p1', threshold: 32, deadline_week: 8, status: 'OPEN' },
+      { id: 'pr2', metric: 'STUDY_HALL_COMPLETE', playerId: 'p1', threshold: 6.0, deadline_week: 8, status: 'OPEN' }
+    ],
+    recruits: [
+      { id: 'r1', name: 'Khloe Nicholson', rank: 12, pos: 'G', rating: 85, expectedMinutes: 32, interest: 62, scouted: false, visited: false, nilPitched: false, committed: false },
+      { id: 'r2', name: 'Top 25 Target - PG', rank: 8, pos: 'PG', rating: 87, expectedMinutes: 34, interest: 38, scouted: false, visited: false, nilPitched: false, committed: false }
+    ],
+    profiles: getDefaultRoster()
+  };
+}
+
+function migrateState(s) {
+  const base = getDefaultState();
+  const merged = Object.assign(base, s);
+  merged.heat = clampHeat(merged.heat);
+  merged.office = Object.assign(base.office, s.office || {});
+  merged.checklist = Object.assign(base.checklist, s.checklist || {});
+  merged.mediaRestricted = s.mediaRestricted || {};
+  merged.mediaRequests = Array.isArray(s.mediaRequests) && s.mediaRequests.length ? s.mediaRequests : getDefaultMediaRequests();
+  merged.logs = Array.isArray(s.logs) ? s.logs : [];
+  merged.pressWire = Array.isArray(s.pressWire) ? s.pressWire : base.pressWire;
+  merged.profiles = (Array.isArray(s.profiles) && s.profiles.length ? s.profiles : base.profiles).map(p => {
+    if (p.player_id === 'Sienna Brooks') p.player_id = 'p4';
+    p.expectedMinutes = clampExpectedMinutes(p.expectedMinutes);
+    p.actualMpg = Number(p.actualMpg) || 0;
+    p.gamesPlayed = Number(p.gamesPlayed) || 0;
+    p.fatigue = Number(p.fatigue) || 0;
+    return p;
+  });
+  merged.recruits = (Array.isArray(s.recruits) ? s.recruits : base.recruits).map((r, idx) => {
+    if (!r.id) r.id = 'r' + (idx + 1);
+    r.rating = Number(r.rating) || 82;
+    r.scouted = !!r.scouted; r.visited = !!r.visited; r.nilPitched = !!r.nilPitched; r.committed = !!r.committed;
+    r.expectedMinutes = clampExpectedMinutes(r.expectedMinutes);
+    return r;
+  });
+  merged.promises = (Array.isArray(s.promises) ? s.promises : base.promises).map(pr => {
+    if (pr.metric === 'MPG') pr.threshold = clampExpectedMinutes(pr.threshold);
+    if (!pr.status) pr.status = 'OPEN';
+    return pr;
+  });
+  return merged;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return getDefaultState();
+    return migrateState(JSON.parse(raw));
+  } catch (e) {
+    showNotice('Saved state could not be parsed; loaded Week 7 defaults.', true);
+    return getDefaultState();
+  }
+}
+function saveState() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showNotice('Storage write failed (quota or privacy mode): ' + e.message, true);
+  }
+}
+
+let state = loadState();
+
+function getMinutesSum() { return state.profiles.reduce((s, p) => s + clampExpectedMinutes(p.expectedMinutes), 0); }
+function updateAdvisorLoad() {
+  state.office.advisorLoad = Math.min(100, 35 + state.profiles.length * 2.5 + (state.office.mandatoryStudyHall ? 10 : 0));
+  const el = document.getElementById('advisor-load');
+  if (el) el.textContent = Math.round(state.office.advisorLoad) + '%';
+  return state.office.advisorLoad > 85;
+}
+function renderLogs() { document.getElementById('log').innerHTML = state.logs.map(msg => '<div>' + msg + '</div>').join(''); }
+function renderPressWire() { document.getElementById('press-wire').innerHTML = state.pressWire.map(item => '<div class="wire-item">' + item + '</div>').join(''); }
+function log(msg) { state.logs.unshift('[W' + state.week + ' ' + getNextGame().day + '] ' + msg); if (state.logs.length > 60) state.logs.pop(); renderLogs(); saveState(); }
+function wire(msg) { state.pressWire.unshift('W' + state.week + ': ' + msg); if (state.pressWire.length > 20) state.pressWire.pop(); renderPressWire(); saveState(); }
+function getPlayerName(pid) { const p = state.profiles.find(x => x.player_id === pid); return p ? p.player_name : pid; }
+
+function renderAiReport() {
+  const el = document.getElementById('ai-rotation-report');
+  if (!el) return;
+  if (!state.lastAiReport) { el.textContent = 'No AI rotation report yet. Play a game to inspect situational subs.'; return; }
+  const r = state.lastAiReport;
+  const line = r.players.map(p => p.name + ' ' + p.minutes + 'm (' + p.fouls + 'f)').join(' | ');
+  el.innerHTML = '<b>AI Situational Rotation (' + r.opponent + ')</b> — Max AI MPG: ' + r.maxMinutes + '/40 | Subs: ' + r.subCount +
+    '<div class="small" style="margin-top:4px">' + line + '</div>' +
+    (r.highlights.length ? '<div class="small" style="margin-top:4px">Key calls: ' + r.highlights.join(' · ') + '</div>' : '');
+}
+
+function updateHUD() {
+  const nextGame = getNextGame();
+  const venueLabel = nextGame.isHome ? 'Home' : 'Away';
+  const sum = Math.round(getMinutesSum());
+  const outOfRange = sum < 180 || sum > 220;
+  document.getElementById('hud-week').textContent = 'Week ' + state.week;
+  document.getElementById('hud-record').textContent = 'Record: ' + state.wins + '-' + state.losses;
+  document.getElementById('hud-next-game').textContent = 'Next: ' + nextGame.dayName + ' (' + venueLabel + ')';
+  document.getElementById('btn-advance').textContent = state.nextGameIndex === 0 ? 'Play Thursday Game' : 'Play Sunday Game (End Week)';
+  document.getElementById('hud-ap').textContent = 'AP: ' + state.ap + ' | Hours: ' + state.hours;
+  document.getElementById('hud-attention').textContent = 'Attention: ' + state.attention;
+  const atRiskCount = state.profiles.filter(p => p.standing !== 'GOOD').length;
+  document.getElementById('hud-acad').textContent = 'GPA ' + state.office.teamAvgGpa.toFixed(2) + ' | ' + atRiskCount + ' at risk | Advisor ' + Math.round(state.office.advisorLoad) + '%';
+  document.getElementById('tier-label').textContent = state.office.tutoringTier;
+  document.getElementById('risk-toggle').textContent = state.atRiskOnly ? 'ON' : 'OFF';
+  const minChip = document.getElementById('minutes-sum-chip');
+  minChip.textContent = 'Expected MPG Sum: ' + sum + ' / 200' + (outOfRange ? ' (Warning)' : ' (Balanced)');
+  minChip.className = outOfRange ? 'chip warn' : 'chip';
+
+  const introEl = document.getElementById('home-intro');
+  if (introEl) {
+    const drainNote = nextGame.travelDrain > 0 ? ' Road/MTE trip adds -' + nextGame.travelDrain.toFixed(1) + 'h study drain.' : ' Home game: no travel drain.';
+    introEl.textContent = nextGame.dayName + ' vs. ' + nextGame.opponent + ' (' + venueLabel + ', ' + nextGame.scheme + ').' + drainNote;
+  }
+  const boxEl = document.getElementById('last-boxscore');
+  if (boxEl && state.lastBoxscore) boxEl.textContent = 'Last Result: ' + state.lastBoxscore;
+
+  renderSchedule();
+  renderAiReport();
+  const checklistEl = document.getElementById('first-week-checklist');
+  if (checklistEl) {
+    checklistEl.style.display = state.checklist.dismissed ? 'none' : 'block';
+    ['c1','c2','c3','c4','c5'].forEach(id => { const box = document.getElementById(id); if (box) box.checked = !!state.checklist[id]; });
+  }
+}
+
+function renderSchedule() {
+  const el = document.getElementById('week-schedule');
+  if (!el) return;
+  const sched = getWeekSchedule(state.week);
+  el.innerHTML = sched.map((g, idx) => {
+    const done = idx < state.nextGameIndex;
+    const badge = done ? '<span class="badge-done">COMPLETED</span>' : (g.isHome ? '<span class="badge-home">HOME</span>' : '<span class="badge-away">AWAY (-' + g.travelDrain.toFixed(1) + 'h)</span>');
+    return '<div class="sched-row"><div><b>' + (idx === state.nextGameIndex ? '▶ ' : '') + g.dayName + '</b> vs. ' + g.opponent + '<div class="small">Pace: ' + g.pace + ' | Scheme: ' + g.scheme + ' | Watch: ' + g.star + '</div></div><div>' + badge + '</div></div>';
+  }).join('');
+}
+
+function dismissChecklist() { state.checklist.dismissed = true; saveState(); updateHUD(); }
 function showTab(id, btn) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
   document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  const targetBtn = btn || document.querySelector('.tabs button[data-tab="' + id + '"]');
+  if (targetBtn) targetBtn.classList.add('active');
   if (id === 'business') renderBusiness();
   if (id === 'recruiting') renderRecruiting();
   if (id === 'tournaments') renderTournaments();
   if (id === 'media') renderMedia();
 }
 function spendBudget(v) { state.budget -= v; document.getElementById('biz-budget').textContent = state.budget; log('Budget -$' + v + '. Balance $' + state.budget); }
-function updateAdvisorLoad() {
-  state.office.advisorLoad = Math.min(100, 35 + state.profiles.length * 2.5 + (state.office.mandatoryStudyHall ? 10 : 0));
-  document.getElementById('advisor-load').textContent = Math.round(state.office.advisorLoad) + '%';
-  return state.office.advisorLoad > 85;
+
+function setExpectedMinutes(pid, val) { const p = state.profiles.find(x => x.player_id === pid); if (!p) return; p.expectedMinutes = clampExpectedMinutes(val); updateHUD(); renderRoster(); saveState(); }
+function normalizeMinutesTo200() {
+  const sum = getMinutesSum() || 1;
+  state.profiles.forEach(p => { p.expectedMinutes = clampExpectedMinutes((clampExpectedMinutes(p.expectedMinutes) / sum) * 200); });
+  log('Normalized expected MPG across roster toward 200 team minutes.'); updateHUD(); renderRoster(); saveState();
 }
+function buildMediaHoursMap() {
+  const map = {};
+  state.mediaRequests.filter(m => m.status === 'GRANTED').forEach(req => { req.targets.forEach(pid => { map[pid] = (map[pid] || 0) + req.hoursPerPlayer; }); });
+  return map;
+}
+
 function runWeeklyAcademics(mediaHoursByPlayer, travelDrain) {
-  const week = state.week;
-  const office = state.office;
-  const lagged = updateAdvisorLoad();
-  const baseLoad = calendarAcademicLoad(week);
-  let brandDelta = 0;
-  let atRisk = [];
-  let deansList = [];
-  let newMessages = [];
+  const week = state.week, office = state.office, lagged = updateAdvisorLoad(), baseLoad = calendarAcademicLoad(week), nextGameName = getNextGame().dayName;
+  let brandDelta = 0, atRisk = [], deansList = [], newMessages = [];
   state.profiles.forEach(prof => {
     const prev = prof.standing;
     prof.academicLoad = baseLoad + (prof.year === 'FR' ? 5.0 : 0.0);
-    const mediaLost = mediaHoursByPlayer[prof.player_id] || 0;
+    const isRestricted = state.mediaRestricted[prof.player_id] && state.mediaRestricted[prof.player_id] > week;
+    const mediaLost = isRestricted ? 0 : (mediaHoursByPlayer[prof.player_id] || 0);
     const mult = getTutorMultiplier(office.tutoringTier, prof.hasPrivateTutor);
     const raw = Math.max(0, prof.studyHoursScheduled - mediaLost - (travelDrain || 0));
     const effective = raw * mult * (0.6 + 0.4 * (prof.studyDiscipline / 100));
@@ -203,147 +456,341 @@ function runWeeklyAcademics(mediaHoursByPlayer, travelDrain) {
     else if (prof.gpa < 2.5) { prof.standing = 'WARNING'; prof.eligible = true; }
     else { prof.standing = 'GOOD'; prof.eligible = true; }
     if (prof.standing === 'INELIGIBLE' && prev !== 'INELIGIBLE') {
-      atRisk.push(prof.player_name);
-      brandDelta -= 0.08;
-      newMessages.push({ priority: 'CRITICAL', subject: 'URGENT: ' + prof.player_name + ' Ruled Academically Ineligible', body: prof.player_name + ' dropped to ' + prof.gpa.toFixed(2) + ' GPA after losing ' + mediaLost.toFixed(1) + 'h to media. Locked out of Saturday.', spawns: 'academic_lockout', playerId: prof.player_id });
+      atRisk.push(prof.player_name); brandDelta -= 0.08; state.heat = clampHeat(state.heat + 5);
+      newMessages.push({ priority: 'CRITICAL', subject: 'URGENT: ' + prof.player_name + ' Ruled Academically Ineligible', body: prof.player_name + ' dropped to ' + prof.gpa.toFixed(2) + ' GPA. Locked out of ' + nextGameName + '.', spawns: 'academic_lockout', playerId: prof.player_id });
     } else if (prof.standing === 'WARNING' && !lagged) {
       atRisk.push(prof.player_name);
-      newMessages.push({ priority: 'URGENT', subject: 'Academic Warning: ' + prof.player_name + ' (' + prof.gpa.toFixed(2) + ' GPA)', body: prof.player_name + ' is slipping (missed ' + prof.missedSessions + ' sessions, -' + mediaLost.toFixed(1) + 'h to media).', spawns: 'academic_warning', playerId: prof.player_id, quickActions: true });
+      newMessages.push({ priority: 'URGENT', subject: 'Academic Warning: ' + prof.player_name + ' (' + prof.gpa.toFixed(2) + ' GPA)', body: prof.player_name + ' is slipping (missed ' + prof.missedSessions + ' sessions).', spawns: 'academic_warning', playerId: prof.player_id, quickActions: true });
     } else if (prof.standing === 'GOOD' && prof.gpa >= 3.70) {
-      deansList.push(prof.player_name);
-      brandDelta += 0.01;
-      log("FEED: Dean's List pace: " + prof.player_name + ' (' + prof.gpa.toFixed(2) + ')');
+      deansList.push(prof.player_name); brandDelta += 0.01; wire("Dean's List pace: " + prof.player_name + ' (' + prof.gpa.toFixed(2) + ' GPA).');
     }
   });
+  Object.keys(state.mediaRestricted).forEach(pid => { if (state.mediaRestricted[pid] <= week) delete state.mediaRestricted[pid]; });
   office.teamAvgGpa = Math.round((state.profiles.reduce((s, p) => s + p.gpa, 0) / state.profiles.length) * 100) / 100;
-  newMessages.push({ priority: 'INFO', subject: 'Week ' + week + ' Academic Rollup - Team GPA ' + office.teamAvgGpa.toFixed(2), body: 'Standing: ' + (state.profiles.length - atRisk.length) + ' GOOD, ' + atRisk.length + ' at risk' + (atRisk.length ? ' (' + atRisk.join(', ') + ')' : '') + (deansList.length ? ". Dean's List pace: " + deansList.join(', ') + '.' : '.') + (lagged ? ' [NOTE: Advisor workload > 85% - warnings may be delayed.]' : ''), spawns: null });
+  newMessages.push({ priority: 'INFO', subject: 'Week ' + week + ' Academic Rollup - Team GPA ' + office.teamAvgGpa.toFixed(2), body: 'Travel drain: -' + (travelDrain || 0).toFixed(1) + 'h. Standing: ' + (state.profiles.length - atRisk.length) + ' GOOD, ' + atRisk.length + ' at risk.', spawns: null });
   office.inbox.push(...newMessages);
-  document.getElementById('hud-acad').textContent = 'GPA ' + office.teamAvgGpa.toFixed(2) + ' | ' + atRisk.length + ' at risk | Advisor ' + Math.round(office.advisorLoad) + '%';
-  document.getElementById('advance-summary').textContent = 'Promises due: ' + state.promises.length + ' | Players at risk: ' + atRisk.length + ' | Active media grants: 1';
+  if (week % 4 === 0) {
+    const privateCount = state.profiles.filter(p => p.hasPrivateTutor).length;
+    const bill = getTutorRetainer(office.tutoringTier) + privateCount * 750;
+    spendBudget(bill); log('4-week tutoring billing cycle: -$' + bill + '.');
+  }
+  state.promises.forEach(pr => {
+    if (pr.status !== 'OPEN' || state.week < pr.deadline_week) return;
+    const p = state.profiles.find(x => x.player_id === pr.playerId);
+    if (!p) { pr.status = 'BROKEN'; return; }
+    pr.status = pr.metric === 'MPG' ? (p.actualMpg >= pr.threshold ? 'KEPT' : 'BROKEN') : (p.studyHoursScheduled >= pr.threshold ? 'KEPT' : 'BROKEN');
+    if (pr.status === 'BROKEN') { state.attention = Math.max(0, state.attention - 6); state.heat = clampHeat(state.heat + 4); wire('Promise broken: ' + pr.metric + ' for ' + p.player_name + '.'); }
+    else { state.attention = Math.min(100, state.attention + 4); wire('Promise kept: ' + pr.metric + ' for ' + p.player_name + '.'); }
+  });
+  if (state.attention < 50) { state.heat = clampHeat(state.heat + 3); log('Low Attention (<50) increased Heat by +3.'); }
   return { brandDelta, atRisk, deansList };
 }
+
 function renderRoster() {
   const sorted = [...state.profiles].sort((a, b) => a.gpa - b.gpa);
   const shown = state.atRiskOnly ? sorted.filter(p => p.standing !== 'GOOD') : sorted;
-  let html = '<table><tr><th>Player</th><th>GPA</th><th>Standing</th><th>Expected MPG / 40</th><th>Study Hrs</th><th>Missed</th></tr>';
+  let html = '<table><tr><th>Player</th><th>Pos</th><th>GPA</th><th>Standing</th><th>Exp MPG</th><th>Actual MPG</th><th>Fatigue</th><th>Study Hrs</th><th>Missed</th></tr>';
   shown.forEach(p => {
     let badge = '';
     if (p.standing === 'INELIGIBLE') badge = ' <span class="badge-out">OUT - ACADEMIC</span>';
-    if (state.mediaRestricted[p.player_id]) badge += ' <span class="badge-media">MEDIA OFF 1 WK</span>';
-    html += '<tr><td>' + p.player_name + ' (' + p.year + ')' + badge + '</td><td>' + p.gpa.toFixed(2) + '</td><td>' + p.standing + '</td><td>' + clampExpectedMinutes(p.expectedMinutes).toFixed(0) + ' mpg / 40</td><td>' + p.studyHoursScheduled.toFixed(1) + '</td><td>' + p.missedSessions + '</td></tr>';
+    if (state.mediaRestricted[p.player_id] && state.mediaRestricted[p.player_id] > state.week) badge += ' <span class="badge-media">MEDIA OFF 1 WK</span>';
+    html += '<tr><td>' + p.player_name + ' (' + p.year + ')' + badge + '</td><td>' + p.pos + '</td><td>' + p.gpa.toFixed(2) + '</td><td>' + p.standing + '</td>' +
+      '<td><input class="mpg-input" type="number" min="0" max="35" step="1" value="' + clampExpectedMinutes(p.expectedMinutes).toFixed(0) + '" onchange="setExpectedMinutes(\'' + p.player_id + '\', this.value)"> / 40</td>' +
+      '<td>' + p.actualMpg.toFixed(1) + '</td><td>' + Math.round(p.fatigue) + '%</td><td>' + p.studyHoursScheduled.toFixed(1) + '</td><td>' + p.missedSessions + '</td></tr>';
   });
   html += '</table>';
-  html += '<p class="small">Promises: ' + state.promises.map(pr => pr.metric + ' - Due in ' + (pr.deadline_week - state.week) + ' weeks').join(' | ') + '</p>';
+  html += '<p class="small">Promises: ' + state.promises.map(pr => pr.metric + ' (' + getPlayerName(pr.playerId) + ', W' + pr.deadline_week + ') - <b>' + pr.status + '</b>').join(' | ') + '</p>';
   document.getElementById('roster-table').innerHTML = html;
   document.getElementById('home-roster').innerHTML = html;
 }
+
 function renderInbox() {
   const el = document.getElementById('inbox');
-  if (!state.office.inbox.length) { el.innerHTML = '<p class="small">No academic messages yet. Advance Week to run the tick.</p>'; return; }
-  el.innerHTML = state.office.inbox.slice().reverse().map(m => {
-    let actions = '';
-    if (m.quickActions) actions = '<br><button onclick="quickAssignTutor(\'' + m.playerId + '\')">Assign Private Tutor ($750/mo)</button><button class="secondary" onclick="quickCutMedia(\'' + m.playerId + '\')">Restrict Media Access (1 wk)</button>';
-    let convo = '';
-    if (m.spawns === 'academic_warning') convo = '<br><button onclick="openWarningConvo(\'' + m.playerId + '\')">Talk to Dr. Mendez - Academic Warning</button>';
+  if (!state.office.inbox.length) { const empty = '<p class="small">No academic messages yet. Finish Sunday to run the weekly rollup.</p>'; el.innerHTML = empty; document.getElementById('convo-list').innerHTML = empty; return; }
+  const html = state.office.inbox.slice().reverse().map(m => {
+    let actions = m.quickActions ? '<br><button onclick="quickAssignTutor(\'' + m.playerId + '\')">Assign Private Tutor ($750/4wk)</button><button class="secondary" onclick="quickCutMedia(\'' + m.playerId + '\')">Restrict Media Access (1 wk)</button>' : '';
+    let convo = m.spawns === 'academic_warning' ? '<br><button onclick="openWarningConvo(\'' + m.playerId + '\')">Talk to Dr. Mendez - Academic Warning</button>' : '';
     return '<div class="msg ' + m.priority + '"><b>' + m.subject + '</b><div>' + m.body + '</div>' + actions + convo + '</div>';
   }).join('');
-  document.getElementById('convo-list').innerHTML = el.innerHTML;
+  el.innerHTML = html; document.getElementById('convo-list').innerHTML = html;
 }
+
 function renderBusiness() {
   document.getElementById('biz-budget').textContent = state.budget;
+  document.getElementById('biz-nil-pool').textContent = state.nilPool;
   document.getElementById('biz-attention').textContent = state.attention;
   document.getElementById('hud-attention').textContent = 'Attention: ' + state.attention;
-  document.getElementById('biz-heat').textContent = state.heat;
-  document.getElementById('biz-sponsors').innerHTML = state.sponsors.map(s => '<div>' + s.name + ' - $' + s.value + ' - ' + s.status + '</div>').join('');
-  document.getElementById('biz-nil').innerHTML = '<div>NIL Pool: $' + state.nilPool + '</div><div>Top earners pull media hours from study hall. Every grant costs study time.</div>';
+  document.getElementById('biz-heat').textContent = clampHeat(state.heat);
+  document.getElementById('biz-sponsors').innerHTML = state.sponsors.map(s => '<div>' + s.name + ' - $' + s.value + ' - ' + (state.attention < s.minAttention ? 'At Risk (<' + s.minAttention + ' Att)' : s.status) + '</div>').join('');
+  document.getElementById('biz-nil').innerHTML = '<div>NIL Pool: $' + state.nilPool + '</div><div>Next 4-week tutoring billing: Week ' + (Math.ceil(state.week / 4) * 4) + '.</div>';
 }
+function pitchSponsorRenewal() {
+  if (state.ap < 1) return; state.ap -= 1;
+  if (state.attention >= 60) { state.nilPool += 6000; state.sponsors.forEach(s => { s.value += 2000; s.status = 'Renewed'; }); wire('Sponsors renewed (+$2k each) and NIL Pool boosted +$6,000.'); log('Sponsor/NIL pitch succeeded (-1 AP).'); }
+  else { state.heat = clampHeat(state.heat + 3); log('Sponsor/NIL pitch stalled (Attention < 60). Heat +3 (-1 AP).'); }
+  updateHUD(); renderBusiness(); saveState();
+}
+
 function renderRecruiting() {
-  document.getElementById('recruiting-list').innerHTML = state.recruits.map(r => '<div><b>#' + r.rank + ' ' + r.name + '</b> - ' + r.pos + ' - Expected ' + clampExpectedMinutes(r.expectedMinutes).toFixed(0) + ' mpg / 40 - Interest ' + r.interest + '%</div>').join('');
+  document.getElementById('recruiting-list').innerHTML = state.recruits.map(r => {
+    const badges = [r.scouted ? '<span class="badge-scout">SCOUTED</span>' : '', r.visited ? '<span class="badge-home">VISITED</span>' : '', r.committed ? '<span class="badge-ok">COMMITTED</span>' : ''].join(' ');
+    const actions = r.committed ? '<span class="small">On Roster</span>' :
+      '<button onclick="scoutRecruit(\'' + r.id + '\')"' + (r.scouted || state.ap < 1 ? ' disabled' : '') + '>Scout (1 AP)</button>' +
+      '<button class="secondary" onclick="visitRecruit(\'' + r.id + '\')"' + (r.visited || state.ap < 1 ? ' disabled' : '') + '>Visit (1 AP)</button>' +
+      '<button class="secondary" onclick="nilPitchRecruit(\'' + r.id + '\')"' + (r.nilPitched || state.nilPool < 5000 ? ' disabled' : '') + '>NIL ($5k)</button>' +
+      '<button class="success" onclick="offerRecruit(\'' + r.id + '\')"' + (r.interest < 75 ? ' disabled' : '') + '>Offer (75%+)</button>';
+    return '<div class="recruit-row"><div><b>#' + r.rank + ' ' + r.name + '</b> ' + badges + ' - ' + r.pos + ' - Exp ' + clampExpectedMinutes(r.expectedMinutes).toFixed(0) + ' mpg - Interest ' + r.interest + '%</div><div>' + actions + '</div></div>';
+  }).join('');
 }
+function scoutRecruit(rid) { const r = state.recruits.find(x => x.id === rid); if (!r || r.scouted || state.ap < 1) return; state.ap -= 1; r.scouted = true; r.interest = Math.min(100, r.interest + 8); state.checklist.c2 = true; log('Scouted #' + r.rank + ' ' + r.name + ' (-1 AP).'); updateHUD(); renderRecruiting(); saveState(); }
+function visitRecruit(rid) { const r = state.recruits.find(x => x.id === rid); if (!r || r.visited || state.ap < 1) return; state.ap -= 1; r.visited = true; r.interest = Math.min(100, r.interest + 14); log('Campus visit for ' + r.name + ' (-1 AP).'); updateHUD(); renderRecruiting(); saveState(); }
+function nilPitchRecruit(rid) { const r = state.recruits.find(x => x.id === rid); if (!r || r.nilPitched || state.nilPool < 5000) return; state.nilPool -= 5000; r.nilPitched = true; r.interest = Math.min(100, r.interest + 16); log('NIL pitch ($5,000) for ' + r.name + '.'); updateHUD(); renderBusiness(); renderRecruiting(); saveState(); }
+function offerRecruit(rid) {
+  const r = state.recruits.find(x => x.id === rid);
+  if (!r || r.committed || r.interest < 75) return;
+  r.committed = true;
+  state.profiles.push({ player_id: 'rec_' + r.id, player_name: r.name, year: 'FR', pos: r.pos, rating: r.rating, gpa: 3.10, studyDiscipline: 78, studyHoursScheduled: 5.5, studyHoursRequired: 5.0, missedSessions: 0, academicLoad: 50, standing: 'GOOD', eligible: true, hasPrivateTutor: false, expectedMinutes: Math.min(20, clampExpectedMinutes(r.expectedMinutes)), actualMpg: 0, gamesPlayed: 0, fatigue: 0 });
+  wire('COMMITMENT: #' + r.rank + ' ' + r.name + ' signed with the program.');
+  log('Recruit committed: ' + r.name + '.'); updateAdvisorLoad(); updateHUD(); renderRoster(); renderRecruiting(); saveState();
+}
+
 function renderTournaments() {
-  document.getElementById('tournament-list').innerHTML = '<div>L1 Local Showcase - Low Attention</div><div>L2 Regional MTE - Medium Attention</div><div>L3 National MTE - High Attention</div><div>L4 Premier MTE - Highest Attention</div>';
+  const canBook = state.nextGameIndex === 0 && !state.bookedTournament && state.ap >= 1;
+  document.getElementById('tournament-list').innerHTML = TOURNAMENTS.map(t => {
+    const active = state.bookedTournament && state.bookedTournament.id === t.id;
+    return '<div class="list-row"><div><b>' + t.name + '</b> - +' + t.attention + ' Att, +' + t.recruitBoost + ' Interest, -' + t.travelDrain.toFixed(1) + 'h drain, $' + t.fee + '</div>' +
+      '<button onclick="bookTournament(\'' + t.id + '\')"' + (active || !canBook || state.budget < t.fee ? ' disabled' : '') + '>' + (active ? 'Booked' : 'Book MTE (1 AP)') + '</button></div>';
+  }).join('');
 }
+function bookTournament(tid) {
+  const t = TOURNAMENTS.find(x => x.id === tid);
+  if (!t || state.bookedTournament || state.nextGameIndex !== 0 || state.ap < 1 || state.budget < t.fee) return;
+  state.ap -= 1; spendBudget(t.fee); state.bookedTournament = t; state.attention = Math.min(100, state.attention + t.attention);
+  state.recruits.forEach(r => { r.interest = Math.min(100, r.interest + t.recruitBoost); });
+  wire('Booked ' + t.name + ' (+' + t.attention + ' Attention).'); updateHUD(); renderTournaments(); renderBusiness(); renderRecruiting(); saveState();
+}
+
 function renderMedia() {
-  document.getElementById('media-list').innerHTML = '<div>Local Tier - 0.5h per player</div><div>Regional Tier - 1.5h per player</div><div>National Tier - 2.5h per player, scouting leak risk</div>';
+  document.getElementById('media-list').innerHTML = state.mediaRequests.map(m => {
+    const names = m.targets.map(getPlayerName).join(', ');
+    const badge = m.status === 'GRANTED' ? '<span class="badge-ok">GRANTED</span>' : (m.status === 'DENIED' ? '<span class="badge-fail">DENIED</span>' : '<span class="badge-media">PENDING</span>');
+    return '<div class="list-row"><div><b>' + m.tier + ' - ' + m.outlet + '</b> ' + badge + '<div class="small">' + m.hoursPerPlayer.toFixed(1) + 'h/player (' + names + ') | +' + m.attentionGain + ' Att | +' + m.heatDelta + ' Heat</div></div>' +
+      '<div><button class="success" onclick="decideMedia(\'' + m.id + '\',\'GRANTED\')">Grant</button><button class="secondary" onclick="decideMedia(\'' + m.id + '\',\'DENIED\')">Deny</button></div></div>';
+  }).join('');
 }
-function openMediaGrants() { document.getElementById('biz-actions-result').textContent = 'Media grants are on the Media tab. Every grant costs study hours.'; showTab('media', null); }
-function openSponsors() { document.getElementById('biz-actions-result').textContent = 'Sponsors listed above. Attention Score drives renewals.'; }
-function setTier(t) { state.office.tutoringTier = t; document.getElementById('tier-label').textContent = t; document.getElementById('c1').checked = true; log('Tutoring tier set to ' + t); }
-function toggleAtRisk() { state.atRiskOnly = !state.atRiskOnly; document.getElementById('risk-toggle').textContent = state.atRiskOnly ? 'ON' : 'OFF'; renderRoster(); }
-function quickAssignTutor(pid) { const p = state.profiles.find(x => x.player_id === pid); p.hasPrivateTutor = true; p.studyHoursScheduled += 2.0; spendBudget(750); renderRoster(); }
-function quickCutMedia(pid) { state.mediaRestricted[pid] = state.week + 1; log('Media restricted for ' + pid + ' for 1 week.'); renderRoster(); }
-let convoState = { node: 'a1_open', playerId: null };
-function openWarningConvo(pid) { convoState = { node: 'a1_open', playerId: pid }; document.getElementById('c3').checked = true; document.getElementById('convo-card').style.display = 'block'; showTab('roster', null); renderConvo(); }
+function decideMedia(id, decision) {
+  const req = state.mediaRequests.find(x => x.id === id);
+  if (!req) return;
+  if (req.status !== 'GRANTED' && decision === 'GRANTED') { state.attention = Math.min(100, state.attention + req.attentionGain); state.heat = clampHeat(state.heat + req.heatDelta); if (req.tier === 'National') wire('SCOUTING LEAK: National media exposed ' + getNextGame().opponent + ' prep.'); }
+  else if (req.status === 'GRANTED' && decision === 'DENIED') { state.attention = Math.max(0, state.attention - req.attentionGain); state.heat = clampHeat(state.heat - req.heatDelta); }
+  else if (decision === 'DENIED') { state.heat = clampHeat(state.heat - 1); }
+  req.status = decision; state.checklist.c4 = true;
+  log('Media ' + decision + ': ' + req.outlet + '.'); updateHUD(); renderMedia(); renderBusiness(); saveState();
+}
+
+function openMediaGrants() { document.getElementById('biz-actions-result').textContent = 'Media grants are on the Media tab.'; showTab('media', null); }
+function openSponsors() { document.getElementById('biz-actions-result').textContent = 'Sponsors listed above.'; }
+function setTier(t) { state.office.tutoringTier = t; state.checklist.c1 = true; updateAdvisorLoad(); updateHUD(); log('Tutoring tier set to ' + t); saveState(); }
+function toggleAtRisk() { state.atRiskOnly = !state.atRiskOnly; updateHUD(); renderRoster(); saveState(); }
+function quickAssignTutor(pid) { const p = state.profiles.find(x => x.player_id === pid); if (!p || state.budget < 750) return; p.hasPrivateTutor = true; p.studyHoursScheduled += 2.0; spendBudget(750); renderRoster(); saveState(); }
+function quickCutMedia(pid) { state.mediaRestricted[pid] = state.week + 1; log('Media restricted for ' + getPlayerName(pid) + ' for 1 week.'); renderRoster(); saveState(); }
+
+let convoState = { node: 'a1_open', playerId: null, _choices: [] };
+function openWarningConvo(pid) { convoState = { node: 'a1_open', playerId: pid, _choices: [] }; state.checklist.c3 = true; document.getElementById('convo-card').style.display = 'block'; showTab('roster', null); updateHUD(); renderConvo(); saveState(); }
 function renderConvo() {
   const p = state.profiles.find(x => x.player_id === convoState.playerId);
+  if (!p) return;
+  const gameDay = getNextGame().dayName;
   const nodes = {
-    a1_open: { text: 'Coach, ' + p.player_name + ' missed two study halls after the media shoot. She is sitting at a ' + p.gpa.toFixed(2) + ' GPA going into Saturday. What are we doing?', choices: [
-      { label: 'Sit her for the first half Saturday.', cost: 'Costs 1h + 1 AP', next: 'a2_announce_check', preview: 'Protects standards and Brand Integrity; risks margin and morale' },
-      { label: 'She plays Saturday - we need her.', cost: 'Costs 1h + 1 AP', next: 'a2_media_cap_check', preview: 'Keeps lineup intact; forces advisor pushback' },
-      { label: 'Assign private tutor ($750/mo) and cut media.', cost: 'Costs $750', terminal: true, preview: 'Budget -$750, GPA recovery boost, keeps her eligible' }
+    a1_open: { text: 'Coach, ' + p.player_name + ' missed two study halls after the media shoot. GPA ' + p.gpa.toFixed(2) + ' going into ' + gameDay + '.', choices: [
+      { label: 'Sit her for the first half ' + gameDay + '.', apCost: 1, hourCost: 1, budgetCost: 0, cost: 'Costs 1h + 1 AP', next: 'a2_announce_check', preview: 'Protects standards' },
+      { label: 'She plays ' + gameDay + ' - we need her.', apCost: 1, hourCost: 1, budgetCost: 0, cost: 'Costs 1h + 1 AP', next: 'a2_media_cap_check', preview: 'Advisor pushback' },
+      { label: 'Assign private tutor ($750/4wk) and cut media.', apCost: 0, hourCost: 0, budgetCost: 750, cost: 'Costs $750', terminal: true, preview: 'GPA recovery boost' }
     ]},
-    a2_announce_check: { text: 'Good - standards matter. Tell the media it is an academic suspension, or keep it in-house?', choices: [
-      { label: 'Yes, put it on record.', cost: 'Costs 1h + 1 AP', terminal: true, preview: 'Brand Integrity +0.05, Likeability +4; player morale -7' },
-      { label: 'No, keep it in-house.', cost: 'Costs 1h + 1 AP', terminal: true, preview: 'Protects player face; advisor trust +4, Brand Integrity +0.02' }
+    a2_announce_check: { text: 'Tell the media it is an academic suspension, or keep it in-house?', choices: [
+      { label: 'Yes, put it on record.', apCost: 1, hourCost: 1, budgetCost: 0, cost: 'Costs 1h + 1 AP', terminal: true, preview: 'Brand Integrity +0.05' },
+      { label: 'No, keep it in-house.', apCost: 1, hourCost: 1, budgetCost: 0, cost: 'Costs 1h + 1 AP', terminal: true, preview: 'Advisor trust +4' }
     ]},
-    a2_media_cap_check: { text: 'If she plays Saturday, will you sign off on a 1-week media blackout and mandatory 6 AM study hall? Yes or no?', choices: [
-      { label: 'Yes - no shoots until GPA is back above 2.5.', cost: 'Costs 1h + 1 AP', terminal: true, preview: 'Advisor trust +5, study hours +3.0; player morale -3' },
-      { label: 'No - keep normal schedule.', cost: 'Costs 1h + 1 AP', terminal: true, preview: 'Keeps visibility; advisor trust -8, Brand Integrity -0.06' }
+    a2_media_cap_check: { text: 'Sign off on a 1-week media blackout and 6 AM study hall?', choices: [
+      { label: 'Yes - no shoots until GPA is back above 2.5.', apCost: 1, hourCost: 1, budgetCost: 0, cost: 'Costs 1h + 1 AP', terminal: true, preview: 'Study hours +3.0' },
+      { label: 'No - keep normal schedule.', apCost: 1, hourCost: 1, budgetCost: 0, cost: 'Costs 1h + 1 AP', terminal: true, preview: 'Brand Integrity -0.06' }
     ]}
   };
   const n = nodes[convoState.node];
   document.getElementById('convo-text').innerHTML = '<p>' + n.text + '</p>';
-  document.getElementById('convo-choices').innerHTML = n.choices.map((c, i) => '<button onclick="chooseConvo(' + i + ')">' + c.label + '</button><div class="small">' + c.cost + ' - ' + c.preview + '</div>').join('');
+  document.getElementById('convo-choices').innerHTML = n.choices.map((c, i) => {
+    const canAfford = state.ap >= c.apCost && state.hours >= c.hourCost && state.budget >= c.budgetCost;
+    return '<button onclick="chooseConvo(' + i + ')"' + (canAfford ? '' : ' disabled') + '>' + c.label + '</button><div class="small">' + c.cost + ' - ' + c.preview + '</div>';
+  }).join('');
   convoState._choices = n.choices;
 }
 function chooseConvo(i) {
-  const c = convoState._choices[i];
-  const p = state.profiles.find(x => x.player_id === convoState.playerId);
-  if (c.label.includes('private tutor')) { quickAssignTutor(p.player_id); quickCutMedia(p.player_id); log('Conversation resolved: tutor shield for ' + p.player_name); }
-  else if (c.label.includes('no shoots')) { p.studyHoursScheduled += 3.0; quickCutMedia(p.player_id); log('Conversation resolved: 1-week media blackout + 6 AM study hall for ' + p.player_name); }
-  else if (c.label.includes('put it on record')) { log('FEED: PRESSER QUOTE VIRAL: She sits the first half Saturday - standards matter.'); log('Conversation resolved: public academic suspension for ' + p.player_name); }
-  else { log('Conversation resolved: ' + c.label); }
-  if (c.terminal) { document.getElementById('convo-card').style.display = 'none'; renderRoster(); }
-  else { convoState.node = c.next; renderConvo(); }
+  const c = convoState._choices[i]; const p = state.profiles.find(x => x.player_id === convoState.playerId);
+  if (!c || !p || state.ap < c.apCost || state.hours < c.hourCost || state.budget < c.budgetCost) return;
+  state.ap -= c.apCost; state.hours -= c.hourCost;
+  if (c.label.includes('private tutor')) { quickAssignTutor(p.player_id); quickCutMedia(p.player_id); }
+  else if (c.label.includes('no shoots')) { p.studyHoursScheduled += 3.0; quickCutMedia(p.player_id); }
+  else if (c.label.includes('put it on record')) { wire('PRESSER QUOTE VIRAL: She sits the first half ' + getNextGame().dayName + ' - standards matter.'); }
+  log('Conversation resolved: ' + c.label + '.'); updateHUD(); saveState();
+  if (c.terminal) { document.getElementById('convo-card').style.display = 'none'; renderRoster(); } else { convoState.node = c.next; renderConvo(); }
 }
-function walkAway() { log('Walked away: trust -8, morale -5, Brand Integrity -0.04, flag DISRESPECTED'); document.getElementById('convo-card').style.display = 'none'; }
-function advanceWeek() {
-  const result = runWeeklyAcademics({ p1: 4.0, p2: 0.0, p3: 0.0 }, 0.5);
-  document.getElementById('c5').checked = true;
-  document.getElementById('c4').checked = true;
-  log('Week ' + state.week + ' tick: Brand Integrity delta ' + result.brandDelta.toFixed(2));
-  state.week += 1;
-  document.getElementById('hud-week').textContent = 'Week ' + state.week;
-  renderRoster();
-  renderInbox();
-  renderBusiness();
+function walkAway() { log('Walked away: trust -8, morale -5, Brand Integrity -0.04.'); document.getElementById('convo-card').style.display = 'none'; saveState(); }
+
+function pickSituationalLineup(pool, stint, diffFromOpp, isCrunch) {
+  const available = pool.filter(p => !p.fouledOut);
+  const fatigueLimit = isCrunch ? 88 : (stint <= 2 ? 62 : 74);
+  const scored = available.map(p => {
+    let score = p.rating + (p.starter ? 3 : 0);
+    if (p.fouls >= 4 && !isCrunch) score -= 24;
+    else if (p.fouls >= 3 && stint <= 5) score -= 14;
+    else if (p.fouls === 2 && stint <= 2) score -= 8;
+    if (p.fatigue >= fatigueLimit) score -= 28;
+    else if (p.fatigue >= 60) score -= 9;
+    if (stint >= 5 && Math.abs(diffFromOpp) >= 14) score += p.starter ? -22 : 18;
+    else if (isCrunch && p.fatigue < 86 && p.fouls < 5) score += p.starter ? 10 : 0;
+    if (p.minutes >= 35) score -= 35;
+    return { p, score };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, 5).map(x => x.p);
 }
+
+function simulateGame(game) {
+  const eligible = state.profiles.filter(p => p.eligible && p.standing !== 'INELIGIBLE');
+  const oppRoster = buildOpponentRoster(game.baseRating);
+  const hasNationalLeak = state.mediaRequests.some(m => m.tier === 'National' && m.status === 'GRANTED');
+  const leakPenalty = hasNationalLeak ? -3 : 0;
+  let ourScore = game.isHome ? 3 : 0, oppScore = 0, subCount = 0, prevAiIds = '';
+  const highlights = [];
+  eligible.forEach(p => { p.fatigue = Math.max(0, p.fatigue - 15); });
+  const stintMinutes = Object.fromEntries(eligible.map(p => [p.player_id, 0]));
+
+  for (let stint = 1; stint <= 8; stint++) {
+    const isCrunch = stint >= 7 && Math.abs(ourScore - oppScore) <= 8;
+    const aiLineup = pickSituationalLineup(oppRoster, stint, oppScore - ourScore, isCrunch);
+    const aiIds = aiLineup.map(p => p.name).join(',');
+    if (prevAiIds && prevAiIds !== aiIds) subCount += 1;
+    prevAiIds = aiIds;
+    aiLineup.forEach(p => {
+      p.minutes += STINT_MINUTES; p.fatigue = Math.min(100, p.fatigue + 14);
+      if (stint <= 6 && ((state.week + stint + p.name.length) % 9 === 0) && p.fouls < 5) {
+        p.fouls += 1;
+        if (p.fouls >= 3 && stint <= 4 && highlights.length < 4) highlights.push(p.name + ' sat early on foul trouble (S' + stint + ')');
+      }
+      if (p.fouls >= 5) p.fouledOut = true;
+    });
+    oppRoster.forEach(p => { if (!aiLineup.includes(p)) p.fatigue = Math.max(0, p.fatigue - 12); });
+    const userLineup = eligible.map(p => {
+      let s = p.rating + clampExpectedMinutes(p.expectedMinutes) * 0.25;
+      if (p.fatigue >= 82 && !isCrunch) s -= 20;
+      if (stintMinutes[p.player_id] >= clampExpectedMinutes(p.expectedMinutes) + 5) s -= 15;
+      return { p, s };
+    }).sort((a, b) => b.s - a.s).slice(0, 5).map(x => x.p);
+    userLineup.forEach(p => { stintMinutes[p.player_id] += STINT_MINUTES; p.fatigue = Math.min(100, p.fatigue + 13); });
+    eligible.forEach(p => { if (!userLineup.includes(p)) p.fatigue = Math.max(0, p.fatigue - 11); });
+    const aiRating = aiLineup.reduce((s, p) => s + p.rating * (1 - p.fatigue * 0.002), 0) / 5;
+    const userRating = userLineup.reduce((s, p) => s + p.rating * (1 - p.fatigue * 0.002), 0) / 5;
+    const pacePts = game.pace === 'Up-Tempo' || game.pace === 'Fast' ? 9.5 : 8.2;
+    ourScore += Math.round(pacePts + (userRating - aiRating) * 0.35 + (stint === 1 ? leakPenalty : 0));
+    oppScore += Math.round(pacePts + (aiRating - userRating) * 0.35);
+    if (stint === 5 && Math.abs(oppScore - ourScore) >= 14 && highlights.length < 4) highlights.push('Blowout rotation emptied AI bench in 2nd half');
+  }
+  if (ourScore === oppScore) ourScore += game.isHome ? 2 : -2;
+  const won = ourScore > oppScore;
+  if (won) state.wins += 1; else state.losses += 1;
+  eligible.forEach(p => {
+    const mins = Math.min(35, stintMinutes[p.player_id] || 0);
+    p.actualMpg = Math.round(((p.actualMpg * p.gamesPlayed) + mins) / (p.gamesPlayed + 1) * 10) / 10;
+    p.gamesPlayed += 1;
+  });
+  const maxAiMinutes = Math.max(...oppRoster.map(p => p.minutes));
+  state.lastAiReport = { opponent: game.opponent, maxMinutes: maxAiMinutes, subCount, highlights, players: oppRoster.filter(p => p.minutes > 0).map(p => ({ name: p.name, minutes: p.minutes, fouls: p.fouls })) };
+  state.attention = Math.min(100, Math.max(0, state.attention + (won ? game.attentionBonus + 1 : -1)));
+  state.lastBoxscore = game.dayName + ' vs. ' + game.opponent + ': ' + (won ? 'W ' : 'L ') + ourScore + '-' + oppScore + ' (AI max ' + maxAiMinutes + 'm, ' + subCount + ' subs)';
+  log('FINAL: ' + state.lastBoxscore);
+  if (won) wire(game.dayName + ' Final: ' + state.lastBoxscore + '.');
+}
+
+function advanceGameDay() {
+  const eligibleCount = state.profiles.filter(p => p.eligible && p.standing !== 'INELIGIBLE').length;
+  if (eligibleCount < 5) {
+    showNotice('Cannot tip off: only ' + eligibleCount + ' eligible players on roster (minimum 5 required).', true);
+    log('Blocked game tip-off: fewer than 5 eligible players.');
+    return;
+  }
+  const sum = Math.round(getMinutesSum());
+  if (sum < 180 || sum > 220) {
+    showNotice('Rotation warning: expected MPG sum is ' + sum + '/200 (tip-off allowed, consider normalizing).', false);
+  } else {
+    showNotice('');
+  }
+
+  const game = getNextGame();
+  state.pendingTravelDrain += game.travelDrain;
+  state.checklist.c5 = true;
+  simulateGame(game);
+
+  if (state.nextGameIndex === 0) {
+    state.nextGameIndex = 1;
+  } else {
+    const result = runWeeklyAcademics(buildMediaHoursMap(), state.pendingTravelDrain);
+    state.checklist.c4 = true;
+    log('Week ' + state.week + ' complete: Brand Integrity delta ' + result.brandDelta.toFixed(2));
+    state.week += 1; state.nextGameIndex = 0; state.pendingTravelDrain = 0;
+    state.bookedTournament = null; state.mediaRequests = getDefaultMediaRequests();
+    state.ap = 3; state.hours = 5;
+  }
+  updateHUD(); renderRoster(); renderInbox(); renderBusiness(); renderRecruiting(); renderTournaments(); renderMedia(); saveState();
+}
+
 function exportSave() {
-  const out = {};
-  Object.keys(localStorage).forEach(k => { out[k] = localStorage.getItem(k); });
-  const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+  saveState();
+  const payload = {
+    meta: {
+      schemaVersion: SCHEMA_VERSION,
+      key: SAVE_KEY,
+      exportedAt: new Date().toISOString(),
+      week: state.week,
+      record: state.wins + '-' + state.losses,
+      teamAvgGpa: state.office.teamAvgGpa,
+      attention: state.attention,
+      heat: clampHeat(state.heat)
+    },
+    state
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'program-builder-save-' + new Date().toISOString().slice(0,10) + '.json';
   a.click();
+  showNotice('Exported Week ' + state.week + ' save (' + payload.meta.record + ', GPA ' + payload.meta.teamAvgGpa.toFixed(2) + ').', false);
 }
 function importSave(input) {
-  const file = input.files[0];
+  const file = input.files[0]; if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => { const obj = JSON.parse(reader.result); Object.keys(obj).forEach(k => localStorage.setItem(k, obj[k])); location.reload(); };
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      const incoming = obj && obj.state ? obj.state : null;
+      if (!incoming) throw new Error('Invalid save format');
+      state = migrateState(incoming);
+      document.getElementById('convo-card').style.display = 'none';
+      saveState();
+      location.reload();
+    } catch (e) { showNotice('Import failed: ' + e.message, true); }
+  };
   reader.readAsText(file);
 }
-// Migrate old saves: 48 becomes 35, 40 becomes 33
-state.profiles.forEach(p => { p.expectedMinutes = clampExpectedMinutes(p.expectedMinutes); });
-state.recruits.forEach(r => { r.expectedMinutes = clampExpectedMinutes(r.expectedMinutes); });
-state.promises.forEach(pr => { if (pr.metric === 'MPG') pr.threshold = clampExpectedMinutes(pr.threshold); });
-renderRoster();
-renderInbox();
-renderBusiness();
-renderRecruiting();
-renderTournaments();
-renderMedia();
-updateAdvisorLoad();
+function resetSave() {
+  if (!confirm('Reset all WBB-SIM progress back to Week 7 defaults?')) return;
+  localStorage.removeItem(SAVE_KEY);
+  state = getDefaultState();
+  document.getElementById('convo-card').style.display = 'none';
+  saveState();
+  location.reload();
+}
+
+updateAdvisorLoad(); updateHUD(); renderRoster(); renderInbox(); renderBusiness(); renderRecruiting(); renderTournaments(); renderMedia(); renderLogs(); renderPressWire(); saveState();
 </script>
 </body>
 </html>
