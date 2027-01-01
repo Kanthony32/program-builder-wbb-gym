@@ -26,4 +26,3 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
-cp program-builder-addons.js program-builder-addons.css _site/
